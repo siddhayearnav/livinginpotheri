@@ -1,4 +1,4 @@
-# flattohostel
+# flatorhostel
 
 Which place near SRM Kattankulathur is cheapest for a student, how far is it from campus, and
 what does living there cost? It also works out how much extra rent being near campus adds.
@@ -129,7 +129,7 @@ Run this after cleaning. It writes the results to `data/results/`; start with `r
 
 ## The online copy
 
-The site is called flattohostel. The name is set once, as `NAME` in `app/shared.py`. The site's
+The site is called flatorhostel. The name is set once, as `NAME` in `app/shared.py`. The site's
 text says "the campus" and leaves out the university's name. It runs free on Streamlit
 Community Cloud, from this repository (`livinginpotheri`), with `app/app.py` as the main file.
 It updates each time you push to the `main` branch. After 12 hours without visitors it goes to

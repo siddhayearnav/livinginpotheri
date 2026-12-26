@@ -1,4 +1,4 @@
-"""The flattohostel site. Its text says "the campus", never the university's name. Run from the project folder:
+"""The flatorhostel site. Its text says "the campus", never the university's name. Run from the project folder:
 
     streamlit run app/app.py
 """

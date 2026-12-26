@@ -17,7 +17,7 @@ function createStudentRentForm() {
   form.setPublishingSummary(false);
   form.setProgressBar(true);
   form.setDescription(
-    'flattohostel is a student project. It compares the cost of renting near SRM Kattankulathur with living ' +
+    'flatorhostel is a student project. It compares the cost of renting near SRM Kattankulathur with living ' +
     'in the hostel. It takes about 3 minutes.\n\n' +
     'It is anonymous. It does not ask for your name, phone number, email or address. ' +
     'Results are shown only for groups of 5 or more people.'

@@ -1,4 +1,4 @@
-# Official sources for flattohostel
+# Official sources for flatorhostel
 
 Looked up on 26 December 2026. The fee rows for 1st to 5th year students in `hostel_fees.csv` were compared with these PDFs on screen. The postgraduate and PhD ones were not.
 

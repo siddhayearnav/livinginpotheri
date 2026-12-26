@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds srm_premium
 
 from srm_premium.text import rupees  # noqa: E402
 
-NAME = "flattohostel"  # the site's name, used in the browser tab and the footer
+NAME = "flatorhostel"  # the site's name, used in the browser tab and the footer
 RESULTS = ROOT / "data" / "results"
 RAW = ROOT / "data" / "raw"
 INK, NIGHT, SKY, LIT, FAR = "#33091f", "#4a1236", "#ff8f6b", "#ffe7a0", "#b2435a"
