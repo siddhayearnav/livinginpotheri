@@ -1,0 +1,172 @@
+"""What every page uses: the look, the data files and small pieces of HTML."""
+
+import sys
+from html import escape
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds srm_premium
+    sys.path.insert(0, str(ROOT))
+
+from srm_premium.text import rupees  # noqa: E402
+
+RESULTS = ROOT / "data" / "results"
+RAW = ROOT / "data" / "raw"
+INK, NIGHT, SKY, LIT, FAR = "#33091f", "#4a1236", "#ff8f6b", "#ffe7a0", "#b2435a"
+
+FONTS = "".join(
+    f"@font-face{{font-family:'Anek Tamil';font-weight:100 800;font-stretch:75% 125%;font-display:swap;"
+    f"src:url('/app/static/anek-tamil-{subset}.woff2') format('woff2');unicode-range:{chars}}}"
+    for subset, chars in (
+        ("latin", "U+0-FF, U+131, U+152-153, U+2000-200B, U+200E-206F, U+20AC, U+2212"),
+        ("latin-ext", "U+100-17F, U+20B9"),
+        ("tamil", "U+B82-BFA, U+200C-200D"),
+    )
+)
+
+# Two bands on every page: "sky" on top for the picture and the controls, "ground" below for the detail.
+STYLE = FONTS + """
+[data-testid=stApp]{background:#4a1236;overflow-x:clip}
+[data-testid=stHeader]{display:none}
+.block-container{max-width:1200px;padding:0 24px;overflow:visible}
+.block-container>[data-testid=stVerticalBlock]{gap:0}
+.st-key-nav,.st-key-sky{background:#ff8f6b;box-shadow:0 0 0 100vmax #ff8f6b;clip-path:inset(0 -100vmax)}
+.st-key-nav{padding:12px 0 10px;clip-path:inset(-100vmax -100vmax -2px);gap:28px}
+.st-key-nav a{padding:6px 0;margin:0;min-height:44px;border-radius:0}
+.st-key-nav a,.st-key-nav a:hover{background:none}
+.st-key-nav a:hover{box-shadow:inset 0 -2px 0 #33091f}
+.st-key-nav a p{font-size:18px;font-weight:650;color:#33091f}
+.st-key-sky{padding:26px 0 0;color:#33091f}
+.st-key-ground{padding:36px 0 40px;color:#fff}
+.st-key-ground :is(p,li,h2,h3,label,summary,td,strong,b,ol,ul){color:inherit}
+.st-key-ground a{color:#ffe7a0}
+.block-container :is(h1,h2,h3){font-stretch:78%;font-weight:800;letter-spacing:0;padding:0;line-height:1.05}
+.block-container h1{font-size:clamp(40px,6vw,74px);line-height:.98;margin:0 0 12px;max-width:18ch}.st-key-calc h1{font-size:clamp(38px,4.8vw,60px)}.block-container iframe+*{margin:0}
+.block-container h2{font-size:34px;margin:40px 0 4px}.st-key-ground>:first-child h2{margin-top:0}
+.block-container h3{font-size:25px;margin:26px 0 4px}
+[data-testid=stMarkdownContainer] :is(p,li),.lead{max-width:66ch}
+.lead{font-size:19px;line-height:1.45;margin:0 0 6px}
+.small{font-size:16px;line-height:1.45;color:#ffd9c9;max-width:66ch}
+.st-key-ground [data-testid=stCaptionContainer]{color:#ffd9c9;opacity:1}
+.st-key-sky [data-testid=stCaptionContainer]{color:#33091f;opacity:1}
+/* Controls that sit on the sky. */
+.st-key-sky [data-testid=stButtonGroup] button{background:none;border-color:#33091f;color:#33091f}
+.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true]{background:#33091f;color:#fff}
+.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true] p{color:#fff}
+.st-key-sky :is(input,[data-baseweb=select]){font-weight:650;font-size:17px}
+.st-key-sky [data-testid=stExpander] details{border-color:#33091f}
+.st-key-ground [data-testid=stExpander] details{border-color:#ff8f6b;background:#4a1236}
+.st-key-ground [data-testid=stExpander] summary:hover{color:#ffe7a0}
+.st-key-ground [data-testid=stExpander] :is(summary,svg){color:#fff;background:none}
+/* Buildings: height is money, a lit window is one flat we counted. */
+.town{overflow-x:auto;margin:-96px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);scrollbar-width:thin}
+.st-key-sunny{position:relative}.st-key-sunny::after{content:"";position:absolute;z-index:-1;right:12%;top:96px;width:180px;height:180px;border-radius:50%;background:#ffd28a}
+.st-key-sky{z-index:0}
+.street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 80px repeat(3,minmax(0,1fr));gap:22px;align-items:end;min-width:760px;height:430px}
+.lot{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;line-height:1.25}
+.lot>b,.gate b{font-size:19px;font-weight:700;padding-top:8px}.lot>span{font-size:15px}.lot>span:last-child{padding-bottom:14px}
+.lot>strong{font-weight:800;font-stretch:80%;font-size:31px;line-height:1.15}
+.house{background:#b2435a;padding:10px 10px 0;overflow:hidden}.house.near{background:#4a1236}
+.win{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px 5px}.win i{height:14px;background:#ffffff1f}.win i.lit{background:#ffe7a0}
+.empty{border:2px dashed #33091f;border-bottom:0;height:80px;display:grid;place-items:center;font-size:15px;padding:6px}
+.swipe{display:none}.gate{text-align:center;padding-bottom:58px;line-height:1.1}.gate i{display:block;width:70px;height:56px;margin:auto;border:12px solid #33091f;border-width:14px 12px 0;outline:0}.gate b{display:block;white-space:nowrap;line-height:1.3}
+.towers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-items:end;margin-top:18px}.towers>div{display:grid}
+.tw{background:#ff8f6b;padding:12px 12px 0;overflow:hidden}.tw .win{grid-template-columns:repeat(12,minmax(0,1fr))}.tw .win i{background:#4a123626}.tw .win i.lit{background:#4a1236}
+.towers strong{font-weight:800;font-stretch:80%;font-size:32px;line-height:1.1;padding-top:8px}.towers b{font-size:19px}.towers span{font-size:16px;color:#ffd9c9;line-height:1.35}
+/* The calculator's two buildings. */
+@media(min-width:641px){ /* the buildings stay in view while the boxes scroll, then stand on the ground */
+.st-key-calc [data-testid=stColumn]:has(.st-key-buildings){align-self:stretch}
+.st-key-calc [data-testid=stColumn]:has(.st-key-buildings)>[data-testid=stVerticalBlock]{height:100%;justify-content:flex-end}
+.st-key-calc :has(>.st-key-buildings){position:sticky;bottom:0}}
+.pairs{--full:clamp(300px,100vh - 290px,600px);display:grid;grid-template-columns:1.12fr 1fr;gap:26px;align-items:end;padding-top:20px}
+.b{text-align:center}.b>strong{font-weight:800;font-stretch:80%;font-size:clamp(30px,4vw,46px);line-height:1.1;display:block}
+.b>b{display:block;background:#4a1236;color:#fff;margin-inline:-13px;padding:10px 6px 14px;min-height:64px;line-height:1.25}
+.floors{display:flex;flex-direction:column-reverse}
+.floors>div{background:#4a1236;color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;overflow:hidden}
+.floors>div:last-child{border-top:0}.hostel .floors>div{background:#b2435a}.floors b{color:#ffe7a0;font-weight:700}.hostel .floors b{color:#fff}
+.floors>div.gap,.hostel .floors>div.gap{background:none;color:#33091f;border:2px dashed #33091f;border-bottom:0;min-height:46px;font-size:15px;justify-content:center;text-align:center;padding:4px 8px}
+.st-key-boxes{padding-bottom:34px}.lot.near{scroll-initial-target:nearest;scroll-margin-left:18px}h1,h2{text-wrap:balance}
+/* Every room, as a row of buildings on a laptop and as a list on a phone. */
+.row13{display:flex;align-items:end;gap:12px;padding-top:16px}.row13>div{flex:1;min-width:0;text-align:center;font-size:14px;line-height:1.2}
+.row13 strong{font-stretch:80%;font-size:19px}.row13 u{display:block;background:#b2435a;margin-top:3px}.row13 .picked u{background:#ff8f6b}.row13 .flat u{background:#ffe7a0}
+.row13 span{display:block;min-height:68px;padding-top:7px;hyphens:auto}.row13 .flat{font-weight:750}
+.rooms{display:none}
+.room{display:grid;grid-template-columns:minmax(0,1fr) 96px;column-gap:14px;padding:8px 10px;border-bottom:1px solid #ffffff33;align-items:center;line-height:1.25}
+.room b{text-align:right}.room span{font-size:15px;color:#ffd9c9}.room em{font-style:normal}.room.flat{background:#ffe7a0;color:#33091f;font-weight:800;border:0}.st-key-ground .room.flat b{color:#33091f}.room.picked em{font-weight:800}
+/* Bars, ranges and tables on the ground. */
+.line{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:20px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff2e}
+.what{line-height:1.25}.what span{display:block;font-size:15.5px;color:#ffd9c9}
+.ci{position:relative;height:30px}.ci::before{content:"";position:absolute;left:0;top:-9px;bottom:-9px;width:1px;background:#ffffff80}
+.ci u{position:absolute;top:13px;height:4px;border-radius:2px;background:#d98a86}.ci s{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffb79d;box-shadow:0 0 0 2px #4a1236}
+.main .ci u,.main .ci s{background:#ffe7a0}.main{font-weight:750}.main .what span{font-weight:400}
+table.plain{border-collapse:collapse;width:100%;font-size:17px;margin:8px 0}
+table.plain th{text-align:left;font-weight:600;font-size:15.5px;color:#ffd9c9;border-bottom:2px solid #ff8f6b;padding:6px 14px 6px 0}
+table.plain td{border-bottom:1px solid #ffffff2e;padding:9px 14px 9px 0;vertical-align:top}
+table.plain .n{text-align:right;white-space:nowrap;padding-right:0}
+table.plain td.n+td.n,table.plain th.n+th.n{padding-left:14px}
+iframe{border-radius:4px;display:block}
+@media(max-width:640px){
+.block-container{padding-inline:16px}
+.st-key-nav{gap:8px;justify-content:space-between;flex-wrap:nowrap;padding:6px 0}
+.st-key-nav a{margin:0}.st-key-nav a p{font-size:16px;white-space:nowrap}
+.block-container h2{font-size:30px}
+.st-key-sunny::after{width:84px;height:84px;right:6%;top:auto;bottom:330px}
+.town{margin-top:22px}.swipe{display:inline!important}.gate b{font-size:14px;padding-top:12px}.street{min-width:760px;gap:16px;height:400px}
+.towers{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+.pairs{--full:290px;gap:20px}.b>b{margin-inline:-10px;font-size:15px}.floors>div{padding:0 7px;gap:4px;font-size:13px}
+/* On a phone the answer comes first, then the buildings, then the boxes. */
+.st-key-calc [data-testid=stColumn]:first-child,.st-key-calc [data-testid=stColumn]:first-child>[data-testid=stVerticalBlock]{display:contents}
+.st-key-calc [data-testid=stHorizontalBlock]:has(.st-key-answer){flex-direction:column;flex-wrap:nowrap}
+:has(>.st-key-answer){order:1}.st-key-calc [data-testid=stColumn]:has(.st-key-buildings){order:2;width:100%;flex:none}:has(>.st-key-boxes){order:3;background:#ff8f6b}
+.row13{display:none}.rooms{display:block}
+.line{grid-template-columns:minmax(0,1fr);row-gap:6px}
+table.plain{font-size:15px}table.plain th{font-size:14px;vertical-align:bottom;white-space:normal!important}table.plain td,table.plain th{padding-right:8px}
+table.plain td.n+td.n,table.plain th.n+th.n{padding-left:6px}table.plain td.n:last-child{white-space:normal}
+}
+"""
+
+
+def windows(lit: int, height: float, columns: int = 10) -> str:
+    """A grid of windows that fills a building, with one lit for every flat counted."""
+    rows = max(-(-lit // columns), int((height - 10) // 20))
+    spots = sorted(range(rows * columns), key=lambda i: (i * 7919 + 31) % 1009)[:lit]
+    return "<div class=win>" + "".join("<i class=lit></i>" if i in spots else "<i></i>" for i in range(rows * columns)) + "</div>"
+
+
+@st.cache_data
+def load(name: str, modified: float) -> pd.DataFrame:
+    """Read one CSV. `modified` is only there so a new file replaces the remembered one."""
+    path = RESULTS / name if (RESULTS / name).exists() else RAW / name
+    return pd.read_csv(path)
+
+
+def table(name: str) -> pd.DataFrame:
+    path = RESULTS / name if (RESULTS / name).exists() else RAW / name
+    if not path.exists():
+        st.error(f"{name} is missing. Run the analysis first: the README has the command.")
+        st.stop()
+    return load(name, path.stat().st_mtime)
+
+
+def plain_table(heads: list[str], rows: list[list], numbers: set[int]) -> str:
+    """A simple HTML table. `numbers` holds the columns to line up on the right."""
+    def cell(tag, i, value):
+        return f"<{tag}{' class=n' if i in numbers else ''}>{escape(str(value))}</{tag}>"
+
+    head = "".join(cell("th", i, h) for i, h in enumerate(heads))
+    body = "".join("<tr>" + "".join(cell("td", i, v) for i, v in enumerate(r)) + "</tr>" for r in rows)
+    return f"<div style='overflow-x:auto'><table class=plain><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+
+
+def footer() -> None:
+    st.html(
+        "<p class=small style='border-top:2px solid #ff8f6b;padding-top:14px;margin-bottom:48px'>"
+        "livinginpotheri is an independent student project, not run by the university. Rents are asking rents seen in December 2026, "
+        "not agreed ones. Station positions are from OpenStreetMap.</p>"
+    )
+
+
+__all__ = ["FAR", "INK", "LIT", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "plain_table", "rupees", "table", "windows"]

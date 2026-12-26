@@ -1,0 +1,4 @@
+date_logged,source,society,mode,fare_low_inr,fare_high_inr,trip,fare_covers,data_label,notes
+2026-12-26,Project owner,Abode Valley,auto,70,80,one way,whole vehicle,REAL,
+2026-12-26,Project owner,Estancia,auto,100,120,one way,whole vehicle,REAL,"100 from outside the society, 120 from inside"
+2026-12-26,Project owner,DCC Aishwarya,auto,150,200,one way,whole vehicle,REAL,Depends on the time of day

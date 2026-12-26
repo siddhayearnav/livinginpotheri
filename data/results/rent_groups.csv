@@ -1,0 +1,96 @@
+rent_type,grouped_by,group,n,median,lowest,highest,hidden
+asking,zone,comparison,63,18000.0,4000.0,50000.0,
+asking,zone,near,65,30000.0,5000.0,75000.0,
+asking,locality,Guduvanchery,38,18500.0,9000.0,50000.0,
+asking,locality,Kattankulathur,12,13500.0,5000.0,40000.0,
+asking,locality,Maraimalai Nagar,1,,,,fewer than 5
+asking,locality,Potheri,53,30000.0,5000.0,75000.0,
+asking,locality,Urapakkam,24,15500.0,4000.0,36000.0,
+asking,locality and bhk,"Guduvanchery, 2",21,15000.0,9000.0,28000.0,
+asking,locality and bhk,"Guduvanchery, 3",17,23000.0,10000.0,50000.0,
+asking,locality and bhk,"Kattankulathur, 1",5,9000.0,6500.0,40000.0,
+asking,locality and bhk,"Kattankulathur, 1RK",1,,,,fewer than 5
+asking,locality and bhk,"Kattankulathur, 2",6,17500.0,12000.0,25000.0,
+asking,locality and bhk,"Maraimalai Nagar, 2",1,,,,fewer than 5
+asking,locality and bhk,"Potheri, 1",3,,,,fewer than 5
+asking,locality and bhk,"Potheri, 1RK",2,,,,fewer than 5
+asking,locality and bhk,"Potheri, 2",15,25000.0,15000.0,35000.0,
+asking,locality and bhk,"Potheri, 2.75",11,50000.0,30000.0,70000.0,
+asking,locality and bhk,"Potheri, 3",22,37500.0,13000.0,75000.0,
+asking,locality and bhk,"Urapakkam, 1",1,,,,fewer than 5
+asking,locality and bhk,"Urapakkam, 1RK",2,,,,fewer than 5
+asking,locality and bhk,"Urapakkam, 2",13,15000.0,6000.0,24000.0,
+asking,locality and bhk,"Urapakkam, 3",8,27000.0,15000.0,36000.0,
+asking,zone and bhk,"comparison, 1",1,,,,fewer than 5
+asking,zone and bhk,"comparison, 1RK",2,,,,fewer than 5
+asking,zone and bhk,"comparison, 2",35,15000.0,6000.0,28000.0,
+asking,zone and bhk,"comparison, 3",25,25000.0,10000.0,50000.0,
+asking,zone and bhk,"near, 1",8,10500.0,6500.0,40000.0,
+asking,zone and bhk,"near, 1RK",3,,,,fewer than 5
+asking,zone and bhk,"near, 2",21,22000.0,12000.0,35000.0,
+asking,zone and bhk,"near, 2.75",11,50000.0,30000.0,70000.0,
+asking,zone and bhk,"near, 3",22,37500.0,13000.0,75000.0,
+asking,zone and bhk and furnishing,"comparison, 1, unfurnished",1,,,,fewer than 5
+asking,zone and bhk and furnishing,"comparison, 1RK, unfurnished",2,,,,fewer than 5
+asking,zone and bhk and furnishing,"comparison, 2, furnished",3,,,,fewer than 5
+asking,zone and bhk and furnishing,"comparison, 2, semi-furnished",19,15000.0,6000.0,28000.0,
+asking,zone and bhk and furnishing,"comparison, 2, unfurnished",13,15000.0,9500.0,22000.0,
+asking,zone and bhk and furnishing,"comparison, 3, furnished",7,36000.0,12520.0,50000.0,
+asking,zone and bhk and furnishing,"comparison, 3, semi-furnished",11,27000.0,10000.0,45000.0,
+asking,zone and bhk and furnishing,"comparison, 3, unfurnished",7,25000.0,11000.0,26000.0,
+asking,zone and bhk and furnishing,"near, 1, semi-furnished",2,,,,fewer than 5
+asking,zone and bhk and furnishing,"near, 1, unfurnished",6,9000.0,6500.0,40000.0,
+asking,zone and bhk and furnishing,"near, 1RK, furnished",1,,,,fewer than 5
+asking,zone and bhk and furnishing,"near, 1RK, unfurnished",2,,,,fewer than 5
+asking,zone and bhk and furnishing,"near, 2, furnished",6,26500.0,20000.0,35000.0,
+asking,zone and bhk and furnishing,"near, 2, semi-furnished",9,20000.0,15000.0,35000.0,
+asking,zone and bhk and furnishing,"near, 2, unfurnished",6,15000.0,12000.0,30000.0,
+asking,zone and bhk and furnishing,"near, 2.75, furnished",8,47500.0,38000.0,70000.0,
+asking,zone and bhk and furnishing,"near, 2.75, not stated",2,,,,fewer than 5
+asking,zone and bhk and furnishing,"near, 2.75, semi-furnished",1,,,,fewer than 5
+asking,zone and bhk and furnishing,"near, 3, furnished",14,45000.0,30000.0,75000.0,
+asking,zone and bhk and furnishing,"near, 3, semi-furnished",7,30000.0,13000.0,65000.0,
+asking,zone and bhk and furnishing,"near, 3, unfurnished",1,,,,fewer than 5
+asking,society and bhk,"Abode Valley, 2.75",11,50000.0,30000.0,70000.0,
+asking,society and bhk,"Access Square, 2",1,,,,fewer than 5
+asking,society and bhk,"Akshaya The Belvedere, 3",1,,,,fewer than 5
+asking,society and bhk,"Anandam, 2",1,,,,fewer than 5
+asking,society and bhk,"Annai Theresa Tulips, 2",1,,,,fewer than 5
+asking,society and bhk,"Arun Excello Desh, 3",1,,,,fewer than 5
+asking,society and bhk,"Beach Woods, 2",1,,,,fewer than 5
+asking,society and bhk,"Bell Flower Apartments, 2",2,,,,fewer than 5
+asking,society and bhk,"Blossom Apartment, 2",1,,,,fewer than 5
+asking,society and bhk,"Canara Bank Officers Aishwarya Flats, 3",1,,,,fewer than 5
+asking,society and bhk,"Colorhomes Blossom Avenue, 3",1,,,,fewer than 5
+asking,society and bhk,"DCC Aishwarya, 2",6,31000.0,20000.0,35000.0,
+asking,society and bhk,"DCC Aishwarya, 3",2,,,,fewer than 5
+asking,society and bhk,"Dakshins GST on GST, 2",1,,,,fewer than 5
+asking,society and bhk,"Dakshins GST on GST, 3",1,,,,fewer than 5
+asking,society and bhk,"Desh Apartments, 3",2,,,,fewer than 5
+asking,society and bhk,"Estancia, 3",6,67500.0,55000.0,75000.0,
+asking,society and bhk,"Farise Apartment, 2",1,,,,fewer than 5
+asking,society and bhk,"Featherlite Vaikuntam, 2",1,,,,fewer than 5
+asking,society and bhk,"Featherlite Vaikuntam, 3",1,,,,fewer than 5
+asking,society and bhk,"Jai Varsha Homes, 2",1,,,,fewer than 5
+asking,society and bhk,"Kuber Homes, 2",1,,,,fewer than 5
+asking,society and bhk,"M2 Sai Krishna, 3",1,,,,fewer than 5
+asking,society and bhk,"Milano Orchard, 3",1,,,,fewer than 5
+asking,society and bhk,"Noelle Apartment, 3",1,,,,fewer than 5
+asking,society and bhk,"Queenstown, 3",1,,,,fewer than 5
+asking,society and bhk,"SIS Safaa, 2",1,,,,fewer than 5
+asking,society and bhk,"SIS Safaa, 3",4,,,,fewer than 5
+asking,society and bhk,"SRM Green Pearl, 2",1,,,,fewer than 5
+asking,society and bhk,"Saravana Flats, 3",1,,,,fewer than 5
+asking,society and bhk,"Sree Homes Adora, 2",1,,,,fewer than 5
+asking,society and bhk,"Travancore Residency, 3",7,25000.0,13000.0,30000.0,
+asking,society and bhk,"Urbanrise Jubilee Residencies, 2",1,,,,fewer than 5
+asking,society and bhk,"VGN Aura, 2",1,,,,fewer than 5
+asking,society and bhk,"VGN Southern Avenue, 3",4,,,,fewer than 5
+asking,society and bhk,"VGN Tranquil, 2",1,,,,fewer than 5
+asking,society and bhk,"Vijaya Town, 2",1,,,,fewer than 5
+actual,zone,near,1,,,,fewer than 5
+actual,locality,Potheri,1,,,,fewer than 5
+actual,locality and bhk,"Potheri, 2.75",1,,,,fewer than 5
+actual,zone and bhk,"near, 2.75",1,,,,fewer than 5
+actual,zone and bhk and furnishing,"near, 2.75, not stated",1,,,,fewer than 5
+actual,society and bhk,"Abode Valley, 2.75",1,,,,fewer than 5

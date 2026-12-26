@@ -1,0 +1,157 @@
+society,bhk,n,travel,rent_months,item,split_between_flatmates,year_low_inr,year_high_inr
+Estancia,3,6,auto,12.0,rent,yes,810000.0,810000.0
+Estancia,3,6,auto,12.0,interest lost on deposit,yes,25350.0,25350.0
+Estancia,3,6,auto,12.0,maintenance,yes,0.0,0.0
+Estancia,3,6,auto,12.0,maid,yes,35000.0,40000.0
+Estancia,3,6,auto,12.0,wifi,yes,11000.0,11000.0
+Estancia,3,6,auto,12.0,water and gas,yes,5000.0,6000.0
+Estancia,3,6,auto,12.0,electricity,yes,100000.0,275000.0
+Estancia,3,6,auto,12.0,cook,no,15000.0,15000.0
+Estancia,3,6,auto,12.0,groceries,no,30000.0,30000.0
+Estancia,3,6,auto,12.0,autos,no,44000.0,52800.0
+Estancia,3,6,petrol,12.0,rent,yes,810000.0,810000.0
+Estancia,3,6,petrol,12.0,interest lost on deposit,yes,25350.0,25350.0
+Estancia,3,6,petrol,12.0,maintenance,yes,0.0,0.0
+Estancia,3,6,petrol,12.0,maid,yes,35000.0,40000.0
+Estancia,3,6,petrol,12.0,wifi,yes,11000.0,11000.0
+Estancia,3,6,petrol,12.0,water and gas,yes,5000.0,6000.0
+Estancia,3,6,petrol,12.0,electricity,yes,100000.0,275000.0
+Estancia,3,6,petrol,12.0,cook,no,15000.0,15000.0
+Estancia,3,6,petrol,12.0,groceries,no,30000.0,30000.0
+Estancia,3,6,petrol,12.0,petrol,no,15170.0,17330.0
+Abode Valley,2.75,10,auto,12.0,rent,yes,600000.0,600000.0
+Abode Valley,2.75,10,auto,12.0,interest lost on deposit,yes,13000.0,13000.0
+Abode Valley,2.75,10,auto,12.0,maintenance,yes,0.0,0.0
+Abode Valley,2.75,10,auto,12.0,maid,yes,25000.0,30000.0
+Abode Valley,2.75,10,auto,12.0,wifi,yes,11000.0,11000.0
+Abode Valley,2.75,10,auto,12.0,water and gas,yes,5000.0,6000.0
+Abode Valley,2.75,10,auto,12.0,electricity,yes,54500.0,54500.0
+Abode Valley,2.75,10,auto,12.0,cook,no,15000.0,15000.0
+Abode Valley,2.75,10,auto,12.0,groceries,no,30000.0,30000.0
+Abode Valley,2.75,10,auto,12.0,autos,no,30800.0,35200.0
+Abode Valley,one place,8,auto,12.0,maid,yes,25000.0,30000.0
+Abode Valley,one place,8,auto,12.0,wifi,yes,11000.0,11000.0
+Abode Valley,one place,8,auto,12.0,water and gas,yes,5000.0,6000.0
+Abode Valley,one place,8,auto,12.0,electricity,yes,54500.0,54500.0
+Abode Valley,one place,8,auto,12.0,rent,no,103500.0,103500.0
+Abode Valley,one place,8,auto,12.0,interest lost on deposit,no,2275.0,2275.0
+Abode Valley,one place,8,auto,12.0,cook,no,15000.0,15000.0
+Abode Valley,one place,8,auto,12.0,groceries,no,30000.0,30000.0
+Abode Valley,one place,8,auto,12.0,autos,no,30800.0,35200.0
+Abode Valley,2.75,10,petrol,12.0,rent,yes,600000.0,600000.0
+Abode Valley,2.75,10,petrol,12.0,interest lost on deposit,yes,13000.0,13000.0
+Abode Valley,2.75,10,petrol,12.0,maintenance,yes,0.0,0.0
+Abode Valley,2.75,10,petrol,12.0,maid,yes,25000.0,30000.0
+Abode Valley,2.75,10,petrol,12.0,wifi,yes,11000.0,11000.0
+Abode Valley,2.75,10,petrol,12.0,water and gas,yes,5000.0,6000.0
+Abode Valley,2.75,10,petrol,12.0,electricity,yes,54500.0,54500.0
+Abode Valley,2.75,10,petrol,12.0,cook,no,15000.0,15000.0
+Abode Valley,2.75,10,petrol,12.0,groceries,no,30000.0,30000.0
+Abode Valley,2.75,10,petrol,12.0,petrol,no,15170.0,17330.0
+Abode Valley,one place,8,petrol,12.0,maid,yes,25000.0,30000.0
+Abode Valley,one place,8,petrol,12.0,wifi,yes,11000.0,11000.0
+Abode Valley,one place,8,petrol,12.0,water and gas,yes,5000.0,6000.0
+Abode Valley,one place,8,petrol,12.0,electricity,yes,54500.0,54500.0
+Abode Valley,one place,8,petrol,12.0,rent,no,103500.0,103500.0
+Abode Valley,one place,8,petrol,12.0,interest lost on deposit,no,2275.0,2275.0
+Abode Valley,one place,8,petrol,12.0,cook,no,15000.0,15000.0
+Abode Valley,one place,8,petrol,12.0,groceries,no,30000.0,30000.0
+Abode Valley,one place,8,petrol,12.0,petrol,no,15170.0,17330.0
+DCC Aishwarya,2,5,auto,12.0,rent,yes,360000.0,360000.0
+DCC Aishwarya,2,5,auto,12.0,interest lost on deposit,yes,6500.0,6500.0
+DCC Aishwarya,2,5,auto,12.0,maintenance,yes,0.0,0.0
+DCC Aishwarya,2,5,auto,12.0,maid,yes,20000.0,20000.0
+DCC Aishwarya,2,5,auto,12.0,wifi,yes,11000.0,11000.0
+DCC Aishwarya,2,5,auto,12.0,water and gas,yes,5000.0,6000.0
+DCC Aishwarya,2,5,auto,12.0,electricity,yes,20000.0,20000.0
+DCC Aishwarya,2,5,auto,12.0,cook,no,15000.0,15000.0
+DCC Aishwarya,2,5,auto,12.0,groceries,no,35000.0,35000.0
+DCC Aishwarya,2,5,auto,12.0,autos,no,66000.0,88000.0
+DCC Aishwarya,2,5,petrol,12.0,rent,yes,360000.0,360000.0
+DCC Aishwarya,2,5,petrol,12.0,interest lost on deposit,yes,6500.0,6500.0
+DCC Aishwarya,2,5,petrol,12.0,maintenance,yes,0.0,0.0
+DCC Aishwarya,2,5,petrol,12.0,maid,yes,20000.0,20000.0
+DCC Aishwarya,2,5,petrol,12.0,wifi,yes,11000.0,11000.0
+DCC Aishwarya,2,5,petrol,12.0,water and gas,yes,5000.0,6000.0
+DCC Aishwarya,2,5,petrol,12.0,electricity,yes,20000.0,20000.0
+DCC Aishwarya,2,5,petrol,12.0,cook,no,15000.0,15000.0
+DCC Aishwarya,2,5,petrol,12.0,groceries,no,35000.0,35000.0
+DCC Aishwarya,2,5,petrol,12.0,petrol,no,15170.0,17330.0
+Estancia,3,6,auto,10.0,rent,yes,675000.0,675000.0
+Estancia,3,6,auto,10.0,interest lost on deposit,yes,21125.0,21125.0
+Estancia,3,6,auto,10.0,maintenance,yes,0.0,0.0
+Estancia,3,6,auto,10.0,maid,yes,35000.0,40000.0
+Estancia,3,6,auto,10.0,wifi,yes,11000.0,11000.0
+Estancia,3,6,auto,10.0,water and gas,yes,5000.0,6000.0
+Estancia,3,6,auto,10.0,electricity,yes,100000.0,275000.0
+Estancia,3,6,auto,10.0,cook,no,15000.0,15000.0
+Estancia,3,6,auto,10.0,groceries,no,30000.0,30000.0
+Estancia,3,6,auto,10.0,autos,no,44000.0,52800.0
+Estancia,3,6,petrol,10.0,rent,yes,675000.0,675000.0
+Estancia,3,6,petrol,10.0,interest lost on deposit,yes,21125.0,21125.0
+Estancia,3,6,petrol,10.0,maintenance,yes,0.0,0.0
+Estancia,3,6,petrol,10.0,maid,yes,35000.0,40000.0
+Estancia,3,6,petrol,10.0,wifi,yes,11000.0,11000.0
+Estancia,3,6,petrol,10.0,water and gas,yes,5000.0,6000.0
+Estancia,3,6,petrol,10.0,electricity,yes,100000.0,275000.0
+Estancia,3,6,petrol,10.0,cook,no,15000.0,15000.0
+Estancia,3,6,petrol,10.0,groceries,no,30000.0,30000.0
+Estancia,3,6,petrol,10.0,petrol,no,15170.0,17330.0
+Abode Valley,2.75,10,auto,10.0,rent,yes,500000.0,500000.0
+Abode Valley,2.75,10,auto,10.0,interest lost on deposit,yes,10833.333333333334,10833.333333333334
+Abode Valley,2.75,10,auto,10.0,maintenance,yes,0.0,0.0
+Abode Valley,2.75,10,auto,10.0,maid,yes,25000.0,30000.0
+Abode Valley,2.75,10,auto,10.0,wifi,yes,11000.0,11000.0
+Abode Valley,2.75,10,auto,10.0,water and gas,yes,5000.0,6000.0
+Abode Valley,2.75,10,auto,10.0,electricity,yes,54500.0,54500.0
+Abode Valley,2.75,10,auto,10.0,cook,no,15000.0,15000.0
+Abode Valley,2.75,10,auto,10.0,groceries,no,30000.0,30000.0
+Abode Valley,2.75,10,auto,10.0,autos,no,30800.0,35200.0
+Abode Valley,one place,8,auto,10.0,maid,yes,25000.0,30000.0
+Abode Valley,one place,8,auto,10.0,wifi,yes,11000.0,11000.0
+Abode Valley,one place,8,auto,10.0,water and gas,yes,5000.0,6000.0
+Abode Valley,one place,8,auto,10.0,electricity,yes,54500.0,54500.0
+Abode Valley,one place,8,auto,10.0,rent,no,86250.0,86250.0
+Abode Valley,one place,8,auto,10.0,interest lost on deposit,no,1895.8333333333333,1895.8333333333333
+Abode Valley,one place,8,auto,10.0,cook,no,15000.0,15000.0
+Abode Valley,one place,8,auto,10.0,groceries,no,30000.0,30000.0
+Abode Valley,one place,8,auto,10.0,autos,no,30800.0,35200.0
+Abode Valley,2.75,10,petrol,10.0,rent,yes,500000.0,500000.0
+Abode Valley,2.75,10,petrol,10.0,interest lost on deposit,yes,10833.333333333334,10833.333333333334
+Abode Valley,2.75,10,petrol,10.0,maintenance,yes,0.0,0.0
+Abode Valley,2.75,10,petrol,10.0,maid,yes,25000.0,30000.0
+Abode Valley,2.75,10,petrol,10.0,wifi,yes,11000.0,11000.0
+Abode Valley,2.75,10,petrol,10.0,water and gas,yes,5000.0,6000.0
+Abode Valley,2.75,10,petrol,10.0,electricity,yes,54500.0,54500.0
+Abode Valley,2.75,10,petrol,10.0,cook,no,15000.0,15000.0
+Abode Valley,2.75,10,petrol,10.0,groceries,no,30000.0,30000.0
+Abode Valley,2.75,10,petrol,10.0,petrol,no,15170.0,17330.0
+Abode Valley,one place,8,petrol,10.0,maid,yes,25000.0,30000.0
+Abode Valley,one place,8,petrol,10.0,wifi,yes,11000.0,11000.0
+Abode Valley,one place,8,petrol,10.0,water and gas,yes,5000.0,6000.0
+Abode Valley,one place,8,petrol,10.0,electricity,yes,54500.0,54500.0
+Abode Valley,one place,8,petrol,10.0,rent,no,86250.0,86250.0
+Abode Valley,one place,8,petrol,10.0,interest lost on deposit,no,1895.8333333333333,1895.8333333333333
+Abode Valley,one place,8,petrol,10.0,cook,no,15000.0,15000.0
+Abode Valley,one place,8,petrol,10.0,groceries,no,30000.0,30000.0
+Abode Valley,one place,8,petrol,10.0,petrol,no,15170.0,17330.0
+DCC Aishwarya,2,5,auto,10.0,rent,yes,300000.0,300000.0
+DCC Aishwarya,2,5,auto,10.0,interest lost on deposit,yes,5416.666666666667,5416.666666666667
+DCC Aishwarya,2,5,auto,10.0,maintenance,yes,0.0,0.0
+DCC Aishwarya,2,5,auto,10.0,maid,yes,20000.0,20000.0
+DCC Aishwarya,2,5,auto,10.0,wifi,yes,11000.0,11000.0
+DCC Aishwarya,2,5,auto,10.0,water and gas,yes,5000.0,6000.0
+DCC Aishwarya,2,5,auto,10.0,electricity,yes,20000.0,20000.0
+DCC Aishwarya,2,5,auto,10.0,cook,no,15000.0,15000.0
+DCC Aishwarya,2,5,auto,10.0,groceries,no,35000.0,35000.0
+DCC Aishwarya,2,5,auto,10.0,autos,no,66000.0,88000.0
+DCC Aishwarya,2,5,petrol,10.0,rent,yes,300000.0,300000.0
+DCC Aishwarya,2,5,petrol,10.0,interest lost on deposit,yes,5416.666666666667,5416.666666666667
+DCC Aishwarya,2,5,petrol,10.0,maintenance,yes,0.0,0.0
+DCC Aishwarya,2,5,petrol,10.0,maid,yes,20000.0,20000.0
+DCC Aishwarya,2,5,petrol,10.0,wifi,yes,11000.0,11000.0
+DCC Aishwarya,2,5,petrol,10.0,water and gas,yes,5000.0,6000.0
+DCC Aishwarya,2,5,petrol,10.0,electricity,yes,20000.0,20000.0
+DCC Aishwarya,2,5,petrol,10.0,cook,no,15000.0,15000.0
+DCC Aishwarya,2,5,petrol,10.0,groceries,no,35000.0,35000.0
+DCC Aishwarya,2,5,petrol,10.0,petrol,no,15170.0,17330.0

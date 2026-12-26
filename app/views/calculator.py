@@ -1,0 +1,295 @@
+"""Page 3: one person's year in a shared flat, beside the campus hostels' own prices."""
+
+from html import escape
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from shared import LIT, NIGHT, SKY, footer, plain_table, rupees, table
+from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
+
+OTHER = "Another flat"
+SHORT = {"Abode Valley": "Abode", "DCC Aishwarya": "Aishwarya", OTHER: "Another"}
+starts = table("calculator_start.csv").set_index("society")
+assumed = table("assumptions.csv").set_index("name")["value"]
+fees = table("hostel_fees.csv")
+fees = fees[fees["checked_against_pdf"] == "yes"]
+private = table("private_hostels.csv").sort_values("price_per_bed_month_inr").to_dict("records")
+
+
+def start(name: str):
+    """The number a box opens with, or None when nobody has given one."""
+    if society == OTHER:
+        return None if name not in ("wifi", "water and gas", "petrol", "groceries") else float(starts[name].iloc[0])
+    value = starts.at[society, name]
+    for end_ in ("flat", "place"):  # the project hides any figure that rests on fewer than 5 offers
+        if name in (f"rent_{end_}", f"deposit_{end_}") and starts.at[society, f"n_{end_}s"] < 5:
+            return None
+    return None if pd.isna(value) else float(value)
+
+
+def amount(label: str, name: str, step: int = 100, help: str | None = None, value="start"):
+    first = start(name) if value == "start" else value
+    return st.number_input(
+        label, min_value=0, value=None if first is None else round(first), step=step,
+        placeholder="fill this in", key=f"{society}-{basis}-{name}", help=help,
+    )
+
+
+def bed_name(r: dict) -> str:
+    beds = {1: "a single room", 2: "a double room", 3: "a triple room"}.get(r["beds_per_room"], f"{r['beds_per_room']} sharing")
+    return f"{r['residence']}, {beds}"
+
+
+def room_name(r: dict) -> str:
+    sharing = f"{r['sharing_min']}" if r["sharing_min"] == r["sharing_max"] else f"{r['sharing_min']} or {r['sharing_max']}"
+    return f"{r['hostel']}, {'AC' if r['ac'] == 'yes' else 'non-AC'}, {sharing} sharing"
+
+
+sky = st.container(key="sky")
+ground = st.container(key="ground")
+with sky.container(key="calc"):
+    left_side, right_side = st.columns([1, 1.05], gap="large", vertical_alignment="bottom")
+answer = left_side.container(key="answer")
+inputs = left_side.container(key="boxes")
+buildings = right_side.container(key="buildings")
+
+with inputs:
+    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, s))
+    against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True)
+    stanza = against == "Stanza Living"
+    group = st.selectbox("Which hostel list are you on?", fees["student_group"].unique(), index=0)
+    rooms = fees[fees["student_group"] == group].sort_values("total_inr").to_dict("records")
+    ac_first = next((i for i, r in enumerate(rooms) if r["ac"] == "yes" and r["washroom"] == "attached"), 0)
+    if stanza:
+        bed = private[st.selectbox("Stanza Living room", range(len(private)), format_func=lambda i: bed_name(private[i]), index=next((i for i, r in enumerate(private) if r["society"] == "Abode Valley"), 0))]
+    room = None if stanza else rooms[st.selectbox("Hostel room", range(len(rooms)), index=ac_first, format_func=lambda i: room_name(rooms[i]), key=f"room-{group}")]
+
+    basis = st.segmented_control("The rent I know is for", ["the whole flat", "just my place"], default="the whole flat", required=True)
+    mine = basis == "just my place"
+    end = "place" if mine else "flat"
+    left, right = st.columns(2)
+    with left:
+        rent = amount("Rent a month" if not mine else "My rent a month", f"rent_{end}", 500)
+    with right:
+        people = st.number_input(
+            "People in the flat, with you", 1, 15, None if start("people") is None else int(start("people")), key=f"{society}-people", placeholder="fill this in"
+        )
+    count = 0 if society == OTHER else int(starts.at[society, f"n_{end}s"])
+    if count and start(f"rent_{end}") is not None:
+        st.caption(f"{rupees(start(f'rent_{end}'))} is the middle asking rent of {count} {'offers of one place' if mine else 'whole flats'}.")
+    travel_name = st.segmented_control("Getting to campus", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
+    travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[travel_name]
+    left, right = st.columns(2)
+    days = 0
+    with left:
+        if travel == "auto":
+            fare = amount("Auto fare, one way", "fare", 10)
+        elif travel == "petrol":
+            fare = amount("Petrol a month", "petrol", 100, "About ₹350 to ₹400 a week. Buying, insuring and servicing the vehicle are left out.")
+        else:
+            fare = 0
+    with right:
+        if travel == "auto":
+            days = st.number_input("Days on campus a month", 0, 31, int(assumed["campus_days_per_month"]))
+
+    with st.expander("Food, help and bills"):
+        left, right = st.columns(2)
+        with left:
+            groceries = amount("Groceries, my share", "groceries")
+            maid = amount("Maid, whole flat", "maid")
+            wifi = amount("Wi-Fi, whole flat", "wifi")
+        with right:
+            cook = amount("Cook, my share", "cook")
+            electricity = amount("Electricity, whole flat", "electricity", 500, "For one month. Home bills come every two months, so halve yours.")
+            water = amount("Water and gas, whole flat", "water and gas", 50)
+        if society == "DCC Aishwarya":
+            st.caption("Aishwarya's electricity is approximate: about ₹4,000 for two months in one flat of 4.")
+        st.caption("All are for one month. Eating out and deliveries are left out.")
+    with st.expander("Deposit, maintenance and months"):
+        left, right = st.columns(2)
+        with left:
+            deposit = amount("Deposit" if not mine else "My deposit", f"deposit_{end}", 5000)
+            maintenance = amount("Maintenance a month, whole flat", "maintenance", 100, value=0)
+            rate = st.number_input("Bank interest rate, %", 0.0, 15.0, float(assumed["deposit_interest_rate"]), 0.25)
+        with right:
+            rent_months = st.number_input("Months of rent you pay", 1, 12, int(assumed["rent_months_per_year"]))
+            months = st.number_input("Months you live there", 1, 12, int(assumed["months_compared"]), help="An estimate of the university's academic year.")
+        st.caption("You get the deposit back, so only the interest it would have earned counts.")
+    if stanza:
+        with st.expander("Stanza Living's extras", expanded=True):
+            left, right = st.columns(2)
+            in_abode = bed["society"] == "Abode Valley"
+            with left:
+                bed_power = st.number_input("Electricity a month, my share", 0, None, None, 100, placeholder="fill this in", key="bed-power")
+                bed_deposit = st.number_input("Stanza deposit", 0, None, None, 1000, placeholder="fill this in", key="bed-deposit")
+            with right:
+                bed_fare = 0
+                if travel == "auto":
+                    bed_fare = st.number_input(
+                        "Auto from Stanza, one way", 0, None, int(starts.at["Abode Valley", "fare"]) if in_abode else None, 10,
+                        placeholder="fill this in", key=f"bed-fare-{bed['residence']}",
+                    )
+                elif travel == "petrol":
+                    bed_fare = fare
+            st.caption("Stanza's page gives no deposit and no typical electricity bill, so these start blank.")
+
+with answer:
+    ready = rent is not None and people is not None
+    if not ready:
+        blanks = [name for name, value in (("the rent", rent), ("how many people share", people)) if value is None]
+        st.html(f"<h1>Fill in {' and '.join(blanks)}</h1><p class=lead>We don't have that for this flat yet, so the answer starts with you.</p>")
+if not ready:
+    ground.empty()
+    with st.container(key="end"):
+        footer()
+    st.stop()
+
+if stanza:
+    bed_cost = private_hostel_cost({
+        "price": bed["price_per_bed_month_inr"], "deposit": bed_deposit, "interest_rate": rate, "months": months,
+        "electricity": bed_power, "travel": travel, "fare": bed_fare, "campus_days": days,
+    })
+    hostel, hostel_missing = bed_cost.per_person(1)[0], bed_cost.missing
+    hostel_name, hostel_what = "Stanza", f"{bed_name(bed)}, {months} months"
+else:
+    hostel, hostel_missing = float(room["total_inr"]), []
+    hostel_name, hostel_what = room["hostel"], f"{room['hostel']}, room and mess"
+
+with answer:
+    cost = cost_from_inputs(
+        {
+            "society": society, "rent": rent, "rent_is_per_person": mine, "people": people, "deposit": deposit, "interest_rate": rate,
+            "rent_months": rent_months, "months": months, "maintenance": maintenance, "electricity": electricity, "maid": maid,
+            "wifi": wifi, "water and gas": water, "groceries": groceries, "cook": cook, "travel": travel, "fare": fare, "campus_days": days,
+        }
+    )
+    mine_total = cost.per_person(people)[0]
+    gap = hostel - mine_total
+    winner = which_is_cheaper(mine_total, cost.missing, hostel, hostel_missing)
+    more = " or more" if cost.missing or hostel_missing else ""
+    say = {
+        "unclear": "Too early to say: some costs are blank",
+        "same": "They cost about the same",
+        "flat": f"The flat is cheaper by {rupees(abs(gap))}{more}",
+        "other": f"{'Stanza' if stanza else 'The hostel'} is cheaper by {rupees(abs(gap))}{more}",
+    }[winner]
+    needed = cost.break_even(hostel)[0]
+    if mine:
+        note = "Your rent is for one place, so it stays the same however many people share."
+    elif needed is None:
+        note = "No number of flatmates would make this flat match the room. Your own food and travel already cost more."
+    elif needed > 15:
+        note = "It would take more than 15 people to match the room."
+    else:
+        note = f"The flat matches the room with <b>{needed} {'person' if needed == 1 else 'people'}</b> or more, counting you."
+    if hostel_missing and not mine and needed and needed <= 15:
+        note = f"With <b>{needed} people</b> or more, counting you, the flat matches the Stanza costs we know."
+    if cost.missing:
+        note += f" Still blank for the flat: {', '.join(cost.missing)}. Its real cost is higher."
+    if hostel_missing:
+        note += f" Still blank for Stanza: {', '.join(hostel_missing)}. Its real cost is higher."
+    st.html(f"<h1>{say}</h1><p class=lead>{note}</p>")
+
+share = lambda items: sum(cost.shared.get(item, (0,))[0] for item in items) / people + sum(cost.personal.get(item, (0,))[0] for item in items)  # noqa: E731
+mine_floors = {
+    "Rent": share(["rent", "interest lost on deposit", "maintenance"]), "Bills and maid": share(["electricity", "wifi", "water and gas", "maid"]),
+    "Food and cook": share(["groceries", "cook"]), "Travel": share(["travel"]),
+}
+if stanza:
+    paid = {item: value[0] for group_ in (bed_cost.shared, bed_cost.personal) for item, value in group_.items()}
+    hostel_floors = {"Bed": paid["rent"], "Extras": paid.get("electricity", 0) + paid.get("interest lost on deposit", 0), "Travel": paid.get("travel", 0)}
+else:
+    hostel_floors = {"Mess": room["mess_fee_inr"], "Room": room["hostel_fee_inr"]}
+
+
+def building(name: str, total: float, floors: dict, missing: list, kind: str) -> str:
+    """A building whose floors are costs. A dashed top floor holds whatever nobody knows yet."""
+    tallest = max(mine_total, hostel)
+    rows = "".join(
+        f"<div style='height:calc(var(--full)*{value / tallest:.4f})'><span>{floor}</span><b>{rupees(value)}</b></div>"
+        for floor, value in floors.items() if value
+    )
+    if missing:
+        rows += f"<div class=gap>Not known yet: {escape(', '.join(missing))}</div>"
+    return f"<div class='b {kind}'><strong>{rupees(total)}{'+' if missing else ''}</strong><div class=floors>{rows}</div><b>{escape(name)}</b></div>"
+
+
+with buildings:
+    st.html(
+        "<div class=pairs>" + building("Your share of the flat", mine_total, mine_floors, cost.missing, "mine")
+        + building(hostel_what, hostel, hostel_floors, hostel_missing, "hostel") + "</div>"
+    )
+
+with ground:
+    st.header("Where your flat lands on the hostel price list")
+    st.markdown(f"Full fees for the 2026-27 year in lakh rupees, room and mess together, for {group[0].lower()}{group[1:]}. The bright building is your flat.")
+    listed = sorted([(r["total_inr"], 1, i) for i, r in enumerate(rooms)] + [(mine_total, 0, None)], key=lambda item: item[:2])
+    tallest = listed[-1][0]
+    row, html = "", ""
+    for total, _, i in listed:
+        plus = "+" if i is None and cost.missing else ""
+        if i is None:
+            kind, name, extra = "flat", "Your share of the flat", ""
+        else:
+            r = rooms[i]
+            kind, name = "picked" if r is room else "", room_name(r)
+            extra = f"{r['washroom']} washroom" + ("" if r["on_campus"] == "yes" else ", off campus")
+        row += (
+            f"<div class='{kind}' title='{escape(name)}{', ' if extra else ''}{extra}: {rupees(total)}{plus}'><strong>{total / 100000:.2f}{plus}</strong>"
+            f"<u style='height:{200 * total / tallest:.0f}px'></u><span>{escape(name)}</span></div>"
+        )
+        html += f"<div class='room {kind}'><div><em>{escape(name)}</em> <span>{extra}</span></div><b>{rupees(total)}{plus}</b></div>"
+    st.html(f"<div class=row13>{row}</div><div class=rooms>{html}</div>")
+
+    if not mine:
+        st.header("What each extra flatmate saves")
+        most = min(15, max(8, people + 1, (needed or 0) + 1))
+        line = pd.DataFrame({"People": range(1, most + 1)})
+        line["Cost"] = [cost.per_person(p)[0] for p in line["People"]]
+        line["Your share"] = line["Cost"].map(rupees)
+        line["You"] = line["People"] == people
+        top = float(line["Cost"].iloc[1]) * 1.05
+        shown = line[line["Cost"] <= max(top, hostel * 1.1)]
+        x = alt.X("People:O", title="People in the flat", axis=alt.Axis(labelAngle=0))
+        y = alt.Y("Cost:Q", title=None, axis=alt.Axis(labelExpr="'₹' + format(datum.value / 100000, '~f') + ' lakh'", tickCount=5), scale=alt.Scale(domainMin=0))
+        base = alt.Chart(shown)
+        rule = alt.Chart(pd.DataFrame({"Cost": [hostel], "label": [f"{hostel_name} {rupees(hostel)}{'+' if hostel_missing else ''}"]}))
+        chart = (
+            base.mark_line(color=SKY, strokeWidth=2).encode(x=x, y=y)
+            + rule.mark_rule(color='#ffffff', strokeDash=[6, 4], strokeWidth=1.5).encode(y="Cost:Q")
+            + rule.mark_text(align="right", dy=-9, x="width", fontSize=14, fontWeight=600, color='#ffffff').encode(y="Cost:Q", text="label:N")
+            + base.mark_circle(opacity=1, stroke=NIGHT, strokeWidth=2).encode(
+                x=x, y=y, tooltip=["People", "Your share"],
+                color=alt.condition("datum.You", alt.value(LIT), alt.value(SKY)), size=alt.condition("datum.You", alt.value(260), alt.value(110)),
+            )
+            + base.transform_filter("datum.You").mark_text(dy=24, fontSize=15, fontWeight=800, color='#ffffff').encode(x=x, y=y, text="Your share:N")
+        ).properties(height=300, usermeta={"embedOptions": {"renderer": "svg"}}).configure(font="Anek Tamil", background=NIGHT).configure_axis(labelFontSize=14, titleFontSize=14, labelColor="#ffd9c9", titleColor="#ffd9c9", gridColor="#65304f", domainColor="#8d5f78", ticks=False, labelPadding=8).configure_view(strokeWidth=0)
+        st.altair_chart(chart, theme=None, width="stretch")
+        st.caption("The bright dot is your flat. Bills are kept the same as people join, though more people do use more power.")
+
+    st.header("Stanza Living, a private hostel")
+    st.markdown(
+        f"Stanza charges per bed each month, so the last column is {months} months of it. That leaves out electricity, the deposit and travel. "
+        "Wi-Fi, cleaning and laundry are included, and so are meals, according to Stanza."
+    )
+    st.html(plain_table(
+        ["Room", "Area", "A month", f"{months} months"],
+        [[bed_name(r), r["society"] if isinstance(r["society"], str) else r["locality"], rupees(r["price_per_bed_month_inr"]), rupees(r["price_per_bed_month_inr"] * months) + "+"] for r in private],
+        {2, 3},
+    ))
+    st.markdown("These are \"starting\" offer prices from Stanza's own pages, seen on 26 December 2026, so yours may be higher. The shortest stay is 3 months. There are only two residences, so no average is shown.")
+
+    st.header("Where the money goes")
+    names = {"wifi": "Wi-Fi"}
+    rows = [
+        [names.get(item, item[0].upper() + item[1:]), f"split by {people}" if group_ is cost.shared else "just you", rupees(value[0] / (people if group_ is cost.shared else 1))]
+        for group_ in (cost.shared, cost.personal) for item, value in group_.items() if value[0]
+    ]
+    rows += [[names.get(item, item[0].upper() + item[1:]), "blank", "not counted"] for item in cost.missing] + [["Total", "", rupees(mine_total)]]
+    st.html(plain_table(["Your year in the flat", "", "You pay"], rows, {2}))
+    st.markdown(
+        "The starting numbers for bills and help come from one or two people, not a survey. Electricity varies most: one Estancia flat "
+        "paid from ₹20,000 to ₹55,000 for two months, and Aishwarya's figure is approximate. The hostel fee includes normal electricity and meals, but not optional laundry."
+    )

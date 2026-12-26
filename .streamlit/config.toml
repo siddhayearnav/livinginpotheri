@@ -1,0 +1,20 @@
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#4a1236"
+backgroundColor = "#ff8f6b"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#33091f"
+borderColor = "#33091f"
+baseRadius = "4px"
+baseFontSize = 17
+font = "'Anek Tamil', sans-serif"
+headingFont = "'Anek Tamil', sans-serif"

@@ -1,0 +1,153 @@
+"""Stage 4: every page opens, the calculator's sums are right, and nothing private is read."""
+
+import ast
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
+from srm_premium.text import rupees
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "app"
+PRIVATE = (
+    "listings", "listings_to_confirm", "vacancies", "known_flats", "electricity_bills", "survey_export", "society_points",
+)
+INPUTS = {
+    "rent": 60000, "rent_is_per_person": False, "people": 6, "deposit": 360000, "interest_rate": 5.0,
+    "rent_months": 12, "months": 10, "maintenance": 0, "electricity": 6000, "maid": 3000, "wifi": 1200,
+    "water and gas": 600, "groceries": 3000, "cook": 1500, "travel": "auto", "fare": 100, "campus_days": 20,
+}
+needs_results = pytest.mark.skipif(
+    not (ROOT / "data" / "results" / "calculator_start.csv").exists(), reason="run srm_premium.analyse first"
+)
+
+
+def open_page(name: str) -> AppTest:
+    app = AppTest.from_file(str(APP / "app.py"), default_timeout=60).run()
+    if name != "premium":
+        app = app.switch_page(f"views/{name}.py").run()
+    assert not app.exception
+    return app
+
+
+def words(app: AppTest) -> str:
+    return " ".join(str(item.value) for kind in ("markdown", "header", "subheader", "info") for item in app.get(kind)) + " ".join(
+        str(item.proto.body) for item in app.get("html")
+    )
+
+
+@pytest.mark.parametrize(("amount", "text"), [(0, "₹0"), (999, "₹999"), (15778, "₹15,778"), (217500, "₹2,17,500")])
+def test_rupees_use_indian_commas(amount, text):
+    assert rupees(amount) == text
+
+
+def test_flat_cost_by_hand():
+    cost = cost_from_inputs(INPUTS)
+    shared = 60000 * 12 + 360000 * 0.05 + (6000 + 3000 + 1200 + 600) * 10
+    own = (3000 + 1500 + 100 * 2 * 20) * 10
+    assert cost.per_person(6)[0] == pytest.approx(shared / 6 + own)
+    assert cost.missing == []
+
+
+def test_my_own_rent_is_not_split():
+    cost = cost_from_inputs(INPUTS | {"rent": 10000, "deposit": 0, "rent_is_per_person": True})
+    assert cost.per_person(5)[0] - cost.per_person(6)[0] == pytest.approx(108000 / 5 - 108000 / 6)
+
+
+def test_petrol_is_a_monthly_amount():
+    assert cost_from_inputs(INPUTS | {"travel": "petrol", "fare": 1600}).personal["travel"][0] == 16000
+
+
+def test_a_blank_cost_is_named_not_zero():
+    assert cost_from_inputs(INPUTS | {"maid": None, "deposit": None}).missing == ["interest lost on deposit", "maid"]
+
+
+def test_private_hostel_cost_by_hand():
+    given = {"price": 10000, "months": 10, "deposit": None, "interest_rate": 5.0, "electricity": None, "travel": "auto", "fare": 50, "campus_days": 20}
+    cost = private_hostel_cost(given)
+    assert cost.per_person(1)[0] == 10000 * 10 + 50 * 2 * 20 * 10
+    assert set(cost.missing) == {"electricity", "interest lost on deposit"}
+    full = private_hostel_cost(given | {"deposit": 12000, "electricity": 500})
+    assert full.per_person(1)[0] == pytest.approx(120000 + 12000 * 0.05 * 10 / 12 + 5000)
+    assert full.missing == []
+
+
+@pytest.mark.parametrize(
+    ("flat", "blank", "other", "other_blank", "answer"),
+    [
+        (100, [], 200, [], "flat"),
+        (200, [], 100, [], "other"),
+        (200, [], 201, [], "same"),
+        (100, ["maid"], 200, [], "unclear"),
+        (200, ["maid"], 100, [], "other"),
+        (200, [], 100, ["electricity"], "unclear"),
+        (100, [], 200, ["electricity"], "flat"),
+        (100, ["maid"], 200, ["electricity"], "unclear"),
+    ],
+)
+def test_a_minimum_can_lose_but_not_win(flat, blank, other, other_blank, answer):
+    assert which_is_cheaper(flat, blank, other, other_blank) == answer
+
+
+def test_the_app_never_reads_row_level_files():
+    for path in APP.rglob("*.py"):
+        texts = {n.value for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        for name in PRIVATE:
+            assert f"{name}.csv" not in texts, f"{path.name} reads {name}.csv"
+
+
+def test_font_files_are_there():
+    assert len(list((APP / "static").glob("*.woff2"))) == 3
+
+
+@needs_results
+@pytest.mark.parametrize("name", ["premium", "rent_map", "calculator", "method"])
+def test_every_page_opens(name):
+    text = words(open_page(name))
+    assert "independent student project" in text
+    assert "srm" not in text.lower()  # the site only says "the campus" or "the university"
+
+
+@needs_results
+def test_premium_page_matches_the_results():
+    main = pd.read_csv(ROOT / "data" / "results" / "premium.csv").iloc[0]
+    text = words(open_page("premium"))
+    assert f"{main['n_near']:.0f} near" in text
+    if pd.isna(main["reason_not_run"]):
+        assert f"{main['percent']:.0f}% more" in text
+        assert rupees(main["rupees"]) in text
+
+
+@needs_results
+@pytest.mark.parametrize("society", ["Abode Valley", "Estancia"])
+def test_calculator_opens_on_the_published_numbers(society):
+    app = open_page("calculator")
+    app.segmented_control[0].set_value(society).run()
+    assert not app.exception
+    row = pd.read_csv(ROOT / "data" / "results" / "calculator_start.csv").set_index("society").loc[society]
+    assert app.number_input(key=f"{society}-the whole flat-rent_flat").value == round(row["rent_flat"])
+    assert "Your share of the flat" in words(app)
+
+
+@needs_results
+def test_every_choice_in_the_calculator_works():
+    for society in ("Abode Valley", "Estancia", "DCC Aishwarya", "Another flat"):
+        app = open_page("calculator")
+        app.segmented_control[0].set_value(society).run()
+        for against in ("Stanza Living", "A campus hostel"):
+            app.segmented_control[1].set_value(against).run()
+            for basis in ("just my place", "the whole flat"):
+                app.segmented_control[2].set_value(basis).run()
+                for travel in ("Own vehicle", "Walk", "Auto, alone"):
+                    app.segmented_control[3].set_value(travel).run()
+                    assert not app.exception, (society, against, basis, travel)
+
+
+@needs_results
+def test_small_groups_stay_hidden_on_the_map():
+    groups = pd.read_csv(ROOT / "data" / "results" / "rent_groups.csv")
+    assert groups.loc[groups["n"] < 5, ["median", "lowest", "highest"]].isna().all().all()
+    assert "needs 5 flats" in words(open_page("rent_map"))

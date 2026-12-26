@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Row-level raw data stays on your computer. Listing links can lead to an exact
+# address, and survey rows describe individual students.
+data/raw/listings.csv
+data/raw/listings_to_confirm.csv
+data/raw/vacancies.csv
+data/raw/known_flats.csv
+data/raw/electricity_bills.csv
+data/raw/survey_export.csv
+data/processed/*.csv
+data/processed/cleaning_report.md

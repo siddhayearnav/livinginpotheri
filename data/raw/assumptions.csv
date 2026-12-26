@@ -1,0 +1,9 @@
+name,value,unit,source,meaning
+months_compared,10,months,"Estimate. The project owner says the fee covers one academic year. In the university's 2026-27 engineering calendar, students enroll on 20 July 2026 and exams start on 12 May 2027","Months in the academic year, used for the flat's living costs"
+deposit_interest_rate,6.5,percent per year,"SBI fixed deposit, 1 to 2 years, from 2026-12-15, reported by BW Businessworld, read 2026-12-26",Interest you would have earned if the flat deposit had stayed in the bank
+rent_months_per_year,12,months,"Project owner, 2026-12-26",Months of rent a flat pays in a year
+deposit_months_of_rent,6,months of rent,"Project owner, 2026-12-26",Deposit for the whole flat when a listing does not state one
+campus_days_per_month,22,days,"Working value, not yet confirmed by the project owner",Days a month you travel to campus and back
+people_estancia,6,people,"Project owner, 2026-12-26",People who usually share a flat in Estancia
+people_abode_valley,5,people,"Project owner, 2026-12-26",People who usually share a flat in Abode Valley
+people_dcc_aishwarya,4,people,"Project owner, 2026-12-26: 4 in a 2 BHK and 6 in a 3 BHK",People who usually share a 2 BHK flat in DCC Aishwarya

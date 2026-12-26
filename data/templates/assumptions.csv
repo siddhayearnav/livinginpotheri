@@ -1,0 +1,8 @@
+name,value,unit,source,meaning
+months_compared,,months,,"Months in the academic year, used for the flat's living costs"
+deposit_interest_rate,,percent per year,,Interest you would have earned if the flat deposit had stayed in the bank
+rent_months_per_year,,months,,Months of rent a flat pays in a year
+deposit_months_of_rent,,months of rent,,Deposit for the whole flat when a listing does not state one
+campus_days_per_month,,days,,Days a month you travel to campus and back
+people_estancia,,people,,People who usually share a flat in Estancia
+people_abode_valley,,people,,People who usually share a flat in Abode Valley

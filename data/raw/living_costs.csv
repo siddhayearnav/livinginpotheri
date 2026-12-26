@@ -1,0 +1,13 @@
+date_logged,source,society,item,cost_low_inr,cost_high_inr,cost_covers,data_label,notes
+2026-12-26,Project owner,Abode Valley,cook,1500,1500,one person,REAL,"Per person, corrected by the project owner. Period taken as one month"
+2026-12-26,Project owner,Abode Valley,groceries,3000,3000,one person,REAL,"Per person, corrected by the project owner"
+2026-12-26,Project owner,Abode Valley,maid,2500,3000,whole flat,REAL,"Period not stated, taken as one month"
+2026-12-26,Project owner,Estancia,cook,1500,1500,one person,REAL,"Per person, corrected by the project owner. Period taken as one month"
+2026-12-26,Project owner,Estancia,groceries,3000,3000,one person,REAL,"Per person, corrected by the project owner"
+2026-12-26,Project owner,Estancia,maid,3500,4000,whole flat,REAL,"Period not stated, taken as one month"
+2026-12-26,Project owner,all societies,wifi,1100,1100,whole flat,REAL,Read as the whole flat's bill
+2026-12-26,Project owner,all societies,water and gas,500,600,whole flat,REAL,Total for both; period taken as one month
+2026-12-26,Project owner,all societies,petrol,1517,1733,one person,REAL,Own vehicle instead of autos. 350 to 400 a week x 52 / 12. Leaves out buying and insuring and servicing it
+2026-12-26,Project owner,DCC Aishwarya,cook,1500,1500,one person,REAL,"Read as per person, a month, as in the other societies"
+2026-12-26,Project owner,DCC Aishwarya,groceries,3500,3500,one person,REAL,"Read as per person, a month, as in the other societies"
+2026-12-26,Project owner,DCC Aishwarya,maid,2000,2000,whole flat,REAL,"Read as the whole flat, a month, as in the other societies"

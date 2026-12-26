@@ -1,0 +1,12 @@
+osm_type,osm_id,category,name,lat,lon,date_fetched
+node,5286945822,railway_station,Tambaram,12.9257923,80.1179194,2026-12-26
+node,5311775880,railway_station,Tambaram Sanatorium,12.9369591,80.1307034,2026-12-26
+node,5311775879,railway_station,Vandalur,12.8916061,80.084974,2026-12-26
+node,5287023930,railway_station,Urappakkam,12.8673657,80.0720222,2026-12-26
+node,4767159308,railway_station,Perungalattur,12.9052432,80.095046,2026-12-26
+node,5274260962,railway_station,Guduvancheri,12.8452303,80.0576503,2026-12-26
+node,5311775876,railway_station,Singaperumal Koil,12.7619226,80.0007799,2026-12-26
+node,5273746526,railway_station,Kattangulathur,12.8055581,80.0266339,2026-12-26
+node,5311775878,railway_station,Potheri,12.8207567,80.0368745,2026-12-26
+manual,,campus_gate,"SRM main gate, way in",12.8231091,80.0413256,2026-12-26
+manual,,campus_gate,"SRM main gate, way out",12.8229897,80.0413266,2026-12-26

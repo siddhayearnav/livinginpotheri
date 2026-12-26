@@ -1,0 +1,5 @@
+pandas>=2.2
+pytest>=8.0
+statsmodels>=0.14
+streamlit>=1.69
+folium>=1.0
