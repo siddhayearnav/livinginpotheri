@@ -1,4 +1,4 @@
-"""Page 2: one person's year in a shared flat, beside the campus hostels' own prices."""
+"""Calculator: one person's year in a shared flat, beside the campus hostels' own prices."""
 
 from html import escape
 
@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from places import SHORT
-from shared import LIT, NIGHT, SKY, footer, hostel_group, plain_table, rupees, table
+from shared import LIT, NIGHT, SKY, footer, hostel_group, plain_table, price_note, rupees, table
 from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 
 OTHER = "Another flat"
@@ -50,17 +50,16 @@ def room_name(r: dict) -> str:
 sky = st.container(key="sky")
 ground = st.container(key="ground")
 with sky.container(key="calc"):
+    answer = st.container(key="answer")
     left_side, right_side = st.columns([1, 1.05], gap="large", vertical_alignment="bottom")
-answer = left_side.container(key="answer")
 inputs = left_side.container(key="boxes")
 buildings = right_side.container(key="buildings")
 
 with inputs:
-    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, "Another"))
+    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, "Other"))
     against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True)
     stanza = against == "Stanza Living"
-    left, right = st.columns([1.5, 1])
-    group = hostel_group("calculator", left, right, fees["student_group"].unique())
+    group = hostel_group("calculator", st, st, fees["student_group"].unique())
     rooms = fees[fees["student_group"] == group].sort_values("total_inr").to_dict("records")
     ac_first = next((i for i, r in enumerate(rooms) if r["ac"] == "yes" and r["washroom"] == "attached"), 0)
     if stanza:
@@ -75,7 +74,7 @@ with inputs:
         rent = amount("Rent a month" if not mine else "My rent a month", f"rent_{end}", 500)
     with right:
         people = st.number_input(
-            "People in the flat, with you", 1, 15, None if start("people") is None else int(start("people")), key=f"{society}-people", placeholder="fill this in"
+            "People, counting you", 1, 15, None if start("people") is None else int(start("people")), key=f"{society}-people", placeholder="fill this in"
         )
     if society != OTHER and start(f"rent_{end}") is not None:
         st.caption(f"{rupees(start(f'rent_{end}'))} is the middle rent we found for {'one place' if mine else 'a whole flat'}. Change it to yours.")
@@ -171,7 +170,7 @@ with answer:
     more = " or more" if cost.missing or hostel_missing else ""
     say = {
         "unclear": "Too early to say: some costs are blank",
-        "same": "They cost about the same",
+        "same": "The flat and the room cost about the same",
         "flat": f"The flat is cheaper by {rupees(abs(gap))}{more}",
         "other": f"{'Stanza' if stanza else 'The hostel'} is cheaper by {rupees(abs(gap))}{more}",
     }[winner]
@@ -223,7 +222,8 @@ with buildings:
     )
 
 with ground:
-    st.header("Where your flat lands on the hostel price list")
+    price_note()
+    st.header("Your flat beside every hostel room")
     st.markdown(f"Full fees for the 2026-27 year in lakh rupees, room and mess together, for {group[0].lower()}{group[1:]}. The bright building is your flat.")
     listed = sorted([(r["total_inr"], 1, i) for i, r in enumerate(rooms)] + [(mine_total, 0, None)], key=lambda item: item[:2])
     tallest = listed[-1][0]
@@ -237,8 +237,8 @@ with ground:
             kind, name = "picked" if r is room else "", room_name(r)
             extra = f"{r['washroom']} washroom" + ("" if r["on_campus"] == "yes" else ", off campus")
         row += (
-            f"<div class='{kind}' title='{escape(name)}{', ' if extra else ''}{extra}: {rupees(total)}{plus}'><strong>{total / 100000:.2f}{plus}</strong>"
-            f"<u style='height:{200 * total / tallest:.0f}px'></u><span>{escape(name)}</span></div>"
+            f"<div class='{kind}' title='{escape(name)}{', ' if extra else ''}{extra}: {rupees(total)}{plus}'><div class=up><strong>{total / 100000:.2f}{plus}</strong>"
+            f"<u style='height:{196 * total / tallest:.0f}px'></u></div><span>{escape(name)}</span></div>"
         )
         html += f"<div class='room {kind}'><div><em>{escape(name)}</em> <span>{extra}</span></div><b>{rupees(total)}{plus}</b></div>"
     st.html(f"<div class=row13>{row}</div><div class=rooms>{html}</div>")
@@ -269,7 +269,7 @@ with ground:
         st.altair_chart(chart, theme=None, width="stretch")
         st.caption("The bright dot is your flat. Bills are kept the same as people join, though more people do use more power.")
 
-    st.header("Stanza Living, a private hostel")
+    st.header("What Stanza Living charges")
     st.markdown(
         f"Stanza charges per bed each month, so the last column is {months} months of it. That leaves out electricity, the deposit and travel. "
         "Wi-Fi, cleaning and laundry are included, and so are meals, according to Stanza."
@@ -281,7 +281,7 @@ with ground:
     ))
     st.markdown("These are the starting prices on Stanza's own pages on 26 December 2026, so yours may be higher. The shortest stay is 3 months.")
 
-    st.header("Where the money goes")
+    st.header("Where your money goes")
     names = {"wifi": "Wi-Fi"}
     rows = [
         [names.get(item, item[0].upper() + item[1:]), f"split by {people}" if group_ is cost.shared else "just you", rupees(value[0] / (people if group_ is cost.shared else 1))]

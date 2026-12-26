@@ -1,16 +1,16 @@
-"""Page 3: how rent changes with the area, as a skyline and a map. Map signs sit at stations, never at a home."""
+"""Areas: how rent changes with the area, as a skyline and a map. Map signs sit at stations, never at a home."""
 
 from html import escape
 
 import folium
 import streamlit as st
 
-from places import GATE, STOPS
-from shared import plain_table, rupees, table, windows
+from places import GATE as GATE_POINT
+from places import STOPS
+from shared import GATE, lot, plain_table, price_note, rupees, street, table, windows
 
 STREET = 270  # height in pixels of the tallest building
 NEAR = ("Potheri", "Kattankulathur")
-ARCH = "<div class=gate><i></i><b>Campus gate</b></div>"
 
 groups = table("rent_groups.csv")
 rents = groups[groups["rent_type"] == "asking"]
@@ -32,7 +32,7 @@ def middle_rent(area: str, size: str) -> float | None:
     return None if isinstance(row["hidden"], str) else float(row["median"])
 
 
-def lot(area: str, size: str, tallest: float) -> str:
+def building(area: str, size: str, tallest: float) -> str:
     rent = middle_rent(area, size)
     if rent is None:
         picture = "<div class=empty>Too few to show</div>"
@@ -42,7 +42,7 @@ def lot(area: str, size: str, tallest: float) -> str:
             f"<strong>{rupees(rent)}</strong><div class='house{' near' if area in NEAR else ''}' style='height:{height:.0f}px' "
             f"title='{area}: {rupees(rent)}'>{windows(None, height)}</div>"
         )
-    return f"<div class=lot>{picture}<b>{area}</b><span lang=ta>{STOPS[area][0]}</span></div>"
+    return lot(picture, area, f"<span lang=ta>{STOPS[area][0]}</span>")
 
 
 def rent_map(size: str) -> str:
@@ -64,38 +64,39 @@ def rent_map(size: str) -> str:
         if shown:
             text += f"<br>Middle rent {rupees(row['median'])}<br>Range {rupees(row['lowest'])} to {rupees(row['highest'])}"
         folium.Marker([lat, lon], icon=folium.DivIcon(html=sign, icon_size=(0, 0), icon_anchor=(0, 0)), popup=folium.Popup(text, max_width=240)).add_to(chart)
-    folium.CircleMarker(GATE, radius=8, color="#ffffff", weight=2, fill=True, fill_color="#1f4fa3", fill_opacity=1, tooltip="campus main gate").add_to(chart)
+    folium.CircleMarker(GATE_POINT, radius=8, color="#ffffff", weight=2, fill=True, fill_color="#1f4fa3", fill_opacity=1, tooltip="campus main gate").add_to(chart)
     chart.fit_bounds([[12.800, 80.0], [12.870, 80.076]])
     return chart.get_root().render()
 
 
 with st.container(key="sky"):
-    with st.container(key="sunny"):
-        if enough:
-            title = f"Rents near the campus are about {main['percent']:.0f}% higher"
-            text = (
-                "That compares flats of the same size, bedrooms and furnishing, near the campus and further away. The true gap could be anywhere from "
-                f"{main['percent_low']:.0f}% to {main['percent_high']:.0f}%."
-            )
-        else:
-            title = "Not enough flats yet to say what renting near the campus costs"
-            text = "Until then, here are the middle rents."
-        st.html(f"<h1>{title}</h1><p class=lead style='max-width:46ch'>{text}</p>")
-        sizes = ["2 BHK", "3 BHK", "Any size"]
-        size = st.segmented_control("Middle rents for", sizes, default="2 BHK", required=True)
-        tallest = max(rent for s in sizes for area in STOPS if (rent := middle_rent(area, s)))
-        lots = [lot(area, size, tallest) for area in STOPS]
-        lots.insert(list(STOPS).index("Potheri"), ARCH)
-        st.html(f"<div class=town tabindex=0 role=group aria-label='Middle rent at each stop'><div class=street>{''.join(lots)}</div></div>")
+    if enough:
+        title = f"Rents near the campus are about {main['percent']:.0f}% higher"
+        text = (
+            "That compares flats of the same size, bedrooms and furnishing, near the campus and further away. The true gap could be anywhere from "
+            f"{main['percent_low']:.0f}% to {main['percent_high']:.0f}%."
+        )
+    else:
+        title = "Not enough flats yet to say what renting near the campus costs"
+        text = "Until then, here are the middle rents."
+    headline, controls = st.columns([1.7, 1], gap="large", vertical_alignment="bottom")
+    headline.html(f"<h1>{title}</h1><p class=lead>{text}</p>")
+    sizes = ["2 BHK", "3 BHK", "Any size"]
+    size = controls.segmented_control("Middle rents for", sizes, default="2 BHK", required=True)
+    tallest = max(rent for s in sizes for area in STOPS if (rent := middle_rent(area, s)))
+    lots = [building(area, size, tallest) for area in STOPS]
+    lots.insert(list(STOPS).index("Potheri"), GATE)
+    st.html(street(lots, "Middle rent in each area"))
 
 with st.container(key="ground"):
     st.html(
         "<p class=small>Taller means a higher middle rent for a whole flat. "
         "The areas follow the railway line from Urapakkam, and the darker buildings count as near campus.</p>"
     )
+    price_note()
     if enough:
         near_rent = main["comparison_rent"] + main["rupees"]
-        st.header(f"About {rupees(main['rupees'])} more a month")
+        st.header(f"About {rupees(main['rupees'])} more a month near the campus")
         st.markdown(
             f"Take a {flat['furnishing']} {flat['bhk_rooms']:g} BHK of {flat['area_sqft']:,.0f} sq ft. Further away it rents for about "
             f"{rupees(main['comparison_rent'])}, and near the campus for about {rupees(near_rent)}. Being near campus is associated with "
@@ -119,7 +120,7 @@ with st.container(key="ground"):
     st.markdown("Areas have different mixes of flats. Potheri has many large furnished ones, so compare the same size.")
 
     if enough:
-        st.header("Does the answer hold up?")
+        st.header(f"How sure is that {main['percent']:.0f}%?")
         st.markdown("Each line repeats the comparison with one choice changed. The dot is the premium and the bar is its 95% range.")
         ran = checks[checks["reason_not_run"].isna()]
         edge = max(80, float(ran["percent_high"].max())) * 1.02

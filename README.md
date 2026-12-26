@@ -7,10 +7,10 @@ what does living there cost? It also works out how much extra rent being near ca
 
 The site compares three shared-flat complexes with the campus hostels for every year, boys
 and girls, and Stanza Living. It
-is a comparison only and has no flats to rent out. Its four pages are Compare, Calculator,
+is a comparison only and has no flats to rent out. After a short opening, its four pages are Compare, Calculator,
 Areas and Method.
 
-![The first page: buildings as tall as each option's yearly cost](docs/screenshots/compare-laptop.png)
+![The Compare page: buildings as tall as each option's yearly cost](docs/screenshots/compare-laptop.png)
 
 ## What it found
 
@@ -126,7 +126,7 @@ Run this after cleaning. It writes the results to `data/results/`; start with `r
 | `docs/official_sources.md` | Links to the hostel fee PDFs, and the steps for guideline values. |
 | `srm_premium/` | The Python code. `schema.py` defines every column, `check_data.py` checks, `clean.py` cleans, `premium.py` compares rents, `costs.py` compares flats with hostels, `analyse.py` runs both and `fetch_osm.py` downloads map points. |
 | `tests/` | Automated tests. |
-| `app/` | The Streamlit app. `app.py` starts it, `shared.py` holds the look and `views/` holds the four pages. |
+| `app/` | The Streamlit app. `app.py` starts it, `shared.py` holds the look and `views/` holds the opening and the four pages. |
 | `reports/` | The one-page summary, as a PDF and the HTML it is made from. Update its numbers by hand if the results change. |
 
 ## The online copy

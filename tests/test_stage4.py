@@ -28,16 +28,17 @@ needs_results = pytest.mark.skipif(
 
 def open_page(name: str) -> AppTest:
     app = AppTest.from_file(str(APP / "app.py"), default_timeout=60).run()
-    if name != "compare":
+    if name != "home":
         app = app.switch_page(f"views/{name}.py").run()
     assert not app.exception
     return app
 
 
 def words(app: AppTest) -> str:
-    return " ".join(str(item.value) for kind in ("markdown", "header", "subheader", "info") for item in app.get(kind)) + " ".join(
+    """Everything a page says, without the fonts, whose code can spell any word by chance."""
+    return re.sub(r"base64,[\w+/=]+", "", " ".join(str(item.value) for kind in ("markdown", "header", "subheader", "info") for item in app.get(kind)) + " ".join(
         str(item.proto.body) for item in app.get("html")
-    )
+    ))
 
 
 @pytest.mark.parametrize(("amount", "text"), [(0, "₹0"), (999, "₹999"), (15778, "₹15,778"), (217500, "₹2,17,500")])
@@ -100,12 +101,21 @@ def test_the_app_never_reads_row_level_files():
             assert f"{name}.csv" not in texts, f"{path.name} reads {name}.csv"
 
 
-def test_font_files_are_there():
+def test_fonts_are_inside_the_page():
+    """The host serves the app from a sub-path, where a link to a font file comes back as "not found"."""
+    style = (APP / "shared.py").read_text(encoding="utf-8")
+    assert "/app/static/" not in style and "data:font/woff2;base64," in style
     assert len(list((APP / "static").glob("*.woff2"))) == 3
 
 
 @needs_results
-@pytest.mark.parametrize("name", ["compare", "calculator", "areas", "method"])
+@pytest.mark.parametrize("name", ["home", "compare", "calculator", "areas"])
+def test_pages_with_prices_say_they_change(name):
+    assert "Prices aren't fixed." in words(open_page(name))
+
+
+@needs_results
+@pytest.mark.parametrize("name", ["home", "compare", "calculator", "areas", "method"])
 def test_every_page_opens(name):
     text = words(open_page(name))
     assert "independent student project" in text

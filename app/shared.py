@@ -1,6 +1,7 @@
 """What every page uses: the look, the data files and small pieces of HTML."""
 
 import sys
+from base64 import b64encode
 from html import escape
 from pathlib import Path
 
@@ -18,144 +19,197 @@ RESULTS = ROOT / "data" / "results"
 RAW = ROOT / "data" / "raw"
 INK, NIGHT, SKY, LIT, FAR = "#33091f", "#4a1236", "#ff8f6b", "#ffe7a0", "#b2435a"
 
-FONTS = "".join(
+FONTS = "".join(  # inside the page itself, because the host serves the app from a sub-path where links to font files break
     f"@font-face{{font-family:'Anek Tamil';font-weight:100 800;font-stretch:75% 125%;font-display:swap;"
-    f"src:url('/app/static/anek-tamil-{subset}.woff2') format('woff2');unicode-range:{chars}}}"
+    f"src:url(data:font/woff2;base64,{b64encode((ROOT / 'app' / 'static' / f'anek-tamil-{subset}.woff2').read_bytes()).decode()}) format('woff2');unicode-range:{chars}}}"
     for subset, chars in (
         ("latin", "U+0-FF, U+131, U+152-153, U+2000-200B, U+200E-206F, U+20AC, U+2212"),
         ("latin-ext", "U+100-17F, U+20B9"),
-        ("tamil", "U+B82-BFA, U+200C-200D"),
+        ("tamil", "U+B82-BFA, U+200C-200D"),  # only the letters in the four area names
     )
 )
 
 # Two bands on every page: "sky" on top for the picture and the controls, "ground" below for the detail.
 STYLE = FONTS + """
-[data-testid=stApp]{background:#4a1236;overflow-x:clip}
+[data-testid=stApp]{background:#4a1236;overflow-x:clip}[data-testid=stMain]{overflow-x:hidden}
 [data-testid=stHeader]{display:none}
 .block-container{max-width:1200px;padding:0 24px;overflow:visible}
 .block-container>[data-testid=stVerticalBlock]{gap:0}
 .st-key-nav,.st-key-sky{background:#ff8f6b;box-shadow:0 0 0 100vmax #ff8f6b;clip-path:inset(0 -100vmax)}
-.st-key-nav{padding:12px 0 10px;clip-path:inset(-100vmax -100vmax -2px);gap:28px}
+.st-key-sky{position:relative;z-index:0;padding:30px 0 0;color:#33091f}
+.st-key-ground{padding:28px 0 56px;margin-top:-2px;position:relative;z-index:1;background:#4a1236;box-shadow:0 0 0 100vmax #4a1236;clip-path:inset(0 -100vmax);color:#fff}
+/* Type: one family. Headings and amounts are narrow and heavy, reading text is medium weight. */
+.block-container :is(p,li,td,dd,dt,label,summary),.lot,.what{font-weight:500}
+.block-container :is(strong,b){font-weight:750}
+[data-testid=stMarkdownContainer] :is(p,li){line-height:1.55}
+[data-testid=stMarkdownContainer] :is(p,li),.lead{max-width:66ch}
+.block-container :is(h1,h2,h3){font-stretch:86%;font-weight:800;letter-spacing:.002em;padding:0;text-wrap:balance}
+.block-container h1{font-size:clamp(40px,5.2vw,64px);line-height:1.02;margin:0 0 16px}
+.block-container h2{font-size:clamp(31px,3.2vw,40px);line-height:1.1;margin:64px 0 8px}
+.st-key-ground>:first-child h2{margin-top:10px}
+.block-container h3{font-size:26px;line-height:1.15;margin:28px 0 6px}
+.lead{font-size:20px;line-height:1.5;margin:0;text-wrap:pretty}
+.small{font-size:16px;line-height:1.5;color:#ffd9c9;max-width:72ch;margin:0}
+[data-testid=stWidgetLabel] p{font-size:16px;font-weight:700!important}
+.st-key-ground :is(p,li,h2,h3,label,summary,td,strong,b,ol,ul){color:inherit}
+.st-key-ground a,.st-key-ground [data-testid=stPageLink] p{color:#ffe7a0}
+.st-key-ground [data-testid=stPageLink] a{padding:10px 0;background:none;text-decoration:underline;text-underline-offset:4px}.st-key-ground [data-testid=stPageLink] p{font-size:19px;font-weight:750}
+.st-key-ground [data-testid=stCaptionContainer]{color:#ffd9c9;opacity:1}
+.st-key-sky [data-testid=stCaptionContainer]{color:#33091f;opacity:1}
+.block-container iframe{border-radius:4px;display:block}.block-container iframe+*{margin:0}
+/* The menu. The site's name leads back to the opening. */
+.st-key-nav{padding:14px 0 10px;clip-path:inset(-100vmax -100vmax -2px);gap:30px;align-items:center}
 .st-key-nav a{padding:6px 0;margin:0;min-height:44px;border-radius:0}
 .st-key-nav a,.st-key-nav a:hover{background:none}
 .st-key-nav a:hover{box-shadow:inset 0 -2px 0 #33091f}
-.st-key-nav a p{font-size:18px;font-weight:650;color:#33091f}
-.st-key-sky{padding:26px 0 0;color:#33091f}
-.st-key-ground{padding:36px 0 40px;color:#fff}
-.st-key-ground :is(p,li,h2,h3,label,summary,td,strong,b,ol,ul){color:inherit}
-.st-key-ground a,.st-key-ground [data-testid=stPageLink] p{color:#ffe7a0}
-.st-key-ground [data-testid=stPageLink] a{padding:10px 0;background:none;text-decoration:underline;text-underline-offset:4px}.st-key-ground [data-testid=stPageLink] p{font-size:18px;font-weight:700}
-.block-container :is(h1,h2,h3){font-stretch:78%;font-weight:800;letter-spacing:0;padding:0;line-height:1.05}
-.block-container h1{font-size:clamp(40px,6vw,74px);line-height:.98;margin:0 0 12px;max-width:18ch}.st-key-calc h1{font-size:clamp(38px,4.8vw,60px)}.block-container iframe+*{margin:0}
-.block-container h2{font-size:34px;margin:40px 0 4px}.st-key-ground>:first-child h2{margin-top:0}
-.block-container h3{font-size:25px;margin:26px 0 4px}
-[data-testid=stMarkdownContainer] :is(p,li),.lead{max-width:66ch}
-.lead{font-size:19px;line-height:1.45;margin:0 0 6px}
-.small{font-size:16px;line-height:1.45;color:#ffd9c9;max-width:66ch}
-.st-key-ground [data-testid=stCaptionContainer]{color:#ffd9c9;opacity:1}
-.st-key-sky [data-testid=stCaptionContainer]{color:#33091f;opacity:1}
+.st-key-nav a p{font-size:18px;font-weight:700;color:#33091f}
+.st-key-nav>:first-child{margin-right:auto}.st-key-nav>:first-child a{box-shadow:none!important}.st-key-nav>:first-child a p{font-size:25px;font-weight:800;font-stretch:86%}
+/* The note about prices, on every page that shows them. */
+.note{background:#ffe7a0;color:#33091f;padding:14px 18px;margin:18px 0 0;border-radius:4px;font-size:17px;line-height:1.5;font-weight:550}
+.st-key-ground :is(.note,.note b){color:#33091f}.note b{font-weight:800}
+/* The opening. */
+.st-key-home{min-height:calc(100svh - 68px);background:#ff8f6b;box-shadow:0 0 0 100vmax #ff8f6b;clip-path:inset(0 -100vmax);color:#33091f;position:relative;z-index:0;padding-top:clamp(14px,5vh,72px);gap:22px}
+.st-key-home h1{font-size:clamp(62px,11.5vw,156px);line-height:.92;margin:0 0 22px;letter-spacing:-.008em}
+.st-key-home .lead{font-size:clamp(19px,1.9vw,25px);line-height:1.4;max-width:33em;font-weight:550}
+.st-key-start{gap:14px;flex-wrap:wrap}
+.st-key-start a{padding:12px 24px;margin:0;min-height:54px;border-radius:4px;border:2px solid #33091f;background:none}
+.st-key-start a p{font-size:19px;font-weight:750;color:#33091f}
+.st-key-start a:hover{background:#33091f1a}
+.st-key-start>:first-child a{background:#33091f}.st-key-start>:first-child a p{color:#fff}.st-key-start>:first-child a:hover{background:#4a1236}
+.st-key-home>:last-child{margin-top:auto}
+.view{margin:0 calc(50% - 50vw);display:flex;justify-content:center;height:clamp(130px,35vh,340px);overflow:hidden}
+.view img{height:100%;width:auto;flex:none;display:block}
+.st-key-homenote{padding:8px 0 30px}
 /* Controls that sit on the sky. */
 .st-key-sky [data-testid=stButtonGroup] button{background:none;border-color:#33091f;color:#33091f}
+.st-key-sky [data-testid=stButtonGroup] button p{font-weight:600}
 .st-key-sky [data-testid=stButtonGroup] button[aria-checked=true],.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true]:hover{background:#33091f;color:#fff}
-.st-key-sky [data-testid=stButtonGroup]{position:relative;z-index:2} /* above the tall columns, which would block clicks */
-[data-testid=stElementToolbar]{display:none}
 .st-key-sky [data-testid=stButtonGroup] button[aria-checked=true] p{color:#fff}
-.st-key-sky :is(input,[data-baseweb=select]){font-weight:650;font-size:17px}
-.st-key-sky [data-testid=stExpander] details{border-color:#33091f}
+[data-testid=stElementToolbar]{display:none}
+.st-key-sky :is(input,[data-baseweb=select]){font-weight:700;font-size:17px}
+.st-key-sky [data-testid=stExpander] details{border-color:#33091f}.st-key-sky summary p{font-weight:700}
 .st-key-ground [data-testid=stExpander] details{border-color:#ff8f6b;background:#4a1236}
 .st-key-ground [data-testid=stExpander] summary:hover{color:#ffe7a0}
 .st-key-ground [data-testid=stExpander] :is(summary,svg){color:#fff;background:none}
-/* Buildings: height is money. */
-.town{overflow-x:auto;margin:-96px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);scrollbar-width:thin}
-.st-key-sunny{position:relative}.st-key-sunny::after{content:"";position:absolute;z-index:-1;right:12%;top:96px;width:180px;height:180px;border-radius:50%;background:#ffd28a}
-.st-key-sky{z-index:0}
-.street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 104px repeat(2,minmax(0,1fr));gap:22px;align-items:end;height:430px}
-.lot{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;line-height:1.25}
-.lot>b,.gate b{font-size:19px;font-weight:700;padding-top:8px}.lot>span{font-size:15px}.lot>span:last-child{padding-bottom:14px}
-.lot>strong{font-weight:800;font-stretch:80%;font-size:31px;line-height:1.15}
-.house{background:#b2435a;padding:10px 10px 0;overflow:hidden}.house.near{background:#4a1236}
-.win{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px 5px}.win i{height:14px;background:#ffffff1f}.win i.lit{background:#ffe7a0}
-.empty{border:2px dashed #33091f;border-bottom:0;height:80px;display:grid;place-items:center;font-size:15px;padding:6px}
-.gate{text-align:center;padding-bottom:58px;line-height:1.1}.gate i{display:block;width:70px;height:56px;margin:auto;border:12px solid #33091f;border-width:14px 12px 0;outline:0}.gate b{display:block;white-space:nowrap;line-height:1.3}
-/* The options on the first page. */
-.options{margin-top:18px}.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 96px repeat(2,minmax(0,1fr));height:420px}
-.options .win{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.house.hostel,.key .hostel::before,.bar.hostel u{background:#b2435a}.house.flat{background:#4a1236}.house.stanza{background:#7d3a2c}
+/* Buildings: height is money. Everything stands on one line, and the names sit under it on the ground. */
+.town{--air:314px;--sign:78px;--gap:22px;margin:14px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);
+background:repeating-linear-gradient(#0000 0 var(--air),#33091f 0 calc(var(--air) + 6px),#4a1236 0 calc(var(--air) + var(--sign)))}
+.street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr));column-gap:var(--gap)}
+.options{--air:342px}.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr))}
+.lot{display:grid;grid-template-rows:var(--air) var(--sign);text-align:center;min-width:0}
+.stand{display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.stand>strong{font-weight:800;font-stretch:84%;font-size:32px;line-height:1.2;white-space:nowrap}
+.sign{color:#fff;padding-top:16px;line-height:1.25}.sign b{display:block;font-size:19px;font-weight:750}.sign span{font-size:16px;color:#ffd9c9}
+.house{background:#b2435a;padding:12px 11px}.house.near,.house.flat{background:#4a1236}.house.stanza{background:#7d3a2c}
+.win{display:grid;height:100%;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px 6px}
+.options .win{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.win i{background:#ffffff1f}.win i.lit{background:#ffe7a0}
 .open{border:2px dashed #33091f;border-bottom:0;height:20px;flex:none}
-.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 4px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px}
-.key .stanza::before,.bar.stanza u{background:#ff8f6b}.key .flat::before,.bar.flat u{background:#ffe7a0}
-.bar{display:grid;grid-template-columns:270px minmax(0,1fr) 104px;column-gap:18px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff2e}
-.bar>b{text-align:right}.bar u{display:block;height:18px}.bar.flat .what{font-weight:750}.bar.flat .what span{font-weight:400}
-.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 36px;margin:20px 0 10px}
-.places section{border-top:8px solid #b2435a;padding-top:10px}.places .flat{border-color:#ffe7a0}.places .stanza{border-color:#ff8f6b}
-.places h3{margin:0}.places p{margin:4px 0 8px;color:#ffd9c9;line-height:1.35}.places dl{margin:0!important;padding:0!important}.places dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #ffffff2e}
-dd{margin:0!important}.places dd{white-space:nowrap}.places .sum{font-weight:800}.places .sum:last-child{font-size:21px;border:0}
-table.four th:first-child,table.four td:first-child{font-weight:700;color:#fff}
+.empty{border:2px dashed #33091f;border-bottom:0;height:84px;display:grid;place-items:center;font-size:16px;font-weight:600;padding:6px}
+.arch{height:84px;width:92px;margin:0 auto;border:solid #33091f;border-width:16px 14px 0;flex:none}
+.gate .stand::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-64px;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:#ffd28a} /* the sun, setting behind the gate */
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 6px;font-weight:600}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px}
+.key .hostel::before,.bar.hostel u{background:#b2435a}.key .stanza::before,.bar.stanza u{background:#ff8f6b}.key .flat::before,.bar.flat u{background:#ffe7a0}
+.bar{display:grid;grid-template-columns:290px minmax(0,1fr) 112px;column-gap:20px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff2e}
+.bar>b{text-align:right;font-size:18px}.bar u{display:block;height:20px}.what{font-weight:650;line-height:1.3}.what span{display:block;font-size:16px;font-weight:500;color:#ffd9c9}
+.bar.flat .what{font-weight:800}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px;margin:24px 0 16px}
+.places section{border-top:8px solid #b2435a;padding-top:14px}.places .flat{border-color:#ffe7a0}.places .stanza{border-color:#ff8f6b}
+.places h3{margin:0;font-size:28px}.places p{margin:4px 0 10px;color:#ffd9c9;line-height:1.4}.places dl{margin:0!important;padding:0!important}.places dl div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff2e}
+dd{margin:0!important}.places dd{white-space:nowrap;font-weight:650}.places .sum :is(dt,dd){font-weight:800}.places .sum:last-child{font-size:23px;border:0;padding-top:10px}
+table.four th:first-child,table.four td:first-child{font-weight:750;color:#fff}
 /* The calculator's two buildings. */
 @media(min-width:641px){ /* the buildings stay in view while the boxes scroll, then stand on the ground */
 .st-key-calc [data-testid=stColumn]:has(.st-key-buildings){align-self:stretch}
 .st-key-calc [data-testid=stColumn]:has(.st-key-buildings)>[data-testid=stVerticalBlock]{height:100%;justify-content:flex-end}
 .st-key-calc :has(>.st-key-buildings){position:sticky;bottom:0}}
-.pairs{--full:clamp(300px,100vh - 290px,600px);display:grid;grid-template-columns:1.12fr 1fr;gap:26px;align-items:end;padding-top:20px}
-.b{text-align:center}.b>strong{font-weight:800;font-stretch:80%;font-size:clamp(30px,4vw,46px);line-height:1.1;display:block}
-.b>b{display:block;background:#4a1236;color:#fff;margin-inline:-13px;padding:10px 6px 14px;min-height:64px;line-height:1.25}
+.st-key-calc{gap:22px}.st-key-boxes{padding-bottom:40px}.st-key-boxes [data-testid=stHorizontalBlock]{align-items:flex-end}
+.pairs{--full:clamp(300px,100vh - 250px,600px);display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:end;padding:20px 22px 0;background:linear-gradient(#33091f 0 6px,#4a1236 0) bottom/100% 78px no-repeat}
+.b{text-align:center;min-width:0}.b>strong{font-weight:800;font-stretch:84%;font-size:clamp(28px,4vw,48px);line-height:1.15;display:block}
+.b>b{display:flex;flex-direction:column;justify-content:center;color:#fff;height:78px;padding-top:6px;line-height:1.25}
 .floors{display:flex;flex-direction:column-reverse}
-.floors>div{background:#4a1236;color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;overflow:hidden}
-.floors>div:last-child{border-top:0}.hostel .floors>div{background:#b2435a}.floors b{color:#ffe7a0;font-weight:700}.hostel .floors b{color:#fff}
+.floors>div{background:#4a1236;color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;font-weight:600;overflow:hidden}
+.floors>div:last-child{border-top:0}.hostel .floors>div{background:#b2435a}.floors b{color:#ffe7a0;font-weight:750}.hostel .floors b{color:#fff}
 .floors>div.gap,.hostel .floors>div.gap{background:none;color:#33091f;border:2px dashed #33091f;border-bottom:0;min-height:46px;font-size:15px;justify-content:center;text-align:center;padding:4px 8px}
-.st-key-boxes{padding-bottom:34px}h1,h2{text-wrap:balance}
-/* Every room, as a row of buildings on a laptop and as a list on a phone. */
-.row13{display:flex;align-items:end;gap:12px;padding-top:16px}.row13>div{flex:1;min-width:0;text-align:center;font-size:14px;line-height:1.2}
-.row13 strong{font-stretch:80%;font-size:19px}.row13 u{display:block;background:#b2435a;margin-top:3px}.row13 .picked u{background:#ff8f6b}.row13 .flat u{background:#ffe7a0}
-.row13 span{display:block;min-height:68px;padding-top:7px;hyphens:auto}.row13 .flat{font-weight:750}
+/* Every room, as a row of buildings on a laptop and as a list on anything narrower. */
+.row13{display:flex;align-items:start;gap:12px;padding-top:20px}.row13>div{flex:1;min-width:0;text-align:center;font-size:14.5px;line-height:1.25;font-weight:550}
+.row13 .up{display:flex;flex-direction:column;justify-content:flex-end;height:230px;border-bottom:3px solid #ff8f6b}
+.row13 strong{font-stretch:84%;font-weight:800;font-size:21px}.row13 u{display:block;background:#b2435a;margin-top:3px}.row13 .picked u{background:#ff8f6b}.row13 .flat u{background:#ffe7a0}
+.row13 span{display:block;padding-top:9px}.row13 .flat{font-weight:800}
 .rooms{display:none}
-.room{display:grid;grid-template-columns:minmax(0,1fr) 96px;column-gap:14px;padding:8px 10px;border-bottom:1px solid #ffffff33;align-items:center;line-height:1.25}
-.room b{text-align:right}.room span{font-size:15px;color:#ffd9c9}.room em{font-style:normal}.room.flat{background:#ffe7a0;color:#33091f;font-weight:800;border:0}.st-key-ground .room.flat b{color:#33091f}.room.picked em{font-weight:800}
-/* Bars, ranges and tables on the ground. */
-.line{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:20px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff2e}
-.what{line-height:1.25}.what span{display:block;font-size:15.5px;color:#ffd9c9}
-.ci{position:relative;height:30px}.ci::before{content:"";position:absolute;left:0;top:-9px;bottom:-9px;width:1px;background:#ffffff80}
+.room{display:grid;grid-template-columns:minmax(0,1fr) 100px;column-gap:14px;padding:9px 12px;border-bottom:1px solid #ffffff33;align-items:center;line-height:1.3}
+.room b{text-align:right}.room span{font-size:15.5px;color:#ffd9c9}.room em{font-style:normal;font-weight:650}.room.flat{background:#ffe7a0;color:#33091f;border:0}.room.flat em{font-weight:800}.st-key-ground .room.flat b{color:#33091f}.room.picked em{font-weight:800}
+/* Ranges and tables on the ground. */
+.line{display:grid;grid-template-columns:270px minmax(0,1fr);column-gap:20px;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff2e}
+.ci{position:relative;height:30px}.ci::before{content:"";position:absolute;left:0;top:-11px;bottom:-11px;width:1px;background:#ffffff80}
 .ci u{position:absolute;top:13px;height:4px;border-radius:2px;background:#d98a86}.ci s{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffb79d;box-shadow:0 0 0 2px #4a1236}
-.main .ci u,.main .ci s{background:#ffe7a0}.main{font-weight:750}.main .what span{font-weight:400}
-table.plain{border-collapse:collapse;width:100%;font-size:17px;margin:8px 0}
-table.plain th{text-align:left;font-weight:600;font-size:15.5px;color:#ffd9c9;border-bottom:2px solid #ff8f6b;padding:6px 14px 6px 0}
-table.plain td{border-bottom:1px solid #ffffff2e;padding:9px 14px 9px 0;vertical-align:top}
-table.plain .n{text-align:right;white-space:nowrap;padding-right:0}
-table.plain td.n+td.n,table.plain th.n+th.n{padding-left:14px}
-iframe{border-radius:4px;display:block}
-@media(max-width:820px){.options .lot>strong{font-size:23px}.options .street{column-gap:12px}.places{grid-template-columns:repeat(2,minmax(0,1fr))}.lot>b{font-size:15px}.lot>span{font-size:12px}}
-@media(max-width:640px){
-.block-container{padding-inline:16px}
-.st-key-nav{gap:8px;justify-content:space-between;flex-wrap:nowrap;padding:6px 0}
-.st-key-nav a{margin:0}.st-key-nav a p{font-size:16px;white-space:nowrap}
-.block-container h2{font-size:30px}
-.st-key-sunny::after{width:84px;height:84px;right:6%;top:auto;bottom:330px}
-.town{margin-top:22px}
-/* All four areas fit side by side, so the gate steps aside. */
-.gate{display:none}.street{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;height:400px}.lot>b{font-size:min(12px,3.1vw)}.lot>[lang=ta]{display:none}.lot>span:last-child{font-size:13px}.lot>strong{font-size:23px}
-.st-key-sunny:has(.options)::after{display:none}.options .street{grid-template-columns:repeat(3,minmax(0,1fr));height:auto;row-gap:22px;column-gap:12px}.options .lot{height:350px}.options .lot>b{font-size:14px}.options .lot>span{font-size:13px}
-.places{grid-template-columns:minmax(0,1fr)}
-.bar{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}.bar .track{grid-row:2;grid-column:1/-1}.bar u{height:10px}
-table.four{font-size:14px!important}table.four td,table.four th{hyphens:auto}
-.house{padding:8px 6px 0}.house .win{gap:6px 2px}.empty{font-size:13px}
-.pairs{--full:290px;gap:20px}.b>b{margin-inline:-10px;font-size:15px}.floors>div{padding:0 7px;gap:4px;font-size:13px}
-/* On a phone the answer comes first, then the buildings, then the boxes. */
-.st-key-calc [data-testid=stColumn]:first-child,.st-key-calc [data-testid=stColumn]:first-child>[data-testid=stVerticalBlock]{display:contents}
-.st-key-calc [data-testid=stHorizontalBlock]:has(.st-key-answer){flex-direction:column;flex-wrap:nowrap}
-:has(>.st-key-answer){order:1}.st-key-calc [data-testid=stColumn]:has(.st-key-buildings){order:2;width:100%;flex:none}:has(>.st-key-boxes){order:3;background:#ff8f6b}
+.main .ci u,.main .ci s{background:#ffe7a0}.main .what{font-weight:800}
+table.plain{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4;margin:12px 0}
+table.plain th{text-align:left;font-weight:700;font-size:16px;color:#ffd9c9;border-bottom:2px solid #ff8f6b;padding:6px 16px 8px 0;vertical-align:bottom}
+table.plain td{border-bottom:1px solid #ffffff2e;padding:11px 16px 11px 0;vertical-align:top}
+table.plain .n{text-align:right;white-space:nowrap;padding-right:0}table.plain td.n{font-weight:650}
+table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
+@media(max-width:1000px){
 .row13{display:none}.rooms{display:block}
-.line{grid-template-columns:minmax(0,1fr);row-gap:6px}
-table.plain{font-size:15px}table.plain th{font-size:14px;vertical-align:bottom;white-space:normal!important}table.plain td,table.plain th{padding-right:8px}
+.town{--gap:12px}.street,.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 84px repeat(2,minmax(0,1fr))}.street:not(.options *){grid-template-columns:repeat(2,minmax(0,1fr)) 96px repeat(2,minmax(0,1fr))}
+.options .stand>strong{font-size:clamp(20px,2.75vw,27px)}.options .sign b{font-size:clamp(14px,1.75vw,17px)}.options .sign span{font-size:14px}.options .arch{width:74px;height:72px;border-width:13px 11px 0}
+.street:not(.options *) .sign b{font-size:16px}
+.gate .stand::before{width:170px;height:170px;margin-left:-85px;bottom:-50px}
+.places{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs{gap:16px;padding-inline:14px}.floors>div{padding:0 10px}}
+@media(max-height:500px){.st-key-home{gap:14px}.st-key-home h1{font-size:60px;margin-bottom:10px}}
+@media(max-width:640px){
+.block-container{padding-inline:18px}
+.st-key-nav{gap:4px 8px;justify-content:space-between;flex-wrap:wrap;padding:8px 0 6px}
+.st-key-nav>:first-child{flex:0 0 100%!important;margin:0}.st-key-nav>:first-child a{min-height:36px;padding:2px 0}
+.st-key-nav a p{font-size:17px;white-space:nowrap}
+.st-key-sky{padding-top:22px}.lead{font-size:18px}
+.st-key-home{min-height:calc(100svh - 104px)}.st-key-home h1{font-size:min(23vw,120px);margin-bottom:14px}.view{height:clamp(150px,34vh,300px)}
+.st-key-home{padding-top:20px}.st-key-start{flex-direction:column;align-items:stretch!important;gap:12px}.st-key-start>:last-child{margin-top:12px}.st-key-start *{max-width:none}.st-key-boxes [data-testid=stButtonGroup] button{padding-inline:9px}.st-key-start>*,.st-key-start>* div{width:100%!important}.st-key-start a{width:100%!important;justify-content:center}.st-key-sky [data-testid=stHorizontalBlock]{row-gap:20px}
+/* All four areas fit side by side, so the gate steps aside. */
+.gate{display:none!important}.town{--gap:8px}
+.street:not(.options *){grid-template-columns:repeat(4,minmax(0,1fr))}.street:not(.options *) .sign b{font-size:min(12.5px,3.2vw)}.sign [lang=ta]{display:none}.town:not(.options){--sign:56px}.street:not(.options *) .win{grid-template-columns:repeat(5,minmax(0,1fr))}.street:not(.options *) .win i:nth-child(even){display:none}.stand>strong{font-size:22px}
+.options{--air:326px;--sign:72px;--gap:14px}.options .street{grid-template-columns:repeat(3,minmax(0,1fr))}.options .stand>strong{font-size:23px}.options .sign b{font-size:15px}
+.places{grid-template-columns:minmax(0,1fr);gap:36px}
+.bar{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.bar .track{grid-row:2;grid-column:1/-1}.bar u{height:11px}
+table.four{font-size:14.5px!important}table.four td,table.four th{hyphens:auto}
+.house{padding:9px 7px}.house .win{gap:6px 2px}.empty{font-size:13.5px}
+/* On a phone the buildings come straight after the answer, then the boxes. */
+.st-key-calc [data-testid=stHorizontalBlock]:has(.st-key-buildings){flex-direction:column}
+.st-key-calc [data-testid=stHorizontalBlock]:has(.st-key-buildings)>*{width:100%;flex:none}.st-key-calc [data-testid=stColumn]:has(.st-key-buildings){order:-1}
+.pairs{--full:290px;gap:14px;padding-inline:10px}.b>b{font-size:15px}.floors>div{padding:0 8px;gap:4px;font-size:14px}
+.line{grid-template-columns:minmax(0,1fr);row-gap:8px}
+table.plain{font-size:15.5px}table.plain th{font-size:14.5px;white-space:normal!important}table.plain td,table.plain th{padding-right:8px}
 table.plain td.n+td.n,table.plain th.n+th.n{padding-left:6px}table.plain td.n:last-child{white-space:normal}
 }
 """
 
 
 def windows(lit: int | None, height: float, columns: int = 10) -> str:
-    """A grid of windows that fills a building. With no number given, a fifth are lit, just for looks."""
-    rows = max(-(-(lit or 0) // columns), int((height - 10) // 20))
+    """Rows of windows spread evenly over a building. With no number given, a fifth are lit, just for looks."""
+    rows = max(1, -(-(lit or 0) // columns), round((height - 17) / 21))
     lit = rows * columns // 5 if lit is None else lit
     spots = sorted(range(rows * columns), key=lambda i: (i * 7919 + 31) % 1009)[:lit]
     return "<div class=win>" + "".join("<i class=lit></i>" if i in spots else "<i></i>" for i in range(rows * columns)) + "</div>"
+
+
+GATE = "<div class='lot gate'><div class=stand><div class=arch></div></div><div class=sign><b>Campus gate</b></div></div>"
+
+
+def lot(picture: str, name: str, detail: str) -> str:
+    """One plot on the street: a building above the ground line and its name below."""
+    return f"<div class=lot><div class=stand>{picture}</div><div class=sign><b>{escape(name)}</b>{detail}</div></div>"
+
+
+def street(lots: list[str], label: str, kind: str = "") -> str:
+    return f"<div class='town {kind}' role=group aria-label=\"{escape(label)}\"><div class=street>{''.join(lots)}</div></div>"
+
+
+def price_note() -> None:
+    """Say that prices move, and where each kind comes from."""
+    st.html(
+        "<p class=note><b>Prices aren't fixed.</b> Living costs come from students, flat rents from advertised prices, and hostel fees from the "
+        "university's 2026-27 lists. Stanza Living's are the starting prices on its own site. Check the current price before you decide.</p>"
+    )
 
 
 @st.cache_data
@@ -196,10 +250,13 @@ def hostel_group(page, year_box, who_box, groups) -> str:
 
 def footer() -> None:
     st.html(
-        "<p class=small style='border-top:2px solid #ff8f6b;padding-top:14px;margin-bottom:48px'>"
+        "<p class=small style='border-top:2px solid #ff8f6b;padding:18px 0 48px;max-width:none'>"
         f"{NAME} is an independent student project, not run by the university. It compares costs and has no flats to rent out. "
         "Station positions are from OpenStreetMap.</p>"
     )
 
 
-__all__ = ["FAR", "INK", "LIT", "NAME", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "hostel_group", "plain_table", "rupees", "table", "windows"]
+__all__ = [
+    "FAR", "GATE", "INK", "LIT", "NAME", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "hostel_group", "lot", "plain_table", "price_note",
+    "rupees", "street", "table", "windows",
+]

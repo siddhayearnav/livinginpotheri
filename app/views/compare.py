@@ -1,15 +1,14 @@
-"""Page 1: which place is cheapest, how far it is from campus, and what living there costs."""
+"""Compare: which place is cheapest, how far it is from campus, and what living there costs."""
 
 from html import escape
 
 import streamlit as st
 
 from places import SHORT
-from shared import hostel_group, plain_table, rupees, table, windows
+from shared import GATE, hostel_group, lot, plain_table, price_note, rupees, street, table, windows
 from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 
 TALLEST = 280  # height in pixels of the dearest building
-GATE = "<div class=gate><i></i><b>Campus gate</b></div>"
 
 starts = table("calculator_start.csv").to_dict("records")
 assumed = table("assumptions.csv").set_index("name")["value"]
@@ -93,13 +92,11 @@ def money(option: dict) -> str:
     return rupees(option["total"]) + ("+" if option["missing"] else "")
 
 
-def lot(option: dict, name: str, detail: str, tallest: float) -> str:
+def building(option: dict, name: str, tallest: float) -> str:
     height = TALLEST * option["total"] / tallest
     top = "<div class=open></div>" if option["missing"] else ""
-    return (
-        f"<div class=lot><strong>{money(option)}</strong>{top}<div class='house {option['kind']}' style='height:{height:.0f}px'>"
-        f"{windows(option['people'], height, 6)}</div><b>{escape(name)}</b><span>{escape(detail)}</span></div>"
-    )
+    picture = f"<strong>{money(option)}</strong>{top}<div class='house {option['kind']}' style='height:{height:.0f}px'>{windows(option['people'], height, 6)}</div>"
+    return lot(picture, name, f"<span>{escape(option['far'])}</span>")
 
 
 def answer(basic: dict, ac: dict, flat: dict) -> tuple[str, str]:
@@ -130,39 +127,38 @@ def costs(option: dict, name: str, detail: str) -> str:
 
 
 with st.container(key="sky"):
-    with st.container(key="sunny"):
-        headline = st.container()
-        year_box, who_box, way_box = st.columns([1.2, 0.8, 1.3], gap="medium")
-        group = hostel_group("compare", year_box, who_box, fees["student_group"].unique())
-        way = way_box.segmented_control("Getting to campus from outside", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
-        travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[way]
+    headline, controls = st.columns([1.45, 1], gap="medium", vertical_alignment="bottom")
+    group = hostel_group("compare", controls, controls, fees["student_group"].unique())
+    way = controls.segmented_control("Getting to campus from outside", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
+    travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[way]
 
-        rooms, flats, stanza = hostel_options(group), flat_options(travel), stanza_options(travel)
-        on_campus = [r for r in rooms if r["on_campus"]]
-        basic = next(r for r in on_campus if not r["ac"])
-        ac = next(r for r in on_campus if r["ac"] and r["washroom"] == "attached")
-        bed = next(r for r in stanza if r["near"])  # the residence near campus, as its travel cost is known
-        title, text = answer(basic, ac, flats[0])
-        headline.html(f"<h1>{title}</h1><p class=lead style='max-width:52ch'>{text}</p>")
+    rooms, flats, stanza = hostel_options(group), flat_options(travel), stanza_options(travel)
+    on_campus = [r for r in rooms if r["on_campus"]]
+    basic = next(r for r in on_campus if not r["ac"])
+    ac = next(r for r in on_campus if r["ac"] and r["washroom"] == "attached")
+    bed = next(r for r in stanza if r["near"])  # the residence near campus, as its travel cost is known
+    title, text = answer(basic, ac, flats[0])
+    headline.html(f"<h1>{title}</h1><p class=lead>{text}</p>")
 
-        tallest = max(o["total"] for o in (basic, ac, bed, *flats))
-        shown = [
-            *((f, f["name"], f["detail"]) for f in flats),
-            (bed, "Stanza Living", f"Private hostel, {bed['people']} sharing"),
-            (basic, "Non-AC hostel", f"{basic['name'].split(',')[0]}, {basic['beds']} sharing"),
-            (ac, "AC hostel", f"{ac['name'].split(',')[0]}, {ac['beds']} sharing"),
-        ]
-        lots = [lot(o, name, o["far"], tallest) for o, name, _ in shown]
-        lots.insert(-2, GATE)
-        st.html(f"<div class='town options' role=group aria-label='One person&#39;s cost for a year in each option'><div class=street>{''.join(lots)}</div></div>")
+    tallest = max(o["total"] for o in (basic, ac, bed, *flats))
+    shown = [
+        *((f, f["name"], f["detail"]) for f in flats),
+        (bed, "Stanza Living", f"Private hostel, {bed['people']} sharing"),
+        (basic, "Non-AC hostel", f"{basic['name'].split(',')[0]}, {basic['beds']} sharing"),
+        (ac, "AC hostel", f"{ac['name'].split(',')[0]}, {ac['beds']} sharing"),
+    ]
+    lots = [building(o, name, tallest) for o, name, _ in shown]
+    lots.insert(-2, GATE)
+    st.html(street(lots, "One person's cost for a year in each option", "options"))
 
 with st.container(key="ground"):
     st.html(
         "<p class=small>Height is what one person pays for a year, with food, bills and travel. Each lit window is one person sharing the room or flat. "
         "A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>"
     )
+    price_note()
 
-    st.header("What living there costs")
+    st.header("What each place costs")
     st.markdown("One student's share. Flats come first, cheapest at the front.")
     st.html("<div class=places>" + "".join(costs(*item) for item in shown) + "</div>")
     st.markdown(
@@ -171,7 +167,7 @@ with st.container(key="ground"):
     )
     st.page_link("views/calculator.py", label="Put in your own rent and flatmates")
 
-    st.header("Every option, cheapest first")
+    st.header("Every option, from cheapest to dearest")
     st.markdown(f"What one person pays for a year. The campus rooms are for {group}.")
     everything = sorted([*rooms, *flats, *stanza], key=lambda o: o["total"])
     most = everything[-1]["total"]
@@ -188,7 +184,7 @@ with st.container(key="ground"):
         "A total with a plus sign could move further down this list."
     )
 
-    st.header("What the money covers")
+    st.header("What's included in the price")
     st.html(plain_table(
         ["", "Campus hostel", "Stanza Living", "Shared flat"],
         [
@@ -199,7 +195,7 @@ with st.container(key="ground"):
         ], set(),
     ).replace("class=plain", "class='plain four'"))
 
-    st.header("How many flatmates it takes")
+    st.header("How many flatmates make it worth it")
     st.markdown(f"This is how many people must share, counting you, before a flat costs no more than each hostel room. It assumes the travel choice above: {way.lower()}.")
 
     def needed(flat: dict, room: dict) -> str:
