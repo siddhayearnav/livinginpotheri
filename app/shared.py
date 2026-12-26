@@ -54,7 +54,9 @@ STYLE = FONTS + """
 .st-key-sky [data-testid=stCaptionContainer]{color:#33091f;opacity:1}
 /* Controls that sit on the sky. */
 .st-key-sky [data-testid=stButtonGroup] button{background:none;border-color:#33091f;color:#33091f}
-.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true]{background:#33091f;color:#fff}
+.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true],.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true]:hover{background:#33091f;color:#fff}
+.st-key-sky [data-testid=stButtonGroup]{position:relative;z-index:2} /* above the tall columns, which would block clicks */
+[data-testid=stElementToolbar]{display:none}
 .st-key-sky [data-testid=stButtonGroup] button[aria-checked=true] p{color:#fff}
 .st-key-sky :is(input,[data-baseweb=select]){font-weight:650;font-size:17px}
 .st-key-sky [data-testid=stExpander] details{border-color:#33091f}
