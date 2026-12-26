@@ -1,4 +1,4 @@
-"""The livinginpotheri site. Its text says "the campus", never the university's name. Run from the project folder:
+"""The flattohostel site. Its text says "the campus", never the university's name. Run from the project folder:
 
     streamlit run app/app.py
 """
@@ -7,7 +7,7 @@ import streamlit as st
 
 import shared
 
-st.set_page_config(page_title="livinginpotheri", page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title=shared.NAME, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
 st.html(f"<style>{shared.STYLE}</style>")
 
 pages = [

@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds srm_premium
 
 from srm_premium.text import rupees  # noqa: E402
 
+NAME = "flattohostel"  # the site's name, used in the browser tab and the footer
 RESULTS = ROOT / "data" / "results"
 RAW = ROOT / "data" / "raw"
 INK, NIGHT, SKY, LIT, FAR = "#33091f", "#4a1236", "#ff8f6b", "#ffe7a0", "#b2435a"
@@ -196,9 +197,9 @@ def hostel_group(page, year_box, who_box, groups) -> str:
 def footer() -> None:
     st.html(
         "<p class=small style='border-top:2px solid #ff8f6b;padding-top:14px;margin-bottom:48px'>"
-        "livinginpotheri is an independent student project, not run by the university. It compares costs and has no flats to rent out. "
+        f"{NAME} is an independent student project, not run by the university. It compares costs and has no flats to rent out. "
         "Station positions are from OpenStreetMap.</p>"
     )
 
 
-__all__ = ["FAR", "INK", "LIT", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "hostel_group", "plain_table", "rupees", "table", "windows"]
+__all__ = ["FAR", "INK", "LIT", "NAME", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "hostel_group", "plain_table", "rupees", "table", "windows"]

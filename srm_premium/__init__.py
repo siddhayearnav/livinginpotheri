@@ -1,1 +1,1 @@
-"""The SRM Premium: what it costs to rent near SRM Kattankulathur."""
+"""flattohostel: what it costs to rent near SRM Kattankulathur."""
