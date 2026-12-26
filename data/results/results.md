@@ -103,23 +103,24 @@ The first number uses the low costs and the second the high ones. "At least" mea
 |---|---|---|---|---|---|---|---|---|
 | ₹1,10,000 | Non-AC, attached washroom | JA Block 2 | 47 to 96* | 20 to 25* | 21 to 24* | 15* | never | 10* |
 | ₹1,18,000 | Non-AC, common washroom | Kaari, Paari, Senbagam | 35 to 58* | 18 to 21* | 17 to 19* | 13* | 212 or more* | 8 to 9* |
-| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Senbagam | 30 to 47* | 16 to 20* | 16 to 17* | 12* | 61 or more* | 8* |
-| ₹1,33,000 | Non-AC, common washroom | Malligai | 23 to 34* | 14 to 17* | 13 to 14* | 10 to 11* | 25 or more* | 7* |
+| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Mullai, Senbagam | 30 to 47* | 16 to 20* | 16 to 17* | 12* | 61 or more* | 8* |
+| ₹1,33,000 | Non-AC, common washroom | Malligai, Thamarai | 23 to 34* | 14 to 17* | 13 to 14* | 10 to 11* | 25 or more* | 7* |
 | ₹1,43,000 | Non-AC, attached washroom | ESQ A | 19 to 26* | 12 to 15* | 11 to 12* | 9* | 16 to 85* | 6* |
-| ₹1,48,000 | Non-AC, attached washroom | ESQ A | 17 to 24* | 12 to 14* | 10 to 11* | 9* | 14 to 43* | 6* |
-| ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Sannasi A, Sannasi C | 16 to 22* | 11 to 13* | 10* | 8* | 12 to 29* | 5* |
-| ₹1,58,000 | Non-AC, attached washroom | ESQ A | 15 to 20* | 11 to 13* | 9 to 10* | 8* | 11 to 22* | 5* |
+| ₹1,48,000 | Non-AC, attached washroom | ESQ A, ESQ B | 17 to 24* | 12 to 14* | 10 to 11* | 9* | 14 to 43* | 6* |
+| ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Meenakshi, Sannasi A, Sannasi C | 16 to 22* | 11 to 13* | 10* | 8* | 12 to 29* | 5* |
+| ₹1,58,000 | Non-AC, attached washroom | ESQ A, ESQ B | 15 to 20* | 11 to 13* | 9 to 10* | 8* | 11 to 22* | 5* |
 | ₹1,63,000 | Non-AC, attached washroom | N Block | 14 to 18* | 10 to 12* | 9* | 7 to 8* | 9 to 17* | 5* |
 | ₹1,65,000 | Non-AC, attached washroom | Kopperundevi | 13 to 18* | 10 to 12* | 8 to 9* | 7* | 9 to 16* | 5* |
 | ₹1,73,000 | Non-AC, attached washroom | N Block | 12 to 16* | 9 to 11* | 8* | 7* | 8 to 13* | 4 to 5 |
 | ₹1,88,000 | AC, common washroom | Oori | 10 to 13* | 8 to 10* | 7* | 6 | 6 to 9* | 4 |
 | ₹1,90,000 | Non-AC, attached washroom | Green Pearl | 10 to 13* | 8 to 10* | 7* | 6 | 6 to 9* | 4 |
 | ₹1,93,000 | AC, common washroom | Began | 10 to 13* | 8 to 9* | 7* | 6 | 6 to 8* | 4 |
-| ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar | 8 to 10* | 7 to 8* | 5 to 6 | 5 | 4 to 5 | 3 |
+| ₹2,13,000 | AC, attached washroom | Meenakshi | 8 to 11* | 7 to 8* | 6 | 5 | 5 to 6* | 3 |
+| ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar, Kalpana Chawla | 8 to 10* | 7 to 8* | 5 to 6 | 5 | 4 to 5 | 3 |
 | ₹2,33,000 | AC, attached washroom | Adhiyaman, Nelson Mandela, Sannasi A, Sannasi C | 7 to 9* | 6 to 7 | 5 | 5 | 4 to 5 | 3 |
 | ₹2,43,000 | AC, attached washroom | Adhiyaman | 7 to 9* | 6 to 7 | 5 | 4 | 4 to 5 | 3 |
 | ₹2,53,000 | AC, attached washroom | N Block | 7 to 8* | 6 to 7 | 4 to 5 | 4 | 4 | 3 |
-| ₹2,70,000 | AC, attached washroom | Green Pearl, Kopperundevi | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
+| ₹2,70,000 | AC, attached washroom | Green Pearl, Kalpana Chawla, Kopperundevi | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
 | ₹2,73,000 | AC, attached washroom | N Block | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
 | ₹3,15,000 | AC, attached washroom | Premium | 5 to 6 | 4 to 5 | 3 to 4 | 3 | 3 | 2 |
 
@@ -129,22 +130,23 @@ The first number uses the low costs and the second the high ones. "At least" mea
 |---|---|---|---|---|---|---|---|---|
 | ₹1,10,000 | Non-AC, attached washroom | JA Block 2 | 41 to 85* | 18 to 22* | 18 to 21* | 13* | never | 9* |
 | ₹1,18,000 | Non-AC, common washroom | Kaari, Paari, Senbagam | 30 to 51* | 15 to 19* | 15 to 17* | 11* | 181 or more* | 7 to 8* |
-| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Senbagam | 25 to 41* | 14 to 17* | 13 to 15* | 10 to 11* | 52 or more* | 7* |
-| ₹1,33,000 | Non-AC, common washroom | Malligai | 20 to 30* | 12 to 15* | 11 to 12* | 9* | 22 or more* | 6* |
+| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Mullai, Senbagam | 25 to 41* | 14 to 17* | 13 to 15* | 10 to 11* | 52 or more* | 7* |
+| ₹1,33,000 | Non-AC, common washroom | Malligai, Thamarai | 20 to 30* | 12 to 15* | 11 to 12* | 9* | 22 or more* | 6* |
 | ₹1,43,000 | Non-AC, attached washroom | ESQ A | 16 to 23* | 11 to 13* | 10* | 8* | 14 to 73* | 5* |
-| ₹1,48,000 | Non-AC, attached washroom | ESQ A | 15 to 21* | 10 to 13* | 9 to 10* | 7 to 8* | 12 to 37* | 5* |
-| ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Sannasi A, Sannasi C | 14 to 19* | 10 to 12* | 8 to 9* | 7* | 10 to 25* | 5* |
-| ₹1,58,000 | Non-AC, attached washroom | ESQ A | 13 to 18* | 9 to 11* | 8* | 7* | 9 to 19* | 4 |
+| ₹1,48,000 | Non-AC, attached washroom | ESQ A, ESQ B | 15 to 21* | 10 to 13* | 9 to 10* | 7 to 8* | 12 to 37* | 5* |
+| ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Meenakshi, Sannasi A, Sannasi C | 14 to 19* | 10 to 12* | 8 to 9* | 7* | 10 to 25* | 5* |
+| ₹1,58,000 | Non-AC, attached washroom | ESQ A, ESQ B | 13 to 18* | 9 to 11* | 8* | 7* | 9 to 19* | 4 |
 | ₹1,63,000 | Non-AC, attached washroom | N Block | 12 to 16* | 9 to 11* | 7 to 8* | 6 to 7 | 8 to 15* | 4 |
 | ₹1,65,000 | Non-AC, attached washroom | Kopperundevi | 12 to 16* | 9 to 11* | 7 to 8* | 6 | 8 to 14* | 4 |
 | ₹1,73,000 | Non-AC, attached washroom | N Block | 11 to 14* | 8 to 10* | 7* | 6 | 7 to 11* | 4 |
 | ₹1,88,000 | AC, common washroom | Oori | 9 to 12* | 7 to 9* | 6 | 5 | 6 to 8* | 3 to 4 |
 | ₹1,90,000 | Non-AC, attached washroom | Green Pearl | 9 to 12* | 7 to 9* | 6 | 5 | 5 to 7* | 3 |
 | ₹1,93,000 | AC, common washroom | Began | 9 to 11* | 7 to 8* | 6 | 5 | 5 to 7* | 3 |
-| ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar | 7 to 9* | 6 to 7 | 5 | 4 | 4 to 5 | 3 |
+| ₹2,13,000 | AC, attached washroom | Meenakshi | 7 to 9* | 6 to 7 | 5 | 4 to 5 | 4 to 5 | 3 |
+| ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar, Kalpana Chawla | 7 to 9* | 6 to 7 | 5 | 4 | 4 to 5 | 3 |
 | ₹2,33,000 | AC, attached washroom | Adhiyaman, Nelson Mandela, Sannasi A, Sannasi C | 6 to 8 | 5 to 7 | 4 to 5 | 4 | 4 | 3 |
 | ₹2,43,000 | AC, attached washroom | Adhiyaman | 6 to 8 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
 | ₹2,53,000 | AC, attached washroom | N Block | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 2 |
-| ₹2,70,000 | AC, attached washroom | Green Pearl, Kopperundevi | 5 to 6 | 5 | 4 | 3 | 3 | 2 |
+| ₹2,70,000 | AC, attached washroom | Green Pearl, Kalpana Chawla, Kopperundevi | 5 to 6 | 5 | 4 | 3 | 3 | 2 |
 | ₹2,73,000 | AC, attached washroom | N Block | 5 to 6 | 4 to 5 | 4 | 3 | 3 | 2 |
 | ₹3,15,000 | AC, attached washroom | Premium | 4 to 5 | 4 to 5 | 3 | 3 | 2 to 3 | 2 |

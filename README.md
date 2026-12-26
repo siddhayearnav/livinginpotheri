@@ -3,7 +3,8 @@
 Which place near SRM Kattankulathur is cheapest for a student, how far is it from campus, and
 what does living there cost? It also works out how much extra rent being near campus adds.
 
-The site compares three shared-flat complexes with the campus hostels and Stanza Living. It
+The site compares three shared-flat complexes with the campus hostels for every year, boys
+and girls, and Stanza Living. It
 is a comparison only and has no flats to rent out. Its four pages are Compare, Calculator,
 Areas and Method.
 
@@ -19,7 +20,7 @@ One person's cost for a year, going to campus by auto alone:
 | DCC Aishwarya | 4 | 1.7 km | ₹2,32,750 | 5 |
 | Estancia | 6 | 1.1 km | ₹2,72,875 | 6 |
 | Non-AC hostel room with mess | 4 or 5 | On campus | ₹1,18,000 | |
-| AC hostel room with mess | 4 | On campus | ₹2,23,000 | |
+| AC hostel room with mess, 1st or 2nd year boys | 4 | On campus | ₹2,23,000 | |
 
 - With your own vehicle, DCC Aishwarya becomes the cheapest of the three flats.
 - Flats near campus ask about **33% more** than flats further away with the same size, bedrooms

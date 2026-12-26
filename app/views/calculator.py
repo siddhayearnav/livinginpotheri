@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from places import SHORT
-from shared import LIT, NIGHT, SKY, footer, plain_table, rupees, table
+from shared import LIT, NIGHT, SKY, footer, hostel_group, plain_table, rupees, table
 from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 
 OTHER = "Another flat"
@@ -59,7 +59,8 @@ with inputs:
     society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, "Another"))
     against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True)
     stanza = against == "Stanza Living"
-    group = st.selectbox("Which hostel list are you on?", fees["student_group"].unique(), index=0)
+    left, right = st.columns([1.5, 1])
+    group = hostel_group("calculator", left, right, fees["student_group"].unique())
     rooms = fees[fees["student_group"] == group].sort_values("total_inr").to_dict("records")
     ac_first = next((i for i, r in enumerate(rooms) if r["ac"] == "yes" and r["washroom"] == "attached"), 0)
     if stanza:

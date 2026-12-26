@@ -136,5 +136,6 @@ price, no number is enough. More than 2 people per bedroom is marked with a star
     academic year, and the university gives no closing date.
 11. **Hostel prices exclude** optional laundry, and travel from the off-campus hostels. Not every
     student can book every room, because hostels differ by year and gender.
+    The lists cover BTech, BArch, BDes and integrated MTech only.
 12. **The two options aren't the same.** A flat can be used all year and may be bigger. A hostel
     includes meals and normal electricity.

@@ -5,7 +5,7 @@ from html import escape
 import streamlit as st
 
 from places import SHORT
-from shared import plain_table, rupees, table, windows
+from shared import hostel_group, plain_table, rupees, table, windows
 from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 
 TALLEST = 280  # height in pixels of the dearest building
@@ -132,9 +132,9 @@ def costs(option: dict, name: str, detail: str) -> str:
 with st.container(key="sky"):
     with st.container(key="sunny"):
         headline = st.container()
-        left, right = st.columns([1.25, 1], gap="medium")
-        group = left.selectbox("Which hostel list are you on?", fees["student_group"].unique())
-        way = right.segmented_control("Getting to campus from outside", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
+        year_box, who_box, way_box = st.columns([1.2, 0.8, 1.3], gap="medium")
+        group = hostel_group("compare", year_box, who_box, fees["student_group"].unique())
+        way = way_box.segmented_control("Getting to campus from outside", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
         travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[way]
 
         rooms, flats, stanza = hostel_options(group), flat_options(travel), stanza_options(travel)
@@ -172,7 +172,7 @@ with st.container(key="ground"):
     st.page_link("views/calculator.py", label="Put in your own rent and flatmates")
 
     st.header("Every option, cheapest first")
-    st.markdown("What one person pays for a year in each room on your hostel list, each shared flat and each Stanza Living room.")
+    st.markdown(f"What one person pays for a year. The campus rooms are for {group}.")
     everything = sorted([*rooms, *flats, *stanza], key=lambda o: o["total"])
     most = everything[-1]["total"]
     st.html(

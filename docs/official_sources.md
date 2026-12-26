@@ -1,6 +1,6 @@
 # Official sources for The SRM Premium
 
-Looked up on 26 December 2026. Fee rows were read from the PDFs by an automated reader, so compare them with the PDF by eye before using them.
+Looked up on 26 December 2026. The fee rows for 1st to 5th year students in `hostel_fees.csv` were compared with these PDFs on screen. The postgraduate and PhD ones were not.
 
 ## 1. SRM Kattankulathur hostel fees, 2026-27
 

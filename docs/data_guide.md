@@ -105,13 +105,15 @@ headers. These are rents students really pay, so they are never mixed with listi
 
 ## hostel_fees.csv: official fees
 
-This has 35 rows from three SRMIST circulars for 2026-27: first-year boys, second-year
-boys and second-year girls. Claude compared every row with the PDFs on screen on
-26 December 2026, and all 35 matched. If you add a row, set `checked_against_pdf` to `no`
+This has 67 rows from SRMIST's circulars for 2026-27: boys and girls in the 1st, 2nd, 3rd, and
+4th and 5th year of BTech, BArch, BDes and integrated MTech. First-year BArch and BDes have their
+own circulars, with the same hostels and fees as BTech, so they share its rows. Claude compared
+every row with the PDFs on screen on 26 December 2026, and all 67 matched. If you add a row, set `checked_against_pdf` to `no`
 until someone has compared it with its PDF. Unchecked rows stay out of the results.
 
-Fees differ by year and gender, so add rows for any other group you want to cover.
-`docs/official_sources.md` links all 12 circulars.
+Postgraduates, PhD scholars, and science, law and management students aren't covered. The site
+shows one list for each year and gender, so a new group also needs a choice in `hostel_group`
+in `app/shared.py`. `docs/official_sources.md` links all 12 circulars.
 `sharing_min` and `sharing_max` differ only where a circular says something like
 "4 and 5 sharing".
 

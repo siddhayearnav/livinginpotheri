@@ -182,6 +182,17 @@ def plain_table(heads: list[str], rows: list[list], numbers: set[int]) -> str:
     return f"<div style='overflow-x:auto'><table class=plain><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
 
 
+def hostel_group(page, year_box, who_box, groups) -> str:
+    """Ask for a year, then boys or girls, and return the matching hostel list. The choice carries over to other pages."""
+    kept = st.session_state.setdefault("hostel_list", {"year": "1st", "who": "Boys"})
+    for name in kept:
+        st.session_state.setdefault(f"{page}_{name}", kept[name])  # Streamlit forgets a control when its page closes
+    kept["year"] = year_box.segmented_control("Your year", ["1st", "2nd", "3rd", "4th or 5th"], required=True, key=f"{page}_year")
+    kept["who"] = who_box.segmented_control("Hostels for", ["Boys", "Girls"], required=True, key=f"{page}_who")
+    start = f"{kept['year'].replace('or', 'and')} year {kept['who'].lower()}"
+    return next(g for g in groups if g.startswith(start))
+
+
 def footer() -> None:
     st.html(
         "<p class=small style='border-top:2px solid #ff8f6b;padding-top:14px;margin-bottom:48px'>"
@@ -190,4 +201,4 @@ def footer() -> None:
     )
 
 
-__all__ = ["FAR", "INK", "LIT", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "plain_table", "rupees", "table", "windows"]
+__all__ = ["FAR", "INK", "LIT", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "hostel_group", "plain_table", "rupees", "table", "windows"]

@@ -116,6 +116,25 @@ def test_every_page_opens(name):
 
 
 @needs_results
+def test_every_year_has_its_own_hostels():
+    fees = pd.read_csv(ROOT / "data" / "raw" / "hostel_fees.csv")
+    assert fees["student_group"].nunique() == 8
+    app = open_page("compare")
+    for year in ("1st", "2nd", "3rd", "4th or 5th"):
+        for who in ("Boys", "Girls"):
+            app.segmented_control(key="compare_year").set_value(year)
+            app.segmented_control(key="compare_who").set_value(who).run()
+            assert not app.exception
+            text = words(app)
+            group = fees[fees["student_group"].str.startswith(f"{year.replace('or', 'and')} year {who.lower()}")]
+            for hostel in fees["hostel"].unique():
+                assert (f"{hostel}, " in text) == (hostel in set(group["hostel"])), (year, who, hostel)
+    app = app.switch_page("views/calculator.py").run()
+    assert app.segmented_control(key="calculator_year").value == "4th or 5th"
+    assert app.segmented_control(key="calculator_who").value == "Girls"
+
+
+@needs_results
 def test_first_page_agrees_with_the_calculator():
     text = words(open_page("compare"))
     app = open_page("calculator")
@@ -153,9 +172,9 @@ def test_every_choice_in_the_calculator_works():
         for against in ("Stanza Living", "A campus hostel"):
             app.segmented_control[1].set_value(against).run()
             for basis in ("just my place", "the whole flat"):
-                app.segmented_control[2].set_value(basis).run()
+                app.segmented_control[4].set_value(basis).run()
                 for travel in ("Own vehicle", "Walk", "Auto, alone"):
-                    app.segmented_control[3].set_value(travel).run()
+                    app.segmented_control[5].set_value(travel).run()
                     assert not app.exception, (society, against, basis, travel)
 
 
