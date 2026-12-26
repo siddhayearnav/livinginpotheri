@@ -1,4 +1,4 @@
-"""Page 3: one person's year in a shared flat, beside the campus hostels' own prices."""
+"""Page 2: one person's year in a shared flat, beside the campus hostels' own prices."""
 
 from html import escape
 
@@ -6,11 +6,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from places import SHORT
 from shared import LIT, NIGHT, SKY, footer, plain_table, rupees, table
 from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 
 OTHER = "Another flat"
-SHORT = {"Abode Valley": "Abode", "DCC Aishwarya": "Aishwarya", OTHER: "Another"}
 starts = table("calculator_start.csv").set_index("society")
 assumed = table("assumptions.csv").set_index("name")["value"]
 fees = table("hostel_fees.csv")
@@ -23,7 +23,7 @@ def start(name: str):
     if society == OTHER:
         return None if name not in ("wifi", "water and gas", "petrol", "groceries") else float(starts[name].iloc[0])
     value = starts.at[society, name]
-    for end_ in ("flat", "place"):  # the project hides any figure that rests on fewer than 5 offers
+    for end_ in ("flat", "place"):  # the project hides any figure that rests on fewer than 5 rents
         if name in (f"rent_{end_}", f"deposit_{end_}") and starts.at[society, f"n_{end_}s"] < 5:
             return None
     return None if pd.isna(value) else float(value)
@@ -56,7 +56,7 @@ inputs = left_side.container(key="boxes")
 buildings = right_side.container(key="buildings")
 
 with inputs:
-    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, s))
+    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, "Another"))
     against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True)
     stanza = against == "Stanza Living"
     group = st.selectbox("Which hostel list are you on?", fees["student_group"].unique(), index=0)
@@ -76,9 +76,8 @@ with inputs:
         people = st.number_input(
             "People in the flat, with you", 1, 15, None if start("people") is None else int(start("people")), key=f"{society}-people", placeholder="fill this in"
         )
-    count = 0 if society == OTHER else int(starts.at[society, f"n_{end}s"])
-    if count and start(f"rent_{end}") is not None:
-        st.caption(f"{rupees(start(f'rent_{end}'))} is the middle asking rent of {count} {'offers of one place' if mine else 'whole flats'}.")
+    if society != OTHER and start(f"rent_{end}") is not None:
+        st.caption(f"{rupees(start(f'rent_{end}'))} is the middle rent we found for {'one place' if mine else 'a whole flat'}. Change it to yours.")
     travel_name = st.segmented_control("Getting to campus", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
     travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[travel_name]
     left, right = st.columns(2)
@@ -279,7 +278,7 @@ with ground:
         [[bed_name(r), r["society"] if isinstance(r["society"], str) else r["locality"], rupees(r["price_per_bed_month_inr"]), rupees(r["price_per_bed_month_inr"] * months) + "+"] for r in private],
         {2, 3},
     ))
-    st.markdown("These are \"starting\" offer prices from Stanza's own pages, seen on 26 December 2026, so yours may be higher. The shortest stay is 3 months. There are only two residences, so no average is shown.")
+    st.markdown("These are the starting prices on Stanza's own pages on 26 December 2026, so yours may be higher. The shortest stay is 3 months.")
 
     st.header("Where the money goes")
     names = {"wifi": "Wi-Fi"}

@@ -11,4 +11,5 @@ STOPS = {
     "Potheri": ("பொத்தேரி", 12.8207567, 80.0368745),
     "Kattankulathur": ("காட்டாங்குளத்தூர்", 12.8055581, 80.0266339),
 }
+SHORT = {"Abode Valley": "Abode", "DCC Aishwarya": "Aishwarya", "Estancia": "Estancia"}
 GATE = (12.8231091, 80.0413256)

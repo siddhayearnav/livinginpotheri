@@ -1,23 +1,34 @@
 # livinginpotheri (The SRM Premium)
 
-How much extra does it cost to rent near SRM Kattankulathur, and when is a shared flat
-cheaper than the hostel?
+Which place near SRM Kattankulathur is cheapest for a student, how far is it from campus, and
+what does living there cost? It also works out how much extra rent being near campus adds.
 
-The app shows the premium, a map, a hostel-or-flat calculator and the method.
+The site compares three shared-flat complexes with the campus hostels and Stanza Living. It
+is a comparison only and has no flats to rent out. Its four pages are Compare, Calculator,
+Areas and Method.
 
-![The premium page: buildings as tall as the middle rent in each area](docs/screenshots/premium-laptop.png)
+![The first page: buildings as tall as each option's yearly cost](docs/screenshots/compare-laptop.png)
 
 ## What it found
 
-- Flats near campus ask about **33% more** than flats further away with the same size,
-  bedrooms and furnishing. The 95% range is 6% to 66%, from 50 flats near campus and 62
-  further away.
+One person's cost for a year, going to campus by auto alone:
+
+| Place | Sharing | From the gate | A year | Rents used |
+|---|---|---|---|---|
+| Abode Valley | 5 | 0.8 km | ₹2,20,300 | 10 |
+| DCC Aishwarya | 4 | 1.7 km | ₹2,32,750 | 5 |
+| Estancia | 6 | 1.1 km | ₹2,72,875 | 6 |
+| Non-AC hostel room with mess | 4 or 5 | On campus | ₹1,18,000 | |
+| AC hostel room with mess | 4 | On campus | ₹2,23,000 | |
+
+- With your own vehicle, DCC Aishwarya becomes the cheapest of the three flats.
+- Flats near campus ask about **33% more** than flats further away with the same size, bedrooms
+  and furnishing. The 95% range is 6% to 66%, from 50 flats near campus and 62 further away.
 - For a semi-furnished 2 BHK of 1,123 sq ft, that is about **₹5,046 a month**. The range is
   ₹814 to ₹9,278.
-- With the usual number of flatmates, a place in **Abode Valley** (5 sharing, 10 rents) costs about
-  the same as an AC hostel room with mess at ₹2,23,000. **DCC Aishwarya** (4 sharing, 5 rents) is
-  cheaper only with your own vehicle, and **Estancia** (6 sharing, 6 rents) costs more.
-- None of those three beats a non-AC hostel room priced under ₹1,70,000.
+
+The site leaves out sample sizes, so they are here and in `data/results/`. A group with fewer
+than 5 rents is hidden, and the near-campus comparison needs 30 flats in each zone.
 
 Being near campus is associated with higher rent. This doesn't show that the campus causes it:
 nearby offices and newer towers may also raise rents. These are asking rents from December

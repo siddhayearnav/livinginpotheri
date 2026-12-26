@@ -5,17 +5,12 @@ import streamlit as st
 from shared import ROOT, plain_table, table
 
 guideline = table("guideline_comparison.csv")
-groups = table("rent_groups.csv")
-zones = groups[groups["grouped_by"] == "zone"]
-asking = int(zones.loc[zones["rent_type"] == "asking", "n"].sum())
-actual = int(zones.loc[zones["rent_type"] == "actual", "n"].sum())
-rooms = int((table("hostel_fees.csv")["checked_against_pdf"] == "yes").sum())
 
 with st.container(key="sky"):
     st.html("<h1>How this was worked out</h1>")
     st.markdown(
-        f"The numbers rest on **{asking} asking rents** logged by hand and **{rooms} hostel prices** checked against the university's own 2026-27 "
-        f"circulars. There {'is' if actual == 1 else 'are'} **{actual} rent{'s' * (actual != 1)} that a flat really pays** so far, and it takes 5 to show any."
+        "Hostel prices come from the university's own 2026-27 circulars. Flat rents are advertised prices from December 2026, which may be higher "
+        "than what people end up paying. The sample is small, so treat every flat figure as approximate."
     )
     st.html("<div style='height:26px'></div>")
 
@@ -27,11 +22,11 @@ with st.container(key="ground"):
 
     st.header("Rent and the government's land value")
     rows = [
-        [r["locality"], r["n_listings"], f"₹{r['rent_per_sqft_inr']:.1f}", r["n_streets"],
+        [r["locality"], f"₹{r['rent_per_sqft_inr']:.1f}",
          f"{r['year_rent_percent_of_value']:.0f}%" if r["n_streets"] >= 5 else "waiting for street values"]
         for r in guideline.dropna(subset=["rent_per_sqft_inr"]).to_dict("records")
     ]
-    st.html(plain_table(["Area", "Flats", "Middle rent per sq ft", "Streets", "A year's rent as % of land value"], rows, {1, 2, 3, 4}))
+    st.html(plain_table(["Area", "Middle rent per sq ft", "A year's rent as % of land value"], rows, {1, 2}))
 
     st.header("The formulas")
     for name, body in sections.items():

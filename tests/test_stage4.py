@@ -1,6 +1,7 @@
 """Stage 4: every page opens, the calculator's sums are right, and nothing private is read."""
 
 import ast
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -27,7 +28,7 @@ needs_results = pytest.mark.skipif(
 
 def open_page(name: str) -> AppTest:
     app = AppTest.from_file(str(APP / "app.py"), default_timeout=60).run()
-    if name != "premium":
+    if name != "compare":
         app = app.switch_page(f"views/{name}.py").run()
     assert not app.exception
     return app
@@ -104,20 +105,32 @@ def test_font_files_are_there():
 
 
 @needs_results
-@pytest.mark.parametrize("name", ["premium", "rent_map", "calculator", "method"])
+@pytest.mark.parametrize("name", ["compare", "calculator", "areas", "method"])
 def test_every_page_opens(name):
     text = words(open_page(name))
     assert "independent student project" in text
     assert "srm" not in text.lower()  # the site only says "the campus" or "the university"
+    for word in ("asking", "listing", "broker", "available", "n = "):  # it compares costs and offers nothing
+        assert word not in text.lower(), word
+    assert not re.search(r"\d+ (flats|rents|listings)", text)
 
 
 @needs_results
-def test_premium_page_matches_the_results():
+def test_first_page_agrees_with_the_calculator():
+    text = words(open_page("compare"))
+    app = open_page("calculator")
+    for society in ("Abode Valley", "Estancia", "DCC Aishwarya"):
+        app.segmented_control[0].set_value(society).run()
+        total = re.search(r"mine'><strong>(₹[\d,]+)", words(app)).group(1)
+        assert total in text, (society, total)
+
+
+@needs_results
+def test_areas_page_matches_the_results():
     main = pd.read_csv(ROOT / "data" / "results" / "premium.csv").iloc[0]
-    text = words(open_page("premium"))
-    assert f"{main['n_near']:.0f} near" in text
+    text = words(open_page("areas"))
     if pd.isna(main["reason_not_run"]):
-        assert f"{main['percent']:.0f}% more" in text
+        assert f"{main['percent']:.0f}% higher" in text
         assert rupees(main["rupees"]) in text
 
 
@@ -150,6 +163,6 @@ def test_every_choice_in_the_calculator_works():
 def test_small_groups_stay_hidden_on_the_map():
     groups = pd.read_csv(ROOT / "data" / "results" / "rent_groups.csv")
     assert groups.loc[groups["n"] < 5, ["median", "lowest", "highest"]].isna().all().all()
-    page = open_page("rent_map")
+    page = open_page("areas")
     page.segmented_control[0].set_value("3 BHK").run()
-    assert "needs 5 flats" in words(page)
+    assert "too few to show" in words(page)

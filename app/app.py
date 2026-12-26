@@ -11,9 +11,9 @@ st.set_page_config(page_title="livinginpotheri", page_icon="🏙️", layout="wi
 st.html(f"<style>{shared.STYLE}</style>")
 
 pages = [
-    st.Page("views/premium.py", title="The premium", default=True),
-    st.Page("views/rent_map.py", title="Map", url_path="map"),
-    st.Page("views/calculator.py", title="Hostel or flat", url_path="hostel-or-flat"),
+    st.Page("views/compare.py", title="Compare", default=True),
+    st.Page("views/calculator.py", title="Calculator", url_path="calculator"),
+    st.Page("views/areas.py", title="Areas", url_path="areas"),
     st.Page("views/method.py", title="Method", url_path="method"),
 ]
 page = st.navigation(pages, position="hidden")

@@ -143,7 +143,7 @@ def premium_checks(listings: pd.DataFrame) -> list[Premium]:
     return [
         fit_premium(listings, flat),
         fit_premium(listings, flat, "With station distance", station=True),
-        fit_premium(listings, flat, "Leaving size out, so listings without a size count", size=False),
+        fit_premium(listings, flat, "Leaving size out, so flats of unknown size count too", size=False),
         fit_premium(listings, flat, "Rent plus maintenance", rent="rent_plus_maintenance_inr"),
         fit_premium(listings[listings["outlier_reason"].fillna("") == ""], flat, "Without unusual rents"),
         fit_premium(listings[listings["students_can_rent"] == "yes"], flat, "Only flats open to students"),

@@ -17,7 +17,7 @@ This doesn't show that the campus causes the gap. Nearby offices, newer towers a
 |---|---|---|---|---|
 | Main result | 50 | 62 | 33% | 6% to 66% |
 | With station distance | 21 | 5 | not run | needs 30 usable listings in each zone |
-| Leaving size out, so listings without a size count | 63 | 62 | 41% | 10% to 81% |
+| Leaving size out, so flats of unknown size count too | 63 | 62 | 41% | 10% to 81% |
 | Rent plus maintenance | 49 | 61 | 33% | 7% to 66% |
 | Without unusual rents | 49 | 60 | 25% | 1% to 54% |
 | Only flats open to students | 35 | 33 | 32% | 1% to 71% |
