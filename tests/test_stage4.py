@@ -150,4 +150,6 @@ def test_every_choice_in_the_calculator_works():
 def test_small_groups_stay_hidden_on_the_map():
     groups = pd.read_csv(ROOT / "data" / "results" / "rent_groups.csv")
     assert groups.loc[groups["n"] < 5, ["median", "lowest", "highest"]].isna().all().all()
-    assert "needs 5 flats" in words(open_page("rent_map"))
+    page = open_page("rent_map")
+    page.segmented_control[0].set_value("3 BHK").run()
+    assert "needs 5 flats" in words(page)

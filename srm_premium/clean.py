@@ -186,7 +186,7 @@ def clean_survey(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Data
         bad = table[title].map(lambda value: cell_problem(value, column) is not None)
         set_aside(bad, f"unusable answer: {column.name}")
     set_aside(named["stay_type"] != "A rented flat or house", "doesn't live in a rented flat")
-    set_aside(~named["locality"].isin(LOCALITY_ZONES), "outside the five areas")
+    set_aside(~named["locality"].isin(LOCALITY_ZONES), "outside the four areas")
     set_aside(named.duplicated(), "every answer matches an earlier form")
 
     # Only the reason is kept for these rows, so refused consent means nothing is stored.

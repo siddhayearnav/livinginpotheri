@@ -40,7 +40,7 @@ def lot(area: str, size: str, tallest: float) -> str:
             f"<strong>{rupees(rent)}</strong><div class='house{' near' if area in NEAR else ''}' style='height:{height:.0f}px' "
             f"title='{area}: {rupees(rent)}, {count}'>{windows(n, height)}</div>"
         )
-    return f"<div class='lot{' near' if area == 'Potheri' else ''}'>{picture}<b>{area}</b><span lang=ta>{STOPS[area][0]}</span><span>{count}</span></div>"
+    return f"<div class=lot>{picture}<b>{area}</b><span lang=ta>{STOPS[area][0]}</span><span>{count}</span></div>"
 
 
 with st.container(key="sky"):
@@ -66,7 +66,7 @@ with st.container(key="sky"):
 with st.container(key="ground"):
     st.html(
         "<p class=small>Taller means a higher middle asking rent for a whole flat. Each lit window is one flat we counted. "
-        "The areas follow the railway line from Urapakkam, and the darker buildings count as near campus.<span class=swipe> Swipe the street to see the areas further away.</span></p>"
+        "The areas follow the railway line from Urapakkam, and the darker buildings count as near campus.</p>"
     )
     if enough:
         near_rent = main["comparison_rent"] + main["rupees"]

@@ -32,13 +32,10 @@ The easiest way to build this form is to run `create_form.gs`. If you build it b
 
 **3. Which area is your flat in?** (required)
 
-Hint: Choose Maraimalai Nagar only if your flat is outside Potheri and Kattankulathur.
-
 - Potheri
 - Kattankulathur
 - Guduvanchery
 - Urapakkam
-- Maraimalai Nagar
 - Somewhere else (ends the form)
 
 ## Page 4: Your flat

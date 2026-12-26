@@ -25,13 +25,12 @@ function createStudentRentForm() {
   form.setConfirmationMessage('Thank you. Please share the form with a friend who rents in another area.');
 
   // Google follows one jump per page, so each screening question has its own page.
-  function screen(title, stay, leave, help) {
+  function screen(title, stay, leave) {
     const item = form.addMultipleChoiceItem().setTitle(title).setRequired(true);
     item.setChoices(
       stay.map(function (v) { return item.createChoice(v, CONTINUE); })
         .concat(leave.map(function (v) { return item.createChoice(v, SUBMIT); }))
     );
-    if (help) item.setHelpText(help);
   }
 
   function choose(title, values, required) {
@@ -59,9 +58,8 @@ function createStudentRentForm() {
   form.addPageBreakItem().setTitle('Your area');
   screen(
     'Which area is your flat in?',
-    ['Potheri', 'Kattankulathur', 'Guduvanchery', 'Urapakkam', 'Maraimalai Nagar'],
-    ['Somewhere else'],
-    'Choose Maraimalai Nagar only if your flat is outside Potheri and Kattankulathur.'
+    ['Potheri', 'Kattankulathur', 'Guduvanchery', 'Urapakkam'],
+    ['Somewhere else']
   );
 
   form.addPageBreakItem().setTitle('Your flat')

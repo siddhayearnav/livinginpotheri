@@ -10,8 +10,8 @@
 - With fewer than 30 usable listings in either zone, only medians and ranges are shown.
 - Results say "associated with". This data can't show what causes a rent.
 
-**Near campus** means Potheri and Kattankulathur. **Further away** means Guduvanchery,
-Urapakkam and Maraimalai Nagar.
+**Near campus** means Potheri and Kattankulathur. **Further away** means Guduvanchery
+and Urapakkam.
 
 ## The premium near campus
 

@@ -9,7 +9,7 @@ from shared import plain_table, rupees, table
 sky = st.container(key="sky")
 ground = st.container(key="ground")
 sky.html("<h1>Rents along the line</h1>")
-sky.markdown("Each sign shows the middle asking rent for one area. It points to the area's railway station, or the town centre for Maraimalai Nagar, and never to anyone's address.")
+sky.markdown("Each sign shows the middle asking rent for one area. It points to the area's railway station, never to anyone's address.")
 size = sky.segmented_control("Flat size", ["Any size", "2 BHK", "3 BHK"], default="Any size", required=True)
 
 groups = table("rent_groups.csv")
@@ -30,10 +30,9 @@ for area, row in found.items():
     shown = not isinstance(row["hidden"], str)
     detail = f"{rupees(row['median'])}" if shown else "too few flats"
     paint = "#4a1236" if area in ("Potheri", "Kattankulathur") else "#b2435a"
-    shift = "16px" if area == "Maraimalai Nagar" else "calc(-100% - 16px)"  # the last two stops are too close to share a side
     folium.CircleMarker([lat, lon], radius=6, color="#33091f", weight=3, fill=True, fill_color="#ffe7a0", fill_opacity=1).add_to(rent_map)
     sign = (
-        f"<div style=\"transform:translate({shift},-50%);width:max-content;background:{paint};border-radius:3px;"
+        f"<div style=\"transform:translate(calc(-100% - 16px),-50%);width:max-content;background:{paint};border-radius:3px;"
         "padding:5px 10px 6px;font:600 13px/1.2 system-ui,sans-serif;color:#fff;text-align:center;box-shadow:0 0 0 2px #fff\">"
         f"{area}<br><b style='font-size:{17 if shown else 13}px;font-weight:{800 if shown else 400};color:#ffe7a0'>{detail}</b></div>"
     )
@@ -42,7 +41,7 @@ for area, row in found.items():
         text += f"<br>Middle rent {rupees(row['median'])}<br>Range {rupees(row['lowest'])} to {rupees(row['highest'])}"
     folium.Marker([lat, lon], icon=folium.DivIcon(html=sign, icon_size=(0, 0), icon_anchor=(0, 0)), popup=folium.Popup(text, max_width=240)).add_to(rent_map)
 folium.CircleMarker(GATE, radius=8, color="#ffffff", weight=2, fill=True, fill_color="#1f4fa3", fill_opacity=1, tooltip="campus main gate").add_to(rent_map)
-rent_map.fit_bounds([[12.793, 80.0], [12.870, 80.076]])
+rent_map.fit_bounds([[12.800, 80.0], [12.870, 80.076]])
 sky.iframe(rent_map.get_root().render(), height=520)
 sky.caption("The blue dot is the campus main gate. Darker signs are near campus. Tap a sign for the range.")
 sky.html("<div style='height:14px'></div>")

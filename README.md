@@ -9,11 +9,11 @@ The app shows the premium, a map, a hostel-or-flat calculator and the method.
 
 ## What it found
 
-- Flats near campus ask about **32% more** than flats further away with the same size,
-  bedrooms and furnishing. The 95% range is 6% to 65%, from 50 flats near campus and 63
+- Flats near campus ask about **33% more** than flats further away with the same size,
+  bedrooms and furnishing. The 95% range is 6% to 66%, from 50 flats near campus and 62
   further away.
-- For a semi-furnished 2 BHK of 1,140 sq ft, that is about **₹5,043 a month**. The range is
-  ₹793 to ₹9,292.
+- For a semi-furnished 2 BHK of 1,123 sq ft, that is about **₹5,046 a month**. The range is
+  ₹814 to ₹9,278.
 - With the usual number of flatmates, a place in **Abode Valley** (5 sharing, 10 rents) costs about
   the same as an AC hostel room with mess at ₹2,23,000. **DCC Aishwarya** (4 sharing, 5 rents) is
   cheaper only with your own vehicle, and **Estancia** (6 sharing, 6 rents) costs more.

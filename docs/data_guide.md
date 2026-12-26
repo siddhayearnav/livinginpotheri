@@ -19,7 +19,7 @@ Aim for at least 40 per zone, so that 30 or more are left after duplicates are r
 | date_logged | The day you saw it. |
 | source | The site or group, such as NoBroker. Spell it the same way each time. |
 | listing_ref | The link. Rows read from one search page share its link, so a shared link alone doesn't mean a duplicate. |
-| locality | Potheri, Kattankulathur, Guduvanchery, Urapakkam or Maraimalai Nagar. Use Maraimalai Nagar only for places outside Potheri and Kattankulathur, because the municipality also covers those two. |
+| locality | Potheri, Kattankulathur, Guduvanchery or Urapakkam. |
 | society | The apartment complex, such as Abode Valley. Never a flat or block number. |
 | bhk | 1RK, 1, 2, 2.5, 2.75, 3 or 4+. |
 | area_sqft | Size in square feet. |
@@ -51,7 +51,7 @@ locality comes from property sites.
 **The rows already there:** W rows come from a student WhatsApp group. O rows are flats the project
 owner heard about from a broker. N rows come from the
 first screen of seven NoBroker searches, read on 26 December 2026. Leases with no monthly rent
-and places outside the five areas were left out.
+and places outside the four areas were left out.
 
 ## vacancies.csv: rent for one place in a shared flat
 
@@ -133,8 +133,8 @@ square metres, enter that too, and the checker will confirm the two agree (1 sq 
 
 `python -m srm_premium.fetch_osm` fills this with campus gates, stations, bus stops and
 shops. The nine stations already there were looked up one by one. The SRM main gate
-comes from the project owner's map screenshot, with coordinates from OpenStreetMap. Its search
-didn't list Maraimalai Nagar station. To add one yourself, set `osm_type`
+comes from the project owner's map screenshot, with coordinates from OpenStreetMap.
+To add a point yourself, set `osm_type`
 to `manual`, leave `osm_id` blank and copy the coordinates from a map. A new download keeps
 your manual rows.
 

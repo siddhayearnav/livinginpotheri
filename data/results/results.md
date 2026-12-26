@@ -5,9 +5,9 @@ Rents are asking rents from listings, unless a line says otherwise.
 
 ## The premium near campus
 
-Being near campus is associated with a **32% higher rent** for flats alike in size, bedrooms and furnishing. The 95% range is 6% to 65% (n = 50 near, 63 further away).
+Being near campus is associated with a **33% higher rent** for flats alike in size, bedrooms and furnishing. The 95% range is 6% to 66% (n = 50 near, 62 further away).
 
-For a 2 BHK, semi-furnished flat of 1,140 sq ft, that is about **₹5,043 a month**, with a 95% range of ₹793 to ₹9,292, on top of about ₹15,778 further away.
+For a 2 BHK, semi-furnished flat of 1,123 sq ft, that is about **₹5,046 a month**, with a 95% range of ₹814 to ₹9,278, on top of about ₹15,523 further away.
 
 This doesn't show that the campus causes the gap. Nearby offices, newer towers and shared facilities may also raise rents.
 
@@ -15,31 +15,30 @@ This doesn't show that the campus causes the gap. Nearby offices, newer towers a
 
 | Version | Near | Further away | Premium | 95% range |
 |---|---|---|---|---|
-| Main result | 50 | 63 | 32% | 6% to 65% |
+| Main result | 50 | 62 | 33% | 6% to 66% |
 | With station distance | 21 | 5 | not run | needs 30 usable listings in each zone |
-| Leaving size out, so listings without a size count | 63 | 63 | 40% | 10% to 79% |
-| Rent plus maintenance | 49 | 62 | 32% | 7% to 64% |
-| Without unusual rents | 49 | 61 | 25% | 1% to 53% |
-| Only flats open to students | 35 | 34 | 31% | 1% to 69% |
-| Leaving size and April to August move-ins out | 58 | 63 | 38% | 8% to 77% |
-| Only named complexes | 28 | 29 | not run | needs 30 usable listings in each zone |
-| Only 2 BHK | 20 | 35 | not run | needs 30 usable listings in each zone |
+| Leaving size out, so listings without a size count | 63 | 62 | 41% | 10% to 81% |
+| Rent plus maintenance | 49 | 61 | 33% | 7% to 66% |
+| Without unusual rents | 49 | 60 | 25% | 1% to 54% |
+| Only flats open to students | 35 | 33 | 32% | 1% to 71% |
+| Leaving size and April to August move-ins out | 58 | 62 | 39% | 8% to 79% |
+| Only named complexes | 28 | 28 | not run | needs 30 usable listings in each zone |
+| Only 2 BHK | 20 | 34 | not run | needs 30 usable listings in each zone |
 | Only 3 BHK | 16 | 25 | not run | needs 30 usable listings in each zone |
 
 ## Medians and ranges
 
 | Group | Listings | Median | Range |
 |---|---|---|---|
-| Further away | 63 | ₹18,000 | ₹4,000 to ₹50,000 |
+| Further away | 62 | ₹17,000 | ₹4,000 to ₹50,000 |
 | Near campus | 65 | ₹30,000 | ₹5,000 to ₹75,000 |
 | Guduvanchery | 38 | ₹18,500 | ₹9,000 to ₹50,000 |
 | Kattankulathur | 12 | ₹13,500 | ₹5,000 to ₹40,000 |
-| Maraimalai Nagar | 1 | hidden | fewer than 5 |
 | Potheri | 53 | ₹30,000 | ₹5,000 to ₹75,000 |
 | Urapakkam | 24 | ₹15,500 | ₹4,000 to ₹36,000 |
 | Further away, 1 BHK | 1 | hidden | fewer than 5 |
 | Further away, 1RK | 2 | hidden | fewer than 5 |
-| Further away, 2 BHK | 35 | ₹15,000 | ₹6,000 to ₹28,000 |
+| Further away, 2 BHK | 34 | ₹15,000 | ₹6,000 to ₹28,000 |
 | Further away, 3 BHK | 25 | ₹25,000 | ₹10,000 to ₹50,000 |
 | Near campus, 1 BHK | 8 | ₹10,500 | ₹6,500 to ₹40,000 |
 | Near campus, 1RK | 3 | hidden | fewer than 5 |
@@ -66,7 +65,6 @@ No line was fitted: it needs 30 usable listings in each zone. Listings with a di
 |---|---|---|---|---|---|
 | Guduvanchery | 38 | ₹16.7 | 0 | not entered yet |  |
 | Kattankulathur | 12 | ₹18.2 | 0 | not entered yet |  |
-| Maraimalai Nagar | 1 | hidden | 0 | not entered yet |  |
 | Potheri | 38 | ₹24.0 | 0 | not entered yet |  |
 | Urapakkam | 24 | ₹16.6 | 0 | not entered yet |  |
 

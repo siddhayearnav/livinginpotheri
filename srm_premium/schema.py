@@ -11,7 +11,6 @@ LOCALITY_ZONES = {
     "Kattankulathur": "near",
     "Guduvanchery": "comparison",
     "Urapakkam": "comparison",
-    "Maraimalai Nagar": "comparison",
 }
 LOCALITIES = tuple(LOCALITY_ZONES)
 
@@ -192,7 +191,7 @@ OSM_POINTS = (
     Column("osm_id", "integer", required=False, low=1),
     Column("category", allowed=("campus_gate", "railway_station", "bus_stop", "shop")),
     Column("name", required=False),
-    # The box covers the five localities, so swapped lat/lon values are caught.
+    # The box covers the four localities, so swapped lat/lon values are caught.
     Column("lat", "number", low=12.7, high=12.95),
     Column("lon", "number", low=79.9, high=80.2),
     Column("date_fetched", "date"),

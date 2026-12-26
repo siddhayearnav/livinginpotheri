@@ -67,14 +67,14 @@ STYLE = FONTS + """
 .town{overflow-x:auto;margin:-96px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);scrollbar-width:thin}
 .st-key-sunny{position:relative}.st-key-sunny::after{content:"";position:absolute;z-index:-1;right:12%;top:96px;width:180px;height:180px;border-radius:50%;background:#ffd28a}
 .st-key-sky{z-index:0}
-.street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 80px repeat(3,minmax(0,1fr));gap:22px;align-items:end;min-width:760px;height:430px}
+.street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 104px repeat(2,minmax(0,1fr));gap:22px;align-items:end;height:430px}
 .lot{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;line-height:1.25}
 .lot>b,.gate b{font-size:19px;font-weight:700;padding-top:8px}.lot>span{font-size:15px}.lot>span:last-child{padding-bottom:14px}
 .lot>strong{font-weight:800;font-stretch:80%;font-size:31px;line-height:1.15}
 .house{background:#b2435a;padding:10px 10px 0;overflow:hidden}.house.near{background:#4a1236}
 .win{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px 5px}.win i{height:14px;background:#ffffff1f}.win i.lit{background:#ffe7a0}
 .empty{border:2px dashed #33091f;border-bottom:0;height:80px;display:grid;place-items:center;font-size:15px;padding:6px}
-.swipe{display:none}.gate{text-align:center;padding-bottom:58px;line-height:1.1}.gate i{display:block;width:70px;height:56px;margin:auto;border:12px solid #33091f;border-width:14px 12px 0;outline:0}.gate b{display:block;white-space:nowrap;line-height:1.3}
+.gate{text-align:center;padding-bottom:58px;line-height:1.1}.gate i{display:block;width:70px;height:56px;margin:auto;border:12px solid #33091f;border-width:14px 12px 0;outline:0}.gate b{display:block;white-space:nowrap;line-height:1.3}
 .towers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-items:end;margin-top:18px}.towers>div{display:grid}
 .tw{background:#ff8f6b;padding:12px 12px 0;overflow:hidden}.tw .win{grid-template-columns:repeat(12,minmax(0,1fr))}.tw .win i{background:#4a123626}.tw .win i.lit{background:#4a1236}
 .towers strong{font-weight:800;font-stretch:80%;font-size:32px;line-height:1.1;padding-top:8px}.towers b{font-size:19px}.towers span{font-size:16px;color:#ffd9c9;line-height:1.35}
@@ -90,7 +90,7 @@ STYLE = FONTS + """
 .floors>div{background:#4a1236;color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;overflow:hidden}
 .floors>div:last-child{border-top:0}.hostel .floors>div{background:#b2435a}.floors b{color:#ffe7a0;font-weight:700}.hostel .floors b{color:#fff}
 .floors>div.gap,.hostel .floors>div.gap{background:none;color:#33091f;border:2px dashed #33091f;border-bottom:0;min-height:46px;font-size:15px;justify-content:center;text-align:center;padding:4px 8px}
-.st-key-boxes{padding-bottom:34px}.lot.near{scroll-initial-target:nearest;scroll-margin-left:18px}h1,h2{text-wrap:balance}
+.st-key-boxes{padding-bottom:34px}h1,h2{text-wrap:balance}
 /* Every room, as a row of buildings on a laptop and as a list on a phone. */
 .row13{display:flex;align-items:end;gap:12px;padding-top:16px}.row13>div{flex:1;min-width:0;text-align:center;font-size:14px;line-height:1.2}
 .row13 strong{font-stretch:80%;font-size:19px}.row13 u{display:block;background:#b2435a;margin-top:3px}.row13 .picked u{background:#ff8f6b}.row13 .flat u{background:#ffe7a0}
@@ -110,13 +110,17 @@ table.plain td{border-bottom:1px solid #ffffff2e;padding:9px 14px 9px 0;vertical
 table.plain .n{text-align:right;white-space:nowrap;padding-right:0}
 table.plain td.n+td.n,table.plain th.n+th.n{padding-left:14px}
 iframe{border-radius:4px;display:block}
+@media(max-width:820px){.lot>b{font-size:15px}.lot>span{font-size:12px}}
 @media(max-width:640px){
 .block-container{padding-inline:16px}
 .st-key-nav{gap:8px;justify-content:space-between;flex-wrap:nowrap;padding:6px 0}
 .st-key-nav a{margin:0}.st-key-nav a p{font-size:16px;white-space:nowrap}
 .block-container h2{font-size:30px}
 .st-key-sunny::after{width:84px;height:84px;right:6%;top:auto;bottom:330px}
-.town{margin-top:22px}.swipe{display:inline!important}.gate b{font-size:14px;padding-top:12px}.street{min-width:760px;gap:16px;height:400px}
+.town{margin-top:22px}
+/* All four areas fit side by side, so the gate steps aside. */
+.gate{display:none}.street{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;height:400px}.lot>b{font-size:min(12px,3.1vw)}.lot>[lang=ta]{display:none}.lot>span:last-child{font-size:13px}.lot>strong{font-size:23px}
+.house{padding:8px 6px 0}.house .win{gap:6px 2px}.empty{font-size:13px}
 .towers{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
 .pairs{--full:290px;gap:20px}.b>b{margin-inline:-10px;font-size:15px}.floors>div{padding:0 7px;gap:4px;font-size:13px}
 /* On a phone the answer comes first, then the buildings, then the boxes. */

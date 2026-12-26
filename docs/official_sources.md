@@ -43,17 +43,9 @@ The quick search box on the home page needs a street name and found nothing for 
 | Guduvanchery | Gooduvancheri | Gooduvancheri | 130 |
 | Guduvanchery | Gooduvancheri | Nandhivaram | 171 |
 | Urapakkam | Vandaloor | Urapakkam | 89 |
-| Maraimalai Nagar | Chengleput Joint II | No village of this name. See below. | |
 
-### Maraimalai Nagar: the rule
-
-**Agreed on 26 December 2026:** use "Maraimalai Nagar" only for places outside Potheri and Kattankulathur, and count each street once.
-
-Why the rule is needed:
-
-- Maraimalai Nagar is a municipality, not a village on the portal. [Wikipedia](https://en.wikipedia.org/wiki/Maraimalai_Nagar) lists Potheri and Kattankulathur among the villages inside it, which would put your near-campus zone inside one of your comparison areas. This was not confirmed in a government document.
-- The likely villages for the town itself are **Ninna Karai** (450 streets) and **Peramanoor** (431). This is inferred.
-- The Kattankollatur, Ninna Karai and Peramanoor lists share many of the same streets, for example "AGATHIAR STREET (WARD -7)". Count each street and ward once, and decide its locality from a map, not from the village name.
+The Kattankollatur list shares many streets with the lists of neighbouring villages. Keep only streets
+that a map shows in Kattankulathur, and count each street and ward once.
 
 ### Check the date on each row
 

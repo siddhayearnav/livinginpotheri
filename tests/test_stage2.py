@@ -139,7 +139,7 @@ def test_a_flat_counts_once_but_every_student_counts():
     [
         ({"consent": "No"}, "no consent"),
         ({"stay_type": "SRM hostel"}, "doesn't live in a rented flat"),
-        ({"locality": "Somewhere else"}, "outside the five areas"),
+        ({"locality": "Somewhere else"}, "outside the four areas"),
         ({"rent_monthly_inr": "about 20k"}, "unusable answer: rent_monthly_inr"),
     ],
 )
