@@ -54,6 +54,13 @@ def test_flat_cost_by_hand():
     assert cost.missing == []
 
 
+def test_a_month_by_hand():
+    month = cost_from_inputs(INPUTS).a_month(6, 10)
+    assert month["rent"] == pytest.approx(60000 / 6)  # not the year's 12 rents over 10 months
+    assert sum(month.values()) == pytest.approx((60000 + 6000 + 3000 + 1200 + 600) / 6 + 3000 + 1500 + 100 * 2 * 20)
+    assert "interest lost on deposit" not in month
+
+
 def test_my_own_rent_is_not_split():
     cost = cost_from_inputs(INPUTS | {"rent": 10000, "deposit": 0, "rent_is_per_person": True})
     assert cost.per_person(5)[0] - cost.per_person(6)[0] == pytest.approx(108000 / 5 - 108000 / 6)
@@ -152,6 +159,12 @@ def test_first_page_agrees_with_the_calculator():
         app.segmented_control[0].set_value(society).run()
         total = re.search(r"mine'><strong>(₹[\d,]+)", words(app)).group(1)
         assert total in text, (society, total)
+        month = re.search(r"<em>(₹[\d,]+) a month", words(app)).group(1)
+        assert month in text, (society, month)
+    assert "one fee for the year" in words(app)  # a campus hostel is never split into months
+    app.segmented_control[1].set_value("Stanza Living").run()
+    stanza = re.findall(r"<em>(₹[\d,]+)\+ a month", words(app))
+    assert len(stanza) == 1 and stanza[0] in text
 
 
 @needs_results

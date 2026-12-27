@@ -32,11 +32,11 @@ def far(society: str) -> str:
 
 
 def a_month(cost, people: int) -> dict[str, float]:
-    """One person's costs in a month they live there. The yearly total adds the summer's rent and the deposit's lost interest."""
-    each = {k: v[0] / people for k, v in cost.shared.items()} | {k: v[0] for k, v in cost.personal.items()}
-    get = lambda *items: sum(each.get(item, 0) for item in items) / months  # noqa: E731
+    """One person's costs in a month they live there, in the groups the page shows."""
+    each = cost.a_month(people, months)
+    get = lambda *items: sum(each.get(item, 0) for item in items)  # noqa: E731
     return {
-        "Rent": (each["rent"] + each.get("maintenance", 0)) / cost.rent_months, "Food and cook": get("groceries", "cook"),
+        "Rent": get("rent", "maintenance"), "Food and cook": get("groceries", "cook"),
         "Electricity": get("electricity"), "Travel": get("travel"), "Maid, Wi-Fi, water, gas": get("maid", "wifi", "water and gas"),
     }
 

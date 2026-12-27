@@ -151,9 +151,11 @@ if stanza:
         "electricity": bed_power, "travel": travel, "fare": bed_fare, "campus_days": days,
     })
     hostel, hostel_missing = bed_cost.per_person(1)[0], bed_cost.missing
+    hostel_month = sum(bed_cost.a_month(1, months).values())
     hostel_name, hostel_what = "Stanza", f"{bed_name(bed)}, {months} months"
 else:
     hostel, hostel_missing = float(room["total_inr"]), []
+    hostel_month = None  # the campus charges one fee for the year, so it isn't split into months
     hostel_name, hostel_what = room["hostel"], f"{room['hostel']}, room and mess"
 
 with answer:
@@ -165,6 +167,8 @@ with answer:
         }
     )
     mine_total = cost.per_person(people)[0]
+    mine_month = cost.a_month(people, months)
+    month_total = sum(mine_month.values())
     gap = hostel - mine_total
     winner = which_is_cheaper(mine_total, cost.missing, hostel, hostel_missing)
     more = " or more" if cost.missing or hostel_missing else ""
@@ -189,7 +193,9 @@ with answer:
         note += f" Still blank for the flat: {', '.join(cost.missing)}. Its real cost is higher."
     if hostel_missing:
         note += f" Still blank for Stanza: {', '.join(hostel_missing)}. Its real cost is higher."
-    st.html(f"<h1>{say}</h1><p class=lead>{note}</p>")
+    plus = "+" if cost.missing else ""
+    share_text = f"Your share is about <b>{rupees(month_total)}{plus} a month</b>, or {rupees(mine_total)}{plus} for the year."
+    st.html(f"<h1>{say}</h1><p class=lead>{share_text} {note}</p>")
 
 share = lambda items: sum(cost.shared.get(item, (0,))[0] for item in items) / people + sum(cost.personal.get(item, (0,))[0] for item in items)  # noqa: E731
 mine_floors = {
@@ -203,7 +209,7 @@ else:
     hostel_floors = {"Mess": room["mess_fee_inr"], "Room": room["hostel_fee_inr"]}
 
 
-def building(name: str, total: float, floors: dict, missing: list, kind: str) -> str:
+def building(name: str, total: float, month: float | None, floors: dict, missing: list, kind: str) -> str:
     """A building whose floors are costs. A dashed top floor holds whatever nobody knows yet."""
     tallest = max(mine_total, hostel)
     rows = "".join(
@@ -212,13 +218,15 @@ def building(name: str, total: float, floors: dict, missing: list, kind: str) ->
     )
     if missing:
         rows += f"<div class=gap>Not known yet: {escape(', '.join(missing))}</div>"
-    return f"<div class='b {kind}'><strong>{rupees(total)}{'+' if missing else ''}</strong><div class=floors>{rows}</div><b>{escape(name)}</b></div>"
+    plus = "+" if missing else ""
+    monthly = f"{rupees(month)}{plus} a month" if month is not None else "one fee for the year"
+    return f"<div class='b {kind}'><strong>{rupees(total)}{plus}</strong><em>{monthly}</em><div class=floors>{rows}</div><b>{escape(name)}</b></div>"
 
 
 with buildings:
     st.html(
-        "<div class=pairs>" + building("Your share of the flat", mine_total, mine_floors, cost.missing, "mine")
-        + building(hostel_what, hostel, hostel_floors, hostel_missing, "hostel") + "</div>"
+        "<div class=pairs>" + building("Your share of the flat", mine_total, month_total, mine_floors, cost.missing, "mine")
+        + building(hostel_what, hostel, hostel_month, hostel_floors, hostel_missing, "hostel") + "</div>"
     )
 
 with ground:
@@ -284,11 +292,18 @@ with ground:
     st.header("Where your money goes")
     names = {"wifi": "Wi-Fi"}
     rows = [
-        [names.get(item, item[0].upper() + item[1:]), f"split by {people}" if group_ is cost.shared else "just you", rupees(value[0] / (people if group_ is cost.shared else 1))]
+        [names.get(item, item[0].upper() + item[1:]) + (f", split by {people}" if group_ is cost.shared else ""),
+         rupees(mine_month[item]) if item in mine_month else "not monthly", rupees(value[0] / (people if group_ is cost.shared else 1))]
         for group_ in (cost.shared, cost.personal) for item, value in group_.items() if value[0]
     ]
-    rows += [[names.get(item, item[0].upper() + item[1:]), "blank", "not counted"] for item in cost.missing] + [["Total", "", rupees(mine_total)]]
-    st.html(plain_table(["Your year in the flat", "", "You pay"], rows, {2}))
+    rows += [[names.get(item, item[0].upper() + item[1:]), "blank", "not counted"] for item in cost.missing] + [["Total", f"{rupees(month_total)}{plus}", f"{rupees(mine_total)}{plus}"]]
+    st.html(plain_table(["Your share of the flat", "A month", "A year"], rows, {1, 2}))
+    away = rent_months - months
+    st.markdown(
+        f"A month is a normal month of living there. The year has {months} of them"
+        + (f", rent for {away} more {'month' if away == 1 else 'months'} while you're away," if away > 0 else "")
+        + " and the interest your deposit would have earned. Campus hostels charge one fee for the year, so they have no monthly price."
+    )
     st.markdown(
         "The starting numbers for bills and help come from one or two people, not a survey. Electricity varies most: one Estancia flat "
         "paid from ₹20,000 to ₹55,000 for two months, and Aishwarya's figure is approximate. The hostel fee includes normal electricity and meals, but not optional laundry."

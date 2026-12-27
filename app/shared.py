@@ -126,6 +126,7 @@ table.four th:first-child,table.four td:first-child{font-weight:750;color:#fff}
 .st-key-calc{gap:22px}.st-key-boxes{padding-bottom:40px}.st-key-boxes [data-testid=stHorizontalBlock]{align-items:flex-end}
 .pairs{--full:clamp(300px,100vh - 250px,600px);display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:end;padding:20px 22px 0;background:linear-gradient(#33091f 0 6px,#4a1236 0) bottom/100% 78px no-repeat}
 .b{text-align:center;min-width:0}.b>strong{font-weight:800;font-stretch:84%;font-size:clamp(28px,4vw,48px);line-height:1.15;display:block}
+.b>em{display:block;font-style:normal;font-weight:700;font-size:18px;line-height:1.2;margin-bottom:8px}
 .b>b{display:flex;flex-direction:column;justify-content:center;color:#fff;height:78px;padding-top:6px;line-height:1.25}
 .floors{display:flex;flex-direction:column-reverse}
 .floors>div{background:#4a1236;color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;font-weight:600;overflow:hidden}
@@ -176,7 +177,7 @@ table.four{font-size:14.5px!important}table.four td,table.four th{hyphens:auto}
 /* On a phone the buildings come straight after the answer, then the boxes. */
 .st-key-calc [data-testid=stHorizontalBlock]:has(.st-key-buildings){flex-direction:column}
 .st-key-calc [data-testid=stHorizontalBlock]:has(.st-key-buildings)>*{width:100%;flex:none}.st-key-calc [data-testid=stColumn]:has(.st-key-buildings){order:-1}
-.pairs{--full:290px;gap:14px;padding-inline:10px}.b>b{font-size:15px}.floors>div{padding:0 8px;gap:4px;font-size:14px}
+.pairs{--full:290px;gap:14px;padding-inline:10px}.b>b{font-size:15px}.b>em{font-size:15.5px}.floors>div{padding:0 8px;gap:4px;font-size:14px}
 .line{grid-template-columns:minmax(0,1fr);row-gap:8px}
 table.plain{font-size:15.5px}table.plain th{font-size:14.5px;white-space:normal!important}table.plain td,table.plain th{padding-right:8px}
 table.plain td.n+td.n,table.plain th.n+th.n{padding-left:6px}table.plain td.n:last-child{white-space:normal}

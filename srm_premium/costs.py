@@ -45,6 +45,18 @@ class FlatCost:
             for i in (0, 1)
         )
 
+    def a_month(self, people: int, months: float) -> dict[str, float]:
+        """One person's low costs, item by item, in a normal month of living there.
+
+        The year holds more than `months` of these: rent for any months away, and the deposit's
+        lost interest, which nobody pays monthly and so is left out here.
+        """
+        each = {k: v[0] / people for k, v in self.shared.items()} | {k: v[0] for k, v in self.personal.items()}
+        return {
+            item: amount / (self.rent_months if item in ("rent", "maintenance") else months)
+            for item, amount in each.items() if item != "interest lost on deposit"
+        }
+
     def break_even(self, hostel_total: float) -> tuple[int | None, int | None]:
         """Fewest people for the flat to cost no more than the hostel, at low and high costs.
 
