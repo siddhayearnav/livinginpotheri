@@ -13,7 +13,7 @@ import pandas as pd
 
 from .check_data import ROOT, check_file, read_csv
 from .costs import (
-    PEOPLE_PER_BEDROOM, SOCIETIES, assumption_values, compare, flat_cost, place_cost, starting_values,
+    PEOPLE_PER_BEDROOM, SOCIETIES, assumption_values, compare, flat_cost, place_cost, rents_by_furnishing, starting_values,
 )
 from .premium import distance_model, guideline_comparison, premium_checks, rent_groups, typical_flat
 from .schema import MIN_GROUP_SIZE
@@ -275,6 +275,7 @@ def main(argv: list[str] | None = None) -> int:
         "calculator_start.csv": pd.DataFrame(
             [starting_values(s, listings, raw["vacancies"], *sources) for s in SOCIETIES]
         ),
+        "furnishing_rents.csv": rents_by_furnishing(listings, *sources),
         "distance_groups.csv": distance_groups,
         "typical_flat.csv": pd.DataFrame([flat]),
     }

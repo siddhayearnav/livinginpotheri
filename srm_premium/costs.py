@@ -15,6 +15,10 @@ from .schema import MIN_GROUP_SIZE
 
 SOCIETIES = ("Estancia", "Abode Valley", "DCC Aishwarya")
 ITEMS = ("cook", "groceries", "maid", "wifi", "water and gas")
+# The levels a student can pick: semi is just an AC; partially adds a fridge, bed frames and some other furniture;
+# fully has everything. A listing's own "semi-furnished" could mean either of the first two, so it counts as neither.
+FURNISHING = {"semi": None, "partially": None, "fully": "furnished"}
+FURNISHING_ASKED = ("Estancia", "Abode Valley")
 PEOPLE_PER_BEDROOM = 2  # more people than this is marked as crowded
 
 
@@ -253,6 +257,23 @@ def starting_values(
     if len(fare):
         row["fare"] = halfway(*fare.iloc[0][["fare_low_inr", "fare_high_inr"]])
     return row
+
+
+def rents_by_furnishing(listings: pd.DataFrame, living, fares, bills, values: dict[str, float]) -> pd.DataFrame:
+    """The middle rent and deposit at each furnishing level, blank where there are too few rents to show."""
+    rows = []
+    for society in FURNISHING_ASKED:
+        here = listings[listings["society"] == society]
+        if here.empty:
+            continue
+        bhk = here["bhk"].value_counts().index[0]
+        for level, word in FURNISHING.items():
+            flat = flat_cost(society, bhk, here[here["furnishing"] == word], living, fares, bills, values) if word else None
+            rows.append({
+                "society": society, "furnishing": level,
+                "rent_flat": flat.rent_median if flat else None, "deposit_flat": flat.deposit_median if flat else None,
+            })
+    return pd.DataFrame(rows, columns=["society", "furnishing", "rent_flat", "deposit_flat"])
 
 
 def cost_from_inputs(given: dict) -> FlatCost:

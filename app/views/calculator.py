@@ -13,6 +13,8 @@ from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_ch
 OTHER = "Another flat"
 starts = table("calculator_start.csv").set_index("society")
 assumed = table("assumptions.csv").set_index("name")["value"]
+furnishing_rents = table("furnishing_rents.csv").set_index(["society", "furnishing"])
+LEVELS = {"Not sure": None, "Semi": "semi", "Partially": "partially", "Fully": "fully"}
 fees = table("hostel_fees.csv")
 fees = fees[fees["checked_against_pdf"] == "yes"]
 private = table("private_hostels.csv").sort_values("price_per_bed_month_inr").to_dict("records")
@@ -22,6 +24,9 @@ def start(name: str):
     """The number a box opens with, or None when nobody has given one."""
     if society == OTHER:
         return None if name not in ("wifi", "water and gas", "petrol", "groceries") else float(starts[name].iloc[0])
+    if level and name in ("rent_flat", "deposit_flat"):
+        value = furnishing_rents.at[(society, level), name]
+        return None if pd.isna(value) else float(value)
     value = starts.at[society, name]
     for end_ in ("flat", "place"):  # the project hides any figure that rests on fewer than 5 rents
         if name in (f"rent_{end_}", f"deposit_{end_}") and starts.at[society, f"n_{end_}s"] < 5:
@@ -33,7 +38,7 @@ def amount(label: str, name: str, step: int = 100, help: str | None = None, valu
     first = start(name) if value == "start" else value
     return st.number_input(
         label, min_value=0, value=None if first is None else round(first), step=step,
-        placeholder="fill this in", key=f"{society}-{basis}-{name}", help=help,
+        placeholder="fill this in", key=f"{society}-{basis}-{level + '-' if level else ''}{name}", help=help,
     )
 
 
@@ -69,6 +74,10 @@ with inputs:
     basis = st.segmented_control("The rent I know is for", ["the whole flat", "just my place"], default="the whole flat", required=True)
     mine = basis == "just my place"
     end = "place" if mine else "flat"
+    level = None
+    if not mine and society in furnishing_rents.index.get_level_values("society"):
+        level = LEVELS[st.segmented_control("How furnished is it?", list(LEVELS), default="Not sure", required=True, key=f"{society}-furnishing")]
+        st.caption("Semi is just an AC. Partially adds a fridge, bed frames and some other furniture. Fully has everything.")
     left, right = st.columns(2)
     with left:
         rent = amount("Rent a month" if not mine else "My rent a month", f"rent_{end}", 500)
@@ -77,7 +86,9 @@ with inputs:
             "People, counting you", 1, 15, None if start("people") is None else int(start("people")), key=f"{society}-people", placeholder="fill this in"
         )
     if society != OTHER and start(f"rent_{end}") is not None:
-        st.caption(f"{rupees(start(f'rent_{end}'))} is the middle rent we found for {'one place' if mine else 'a whole flat'}. Change it to yours.")
+        st.caption(f"{rupees(start(f'rent_{end}'))} is the middle rent we found for {'one place' if mine else f'a whole flat, {level} furnished' if level else 'a whole flat'}. Change it to yours.")
+    elif level:
+        st.caption(f"We don't have enough rents for an {SHORT[society]} flat that's {level} furnished yet. Put in the rent you were told.")
     travel_name = st.segmented_control("Getting to campus", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
     travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[travel_name]
     left, right = st.columns(2)

@@ -212,6 +212,24 @@ def test_calculator_opens_on_the_published_numbers(society):
 
 
 @needs_results
+@pytest.mark.parametrize("society", ["Abode Valley", "Estancia"])
+def test_the_rent_follows_the_furnishing(society):
+    rents = pd.read_csv(ROOT / "data" / "results" / "furnishing_rents.csv").set_index(["society", "furnishing"])["rent_flat"]
+    app = open_page("calculator")
+    app.segmented_control[0].set_value(society).run()
+    for name in ("Semi", "Partially", "Fully"):
+        app.segmented_control(key=f"{society}-furnishing").set_value(name).run()
+        assert not app.exception
+        box = app.number_input(key=f"{society}-the whole flat-{name.lower()}-rent_flat")
+        known = rents[society, name.lower()]
+        assert box.value == (None if pd.isna(known) else round(known))
+        if pd.isna(known):  # never a guess: the student fills it in
+            assert "Fill in the rent" in words(app)
+            box.set_value(40000).run()
+            assert not app.exception and "a month</b>" in words(app)
+
+
+@needs_results
 def test_every_choice_in_the_calculator_works():
     for society in ("Abode Valley", "Estancia", "DCC Aishwarya", "Another flat"):
         app = open_page("calculator")
@@ -221,7 +239,7 @@ def test_every_choice_in_the_calculator_works():
             for basis in ("just my place", "the whole flat"):
                 app.segmented_control[4].set_value(basis).run()
                 for travel in ("Own vehicle", "Walk", "Auto, alone"):
-                    app.segmented_control[5].set_value(travel).run()
+                    next(c for c in app.segmented_control if c.label == "Getting to campus").set_value(travel).run()
                     assert not app.exception, (society, against, basis, travel)
 
 
