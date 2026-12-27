@@ -3,9 +3,39 @@
     streamlit run app/app.py
 """
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-import shared
+ROOT = Path(__file__).resolve().parents[1]
+CODE = (ROOT / "app", ROOT / "srm_premium")
+
+
+@st.cache_resource
+def loaded() -> dict:
+    """The version of our own files that Python has in memory, shared by every visitor."""
+    return {"version": None}
+
+
+def reload_after_update() -> None:
+    """Forget our own modules when their files change.
+
+    The host pulls each GitHub push into the running app. It reads the page files again but keeps
+    old imported modules, so a page can call a function that the old module doesn't have.
+    """
+    version = sorted((str(path), path.stat().st_mtime_ns) for folder in CODE for path in folder.rglob("*.py"))
+    if loaded()["version"] == version:
+        return
+    for name, module in list(sys.modules.items()):
+        file = getattr(module, "__file__", None)
+        if name != "__main__" and file and any(folder in Path(file).parents for folder in CODE):
+            sys.modules.pop(name, None)
+    loaded()["version"] = version
+
+
+reload_after_update()
+import shared  # noqa: E402
 
 st.set_page_config(page_title=shared.NAME, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
 st.html(f"<style>{shared.STYLE}</style>")

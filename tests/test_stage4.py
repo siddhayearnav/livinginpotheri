@@ -2,6 +2,9 @@
 
 import ast
 import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -106,6 +109,27 @@ def test_the_app_never_reads_row_level_files():
         texts = {n.value for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
         for name in PRIVATE:
             assert f"{name}.csv" not in texts, f"{path.name} reads {name}.csv"
+
+
+@needs_results
+def test_an_update_does_not_break_a_running_app(tmp_path):
+    """The host swaps the files under a running app, so a page may need a function its old module lacks."""
+    for folder in ("app", "srm_premium", "data", "docs"):
+        shutil.copytree(ROOT / folder, tmp_path / folder)
+    script = """
+from pathlib import Path
+from streamlit.testing.v1 import AppTest
+app = AppTest.from_file("app/app.py", default_timeout=60).run().switch_page("views/method.py").run()
+assert not app.exception
+module, page = Path("srm_premium/text.py"), Path("app/views/method.py")
+module.write_text(module.read_text(encoding="utf-8") + "\\ndef added():\\n    return 'new code'\\n", encoding="utf-8")
+page.write_text(page.read_text(encoding="utf-8") + "\\nfrom srm_premium import text\\nst.markdown(text.added())\\n", encoding="utf-8")
+app.run()
+assert not app.exception, app.exception
+assert any(item.value == "new code" for item in app.markdown)
+"""
+    done = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-2000:]
 
 
 def test_fonts_are_inside_the_page():
