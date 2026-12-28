@@ -35,6 +35,7 @@ def reload_after_update() -> None:
 
 
 reload_after_update()
+import feedback  # noqa: E402
 import shared  # noqa: E402
 
 st.set_page_config(page_title=shared.NAME, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
@@ -54,6 +55,8 @@ if here > 1:  # the opening has no tab of its own to underline
 with st.container(key="nav", horizontal=True, gap="small"):
     for item in pages:
         st.page_link(item)
+    feedback.button("opening" if here == 1 else page.title, "top", "Give feedback")
 page.run()
 with st.container(key="end"):
+    feedback.button("opening" if here == 1 else page.title, "end", "Seen a wrong price? Tell us")
     shared.footer()

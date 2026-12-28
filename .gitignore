@@ -12,3 +12,6 @@ data/raw/electricity_bills.csv
 data/raw/survey_export.csv
 data/processed/*.csv
 data/processed/cleaning_report.md
+
+# The key that lets the app save feedback.
+.streamlit/secrets.toml

@@ -137,6 +137,19 @@ Community Cloud, from this repository (`livinginpotheri`), with `app/app.py` as 
 It updates each time you push to the `main` branch. After 12 hours without visitors it goes to
 sleep, and the next visitor taps a button to wake it.
 
+## Turn on visitor feedback
+
+The "Give feedback" button stays hidden until the live app can store what people send. Each message
+becomes an issue in a second, private repository, because this one is public. It takes three steps:
+
+1. Create a **private** repository named `flatorhostel-feedback`.
+2. Make a [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=flatorhostel+feedback&issues=write&expires_in=none).
+   Choose **Only select repositories**, pick `flatorhostel-feedback`, and allow **Issues: Read and write**, nothing else.
+3. In Streamlit, open the app's **Settings**, then **Secrets**, and add this line with your token:
+   `feedback_token = "github_pat_..."`
+
+Never put the token in a file here. The app won't send anything if the feedback repository is public.
+
 ## Credits
 
 Station and gate positions are from OpenStreetMap contributors. Hostel fees are from SRMIST's

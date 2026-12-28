@@ -1,6 +1,8 @@
 """Stage 4: every page opens, the calculator's sums are right, and nothing private is read."""
 
 import ast
+import io
+import json
 import re
 import shutil
 import subprocess
@@ -250,3 +252,63 @@ def test_small_groups_stay_hidden_on_the_map():
     page = open_page("areas")
     page.segmented_control[0].set_value("3 BHK").run()
     assert "too few to show" in words(page)
+
+
+def feedback_app(monkeypatch, private=True, works=True):
+    """The first page with a made-up key, and a stand-in for GitHub that keeps what it is sent."""
+    import urllib.request
+
+    import streamlit as st
+    from urllib.error import URLError
+
+    st.cache_resource.clear()
+    kept = []
+
+    def github(request, timeout):
+        if not works:
+            raise URLError("offline")
+        if request.data:
+            kept.append(json.loads(request.data))
+        return io.BytesIO(json.dumps({"private": private}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", github)
+    app = AppTest.from_file(str(APP / "app.py"), default_timeout=60)
+    app.secrets["feedback_token"] = "made-up"
+    return app.run(), kept
+
+
+def write(app, words):
+    app.button(key="feedback_top").click().run()
+    app.text_area[0].set_value(words)
+    next(b for b in app.button if b.label == "Send feedback").click().run()
+    assert not app.exception
+    return app
+
+
+def test_feedback_is_hidden_until_it_can_be_kept():
+    app = AppTest.from_file(str(APP / "app.py"), default_timeout=60)
+    app.secrets["feedback_token"] = ""
+    assert not app.run().exception and not app.button
+
+
+def test_feedback_is_sent_without_contacts_or_tags(monkeypatch):
+    app, kept = feedback_app(monkeypatch)
+    app = write(app, "I pay 9000, call +91 9876543210 or me@example.com ```` @someone")
+    assert app.success and len(kept) == 1
+    assert "I pay 9000" in kept[0]["body"] and "opening page" in kept[0]["body"]
+    assert "9876543210" not in kept[0]["body"] and "example.com" not in kept[0]["body"]
+    assert kept[0]["body"].count("````") == 2  # the visitor can't close the plain-text block
+    app = write(app, "again at once")
+    assert app.error and len(kept) == 1
+
+
+def test_empty_feedback_is_not_sent(monkeypatch):
+    app, kept = feedback_app(monkeypatch)
+    assert write(app, "  ").error and not kept
+
+
+@pytest.mark.parametrize("fault", [{"private": False}, {"works": False}])
+def test_feedback_says_when_it_was_not_kept(monkeypatch, fault):
+    app, kept = feedback_app(monkeypatch, **fault)
+    app = write(app, "hello")
+    assert app.error and not app.success and not kept

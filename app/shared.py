@@ -64,6 +64,14 @@ STYLE = FONTS + """
 .st-key-nav a:hover{box-shadow:inset 0 -2px 0 #33091f}
 .st-key-nav a p{font-size:18px;font-weight:700;color:#33091f}
 .st-key-nav>:first-child{margin-right:auto}.st-key-nav>:first-child a{box-shadow:none!important}.st-key-nav>:first-child a p{font-size:25px;font-weight:800;font-stretch:86%}
+.st-key-feedback_top button{background:#ffe7a0;border:2px solid #33091f;color:#33091f;min-height:44px;padding:4px 16px}.st-key-feedback_top button:hover{background:#fff}
+.st-key-feedback_top button p{font-size:17px;font-weight:750;white-space:nowrap}
+.st-key-feedback_end{padding:0 0 30px}.st-key-feedback_end button{background:none;border:2px solid #ffe7a0;color:#ffe7a0;min-height:48px;padding:6px 18px}.st-key-feedback_end button:hover{background:#ffe7a01f}
+.st-key-feedback_end button p{font-size:18px;font-weight:750}
+[role=dialog]{background:#fff3e6!important;color:#33091f}[role=dialog] h2,[role=dialog] [data-testid=stDialogTitle],[role=dialog]>div:first-child p{font-weight:800!important;font-stretch:86%;font-size:27px!important}
+[role=dialog] [data-testid=stButtonGroup] button{background:none;border-color:#33091f}[role=dialog] [data-testid=stButtonGroup] button[aria-checked=true]{background:#33091f}[role=dialog] [data-testid=stButtonGroup] button[aria-checked=true] p{color:#fff}
+[role=dialog] [data-testid=stFormSubmitButton] button{background:#4a1236;border:0;min-height:48px;padding:6px 22px}[role=dialog] [data-testid=stFormSubmitButton] button p{color:#fff;font-size:17px;font-weight:750}[role=dialog] [data-testid=stAlertContainer]{background:#ffe7a0;color:#33091f}
+[role=dialog] :is(p,label){font-weight:550}[role=dialog] [data-testid=stCaptionContainer]{color:#33091f;opacity:1}
 /* The note about prices, on every page that shows them. */
 .note{background:#ffe7a0;color:#33091f;padding:14px 18px;margin:18px 0 0;border-radius:4px;font-size:17px;line-height:1.5;font-weight:550}
 .st-key-ground :is(.note,.note b){color:#33091f}.note b{font-weight:800}
@@ -161,7 +169,7 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
 @media(max-width:640px){
 .block-container{padding-inline:18px}
 .st-key-nav{gap:4px 8px;justify-content:space-between;flex-wrap:wrap;padding:8px 0 6px}
-.st-key-nav>:first-child{flex:0 0 100%!important;margin:0}.st-key-nav>:first-child a{min-height:36px;padding:2px 0}
+.st-key-nav>:first-child{flex:1 0 calc(100% - 170px)!important;margin:0}.st-key-nav>*{order:2}.st-key-nav>:first-child{order:0}.st-key-nav>:has(.st-key-feedback_top),.st-key-nav>.st-key-feedback_top{order:1}.st-key-feedback_top button{min-height:40px;padding:2px 12px}.st-key-feedback_top button p{font-size:16px}.st-key-nav>:first-child a{min-height:36px;padding:2px 0}
 .st-key-nav a p{font-size:17px;white-space:nowrap}
 .st-key-sky{padding-top:22px}.lead{font-size:18px}
 .st-key-home{min-height:calc(100svh - 104px)}.st-key-home h1{font-size:min(23vw,120px);margin-bottom:14px}.view{height:clamp(150px,34vh,300px)}
