@@ -7,7 +7,7 @@ import streamlit as st
 
 from places import GATE as GATE_POINT
 from places import STOPS
-from shared import GATE, grow, lot, plain_table, price_note, rupees, street, table, windows
+from shared import FONTS, GATE, grow, lot, plain_table, price_note, rupees, street, table, windows
 
 STREET = 270  # height in pixels of the tallest building
 NEAR = ("Potheri", "Kattankulathur")
@@ -45,11 +45,14 @@ def building(area: str, size: str, tallest: float) -> str:
     return lot(picture, area, f"<span lang=ta>{STOPS[area][0]}</span>")
 
 
-def rent_map(size: str) -> str:
-    """The map as a web page, with one sign for each area."""
+@st.cache_data(show_spinner=False)
+def rent_map(rows: dict[str, dict]) -> str:
+    """The map as a web page, with one sign for each area. It is drawn once for each size, since it is slow to make."""
     chart = folium.Map(location=[12.832, 80.049], zoom_start=13, zoom_snap=0.5, tiles="OpenStreetMap", control_scale=True, scrollWheelZoom=False)
+    chart.default_js = [item for item in chart.default_js if item[0] in ("leaflet", "jquery")]  # the rest is for marker styles we don't use
+    chart.default_css = [item for item in chart.default_css if item[0] == "leaflet_css"]
     folium.PolyLine([stop[1:] for stop in STOPS.values()], color="#33091f", weight=4, opacity=0.75).add_to(chart)
-    for area, row in ((area, area_row(area, size)) for area in STOPS):
+    for area, row in rows.items():
         tamil, lat, lon = STOPS[area]
         shown = not isinstance(row["hidden"], str)
         detail = f"{rupees(row['median'])}" if shown else "too few flats"
@@ -69,6 +72,7 @@ def rent_map(size: str) -> str:
     return chart.get_root().render()
 
 
+st.html(f"<style>{FONTS['tamil']}</style>")
 with st.container(key="sky"):
     if enough:
         title = f"Rents near the campus are about {main['percent']:.0f}% higher"
@@ -109,7 +113,7 @@ with st.container(key="ground"):
 
     st.header("Rents along the railway line")
     st.markdown(f"The middle rent in each area for {'every size of flat' if size == 'Any size' else f'a {size}'}. Each sign points to the area's railway station.")
-    st.iframe(rent_map(size), height=480)
+    st.iframe(rent_map({area: area_row(area, size) for area in STOPS}), height=480)
     st.caption("The blue dot is the campus main gate. Darker signs are near the campus.")
     rows = []
     for area in STOPS:
