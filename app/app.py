@@ -39,7 +39,7 @@ def reload_after_update() -> None:
 with loaded()["lock"]:  # one visitor at a time, so nobody imports a module while another visitor's run is dropping it
     reload_after_update()
     feedback, shared = import_module("feedback"), import_module("shared")
-    for name in ("gate", "options", "share", "visitors"):
+    for name in ("gate", "options", "share", "train", "visitors"):
         import_module(name)
 
 st.set_page_config(page_title=shared.TITLE, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
