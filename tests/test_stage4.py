@@ -288,7 +288,7 @@ def write(app, words):
 def test_feedback_is_hidden_until_it_can_be_kept():
     app = AppTest.from_file(str(APP / "app.py"), default_timeout=60)
     app.secrets["feedback_token"] = ""
-    assert not app.run().exception and not app.button
+    assert not app.run().exception and not any("feedback" in (b.key or "") for b in app.button)
 
 
 def test_feedback_is_sent_without_contacts_or_tags(monkeypatch):

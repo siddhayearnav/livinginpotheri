@@ -4,6 +4,7 @@ from base64 import b64encode
 
 import streamlit as st
 
+from places import ABOUT, HOMES, SHORT
 from shared import FAR, INK, LIT, NIGHT, price_note
 
 GROUND = 300  # where the drawing's ground line sits
@@ -57,9 +58,18 @@ with st.container(key="home"):
         "<h1>Flat or hostel?</h1><p class=lead>See what a year near the campus costs one student in a shared flat, a campus hostel or Stanza Living, "
         "with food, bills and travel counted, and how far each place is from the gate.</p>"
     )
-    with st.container(key="start", horizontal=True):
-        st.page_link("views/compare.py", label="Compare the costs")
-        st.page_link("views/calculator.py", label="Work out my own flat")
+    with st.container(key="start"):
+        st.html("<h2>Do you live near the campus already?</h2>")
+        with st.container(key="new"):
+            if st.button("**No, I'm still choosing** See what every flat and hostel costs, side by side.", key="home-new"):
+                st.switch_page("views/compare.py")
+        st.html("<p class=or>Yes, I live in&hellip;</p>")
+        with st.container(key="homes"):
+            for place in HOMES:
+                if st.button(f"**{SHORT.get(place, place)}** {ABOUT[place]}", key=f"home-{place}"):
+                    st.session_state["home"] = place
+                    st.session_state.pop("mine_home", None)
+                    st.switch_page("views/mine.py")
     st.html(drawing())
 with st.container(key="homenote"):
     price_note()

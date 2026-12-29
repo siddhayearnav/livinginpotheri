@@ -44,6 +44,7 @@ st.html(f"<style>{shared.STYLE}</style>")
 pages = [
     st.Page("views/home.py", title=shared.NAME, default=True),
     st.Page("views/compare.py", title="Compare", url_path="compare"),
+    st.Page("views/mine.py", title="My place", url_path="my-place"),
     st.Page("views/calculator.py", title="Calculator", url_path="calculator"),
     st.Page("views/areas.py", title="Areas", url_path="areas"),
     st.Page("views/method.py", title="Method", url_path="method"),

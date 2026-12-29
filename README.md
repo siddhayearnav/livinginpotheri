@@ -150,6 +150,18 @@ becomes an issue in a second, private repository, because this one is public. It
 
 Never put the token in a file here. The app won't send anything if the feedback repository is public.
 
+## Prices that update on their own
+
+On **My place**, students enter their own rent and bills. The same key as above stores each entry, numbers
+only, as an issue whose title starts with "Costs". `app/visitors.py` holds the rules:
+
+- A rent outside 0.55 to 1.8 times the usual one is questioned on the page and never counted. Bills may be a third to three times the usual.
+- A figure changes only once 5 students have given it. It's the middle value, with our own figure counted in.
+- Visitors can move a rent by a quarter of our own figure at most, and a bill by half.
+- Entries count for a year. To drop one, close its issue. To see the original figures again, close them all.
+
+Campus hostel fees and the Areas page don't change. If GitHub can't be reached, the site uses the last figures it read.
+
 ## Credits
 
 Station and gate positions are from OpenStreetMap contributors. Hostel fees are from SRMIST's

@@ -79,11 +79,24 @@ STYLE = FONTS + """
 .st-key-home{min-height:calc(100svh - 68px);background:#ff8f6b;box-shadow:0 0 0 100vmax #ff8f6b;clip-path:inset(0 -100vmax);color:#33091f;position:relative;z-index:0;padding-top:clamp(14px,5vh,72px);gap:22px}
 .st-key-home h1{font-size:clamp(62px,11.5vw,156px);line-height:.92;margin:0 0 22px;letter-spacing:-.008em}
 .st-key-home .lead{font-size:clamp(19px,1.9vw,25px);line-height:1.4;max-width:33em;font-weight:550}
-.st-key-start{gap:14px;flex-wrap:wrap}
-.st-key-start a{padding:12px 24px;margin:0;min-height:54px;border-radius:4px;border:2px solid #33091f;background:none}
-.st-key-start a p{font-size:19px;font-weight:750;color:#33091f}
-.st-key-start a:hover{background:#33091f1a}
-.st-key-start>:first-child a{background:#33091f}.st-key-start>:first-child a p{color:#fff}.st-key-start>:first-child a:hover{background:#4a1236}
+.st-key-start{gap:14px}.st-key-start h2{margin:0;font-size:clamp(27px,2.6vw,34px)}
+.st-key-start .or{margin:6px 0 -4px;font-size:21px;font-weight:750}
+.st-key-homes{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.st-key-homes>*,.st-key-homes .stButton,.st-key-homes [data-testid=stTooltipHoverTarget]{width:auto!important;height:100%}
+.st-key-start button{border:2px solid #33091f;border-radius:4px;padding:14px 16px;text-align:left;justify-content:flex-start;align-items:flex-start;background:#fff3e6;height:100%;width:100%;white-space:normal}
+.st-key-start button>div,.st-key-start button span{justify-content:flex-start;text-align:left}.st-key-start button p{font-size:16px;line-height:1.35;font-weight:550;color:#33091f}
+.st-key-start button strong{display:block;font-size:23px;line-height:1.15;font-weight:800;font-stretch:86%;margin-bottom:4px}
+.st-key-start button:hover{background:#ffe7a0}.st-key-new button{background:#33091f;width:auto;max-width:100%;padding-right:28px}.st-key-new button p{color:#fff}.st-key-new button:hover{background:#4a1236}
+/* My place: the boxes sit on a paper panel, so they read as a form. */
+.st-key-mineform{background:#fff3e6;border-radius:4px;padding:22px 24px 24px;margin-top:4px}.st-key-mineform h3{margin:0;font-size:25px;display:flex;align-items:center;gap:10px}.st-key-mineform h3 i{font-style:normal;font-size:18px;width:32px;height:32px;border-radius:50%;background:#33091f;color:#fff3e6;display:grid;place-items:center;flex:none}
+.st-key-mineform form h3,.st-key-mineform [data-testid=stForm] h3{margin-top:14px}.st-key-mineform [data-testid=stHtml] p{margin:0;font-size:17px;font-weight:550;line-height:1.45;max-width:66ch}.st-key-mineform [data-testid=stHtml] h3+p{margin-top:6px}
+.st-key-mineform [data-testid=stForm]{padding:0}.st-key-mineform [data-testid=InputInstructions]{display:none}
+.st-key-mineform .stButton button{border:2px solid #33091f;background:none;min-height:48px;padding:6px 20px}.st-key-mineform .stButton button p{font-size:17px;font-weight:750;color:#33091f}.st-key-mineform .stButton button[kind=primary]{background:#33091f}.st-key-mineform .stButton button[kind=primary] p{color:#fff}.st-key-answers{flex-wrap:wrap;gap:12px}
+.st-key-mineform [data-testid=stButtonGroup] [role=radiogroup],.st-key-mineform [data-testid=stButtonGroup]>div{flex-wrap:wrap}.st-key-summary{gap:10px 24px;flex-wrap:wrap}.against{margin:14px 0 0!important}
+.foot{margin:14px 0 6px}
+.new{border:2px solid #ff8f6b;border-radius:4px;padding:16px 20px;margin:20px 0 0}.new h3{margin:0 0 6px!important;font-size:25px}.new p{margin:0;font-size:18px;line-height:1.5}.new b{color:#ffe7a0}
+.st-key-mineform [data-testid=stFormSubmitButton] button{background:#33091f;border:0;min-height:52px;padding:6px 28px}.st-key-mineform [data-testid=stFormSubmitButton] button p{color:#fff;font-size:19px;font-weight:750}.st-key-mineform [data-testid=stFormSubmitButton] button:hover{background:#4a1236}
+.st-key-mineform [data-testid=stCheckbox] p{font-size:16.5px;font-weight:550}
+.st-key-minenotes [data-testid=stAlertContainer]{background:#ffe7a0;color:#33091f}.st-key-minenotes p{font-size:17px;font-weight:600}
 .st-key-home>:last-child{margin-top:auto}
 .view{margin:0 calc(50% - 50vw);display:flex;justify-content:center;height:clamp(130px,35vh,340px);overflow:hidden}
 .view img{height:100%;width:auto;flex:none;display:block}
@@ -103,7 +116,7 @@ STYLE = FONTS + """
 .town{--air:314px;--sign:78px;--gap:22px;margin:14px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);
 background:repeating-linear-gradient(#0000 0 var(--air),#33091f 0 calc(var(--air) + 6px),#4a1236 0 calc(var(--air) + var(--sign)))}
 .street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr));column-gap:var(--gap)}
-.options{--air:342px}.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr))}
+.options{--air:342px;--sign:104px}.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr))}
 .lot{display:grid;grid-template-rows:var(--air) var(--sign);text-align:center;min-width:0}
 .stand{display:flex;flex-direction:column;justify-content:flex-end;position:relative}
 .stand>strong{font-weight:800;font-stretch:84%;font-size:32px;line-height:1.2;white-space:nowrap}
@@ -111,6 +124,8 @@ background:repeating-linear-gradient(#0000 0 var(--air),#33091f 0 calc(var(--air
 .house{background:#b2435a;padding:12px 11px}.house.near,.house.flat{background:#4a1236}.house.stanza{background:#7d3a2c}
 .win{display:grid;height:100%;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px 6px}
 .options .win{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.house.mine{background:#ffe7a0;outline:3px solid #33091f;outline-offset:-3px}.house.mine .win i{background:#ff8f6b!important}.house.mine .win i.lit{background:#33091f!important}
+.lots7 .street{grid-template-columns:repeat(5,minmax(0,1fr)) 104px repeat(2,minmax(0,1fr))}.lots7.inside .street{grid-template-columns:repeat(4,minmax(0,1fr)) 104px repeat(3,minmax(0,1fr))}.lots5 .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(1,minmax(0,1fr))}
 .win i{background:#ffffff1f}.win i.lit{background:#ffe7a0}
 .open{border:2px dashed #33091f;border-bottom:0;height:20px;flex:none}
 .empty{border:2px dashed #33091f;border-bottom:0;height:84px;display:grid;place-items:center;font-size:16px;font-weight:600;padding:6px}
@@ -120,7 +135,8 @@ background:repeating-linear-gradient(#0000 0 var(--air),#33091f 0 calc(var(--air
 .key .hostel::before,.bar.hostel u{background:#b2435a}.key .stanza::before,.bar.stanza u{background:#ff8f6b}.key .flat::before,.bar.flat u{background:#ffe7a0}
 .bar{display:grid;grid-template-columns:290px minmax(0,1fr) 112px;column-gap:20px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff2e}
 .bar>b{text-align:right;font-size:18px}.bar u{display:block;height:20px}.what{font-weight:650;line-height:1.3}.what span{display:block;font-size:16px;font-weight:500;color:#ffd9c9}
-.bar.flat .what{font-weight:800}
+.bar.flat .what,.bar.mine .what{font-weight:800}.key .mine::before,.bar.mine u{background:#fff}.bar.mine{background:#ffffff1f;box-shadow:0 0 0 8px #ffffff1f;border-radius:2px}
+.places .mine{border:0;background:#ffe7a0;color:#33091f;padding:18px 18px 10px;border-radius:4px}.st-key-ground .places .mine :is(h3,p,dt,dd){color:#33091f}.places .mine dl div{border-color:#33091f33}
 .places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px;margin:24px 0 16px}
 .places section{border-top:8px solid #b2435a;padding-top:14px}.places .flat{border-color:#ffe7a0}.places .stanza{border-color:#ff8f6b}
 .places h3{margin:0;font-size:28px}.places p{margin:4px 0 10px;color:#ffd9c9;line-height:1.4}.places dl{margin:0!important;padding:0!important}.places dl div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff2e}
@@ -158,7 +174,7 @@ table.plain th{text-align:left;font-weight:700;font-size:16px;color:#ffd9c9;bord
 table.plain td{border-bottom:1px solid #ffffff2e;padding:11px 16px 11px 0;vertical-align:top}
 table.plain .n{text-align:right;white-space:nowrap;padding-right:0}table.plain td.n{font-weight:650}
 table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
-@media(max-width:1000px){
+@media(max-width:1000px){.st-key-homes{grid-template-columns:repeat(3,minmax(0,1fr))}
 .row13{display:none}.rooms{display:block}
 .town{--gap:12px}.street,.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 84px repeat(2,minmax(0,1fr))}.street:not(.options *){grid-template-columns:repeat(2,minmax(0,1fr)) 96px repeat(2,minmax(0,1fr))}
 .options .stand>strong{font-size:clamp(20px,2.75vw,27px)}.options .sign b{font-size:clamp(14px,1.75vw,17px)}.options .sign span{font-size:14px}.options .arch{width:74px;height:72px;border-width:13px 11px 0}
@@ -173,11 +189,11 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
 .st-key-nav a p{font-size:17px;white-space:nowrap}
 .st-key-sky{padding-top:22px}.lead{font-size:18px}
 .st-key-home{min-height:calc(100svh - 104px)}.st-key-home h1{font-size:min(23vw,120px);margin-bottom:14px}.view{height:clamp(150px,34vh,300px)}
-.st-key-home{padding-top:20px}.st-key-start{flex-direction:column;align-items:stretch!important;gap:12px}.st-key-start>:last-child{margin-top:12px}.st-key-start *{max-width:none}.st-key-boxes [data-testid=stButtonGroup] button{padding-inline:9px}.st-key-start>*,.st-key-start>* div{width:100%!important}.st-key-start a{width:100%!important;justify-content:center}.st-key-sky [data-testid=stHorizontalBlock]{row-gap:20px}
+.st-key-home{padding-top:20px}.st-key-start{gap:12px}.st-key-homes{grid-template-columns:minmax(0,1fr);gap:10px}.st-key-start button{padding:11px 14px}.st-key-boxes [data-testid=stButtonGroup] button{padding-inline:9px}.st-key-sky [data-testid=stHorizontalBlock]{row-gap:20px}
 /* All four areas fit side by side, so the gate steps aside. */
 .gate{display:none!important}.town{--gap:8px}
 .street:not(.options *){grid-template-columns:repeat(4,minmax(0,1fr))}.street:not(.options *) .sign b{font-size:min(12.5px,3.2vw)}.sign [lang=ta]{display:none}.town:not(.options){--sign:56px}.street:not(.options *) .win{grid-template-columns:repeat(5,minmax(0,1fr))}.street:not(.options *) .win i:nth-child(even){display:none}.stand>strong{font-size:22px}
-.options{--air:326px;--sign:72px;--gap:14px}.options .street{grid-template-columns:repeat(3,minmax(0,1fr))}.options .stand>strong{font-size:23px}.options .sign b{font-size:15px}
+.options{--air:326px;--sign:88px;--gap:14px}.options .street{grid-template-columns:repeat(3,minmax(0,1fr))}.lots7{--gap:9px}.options.lots7 .street{grid-template-columns:repeat(4,minmax(0,1fr))}.options.lots7 .stand>strong{font-size:17.5px}.options.lots7 .sign b{font-size:13.5px}.options.lots7 .sign span{font-size:12.5px}.st-key-mineform{padding:18px 16px 20px}.options .stand>strong{font-size:23px}.options .sign b{font-size:15px}
 .places{grid-template-columns:minmax(0,1fr);gap:36px}
 .bar{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.bar .track{grid-row:2;grid-column:1/-1}.bar u{height:11px}
 table.four{font-size:14.5px!important}table.four td,table.four th{hyphens:auto}
@@ -213,10 +229,21 @@ def street(lots: list[str], label: str, kind: str = "") -> str:
     return f"<div class='town {kind}' role=group aria-label=\"{escape(label)}\"><div class=street>{''.join(lots)}</div></div>"
 
 
+def electricity_note() -> None:
+    """The footnote for every "Electricity*" on the page."""
+    st.html(
+        "<p class='small foot'>*Electricity costs may vary. Some flats use individual meters. "
+        "The amounts shown here divide the total bill equally among the students living in the flat.</p>"
+    )
+
+
 def price_note() -> None:
     """Say that prices move, and where each kind comes from."""
+    from visitors import changed  # here because visitors.py reads its tables through this file
+
+    flats = "advertised prices and from students who entered their own" if changed() else "advertised prices"
     st.html(
-        "<p class=note><b>Prices aren't fixed.</b> Living costs come from students, flat rents from advertised prices, and hostel fees from the "
+        f"<p class=note><b>Prices aren't fixed.</b> Living costs come from students, flat rents from {flats}, and hostel fees from the "
         "university's 2026-27 lists. Stanza Living's are the starting prices on its own site. Check the current price before you decide.</p>"
     )
 
@@ -266,6 +293,6 @@ def footer() -> None:
 
 
 __all__ = [
-    "FAR", "GATE", "INK", "LIT", "NAME", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "footer", "hostel_group", "lot", "plain_table", "price_note",
+    "FAR", "GATE", "INK", "LIT", "NAME", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "electricity_note", "footer", "hostel_group", "lot", "plain_table", "price_note",
     "rupees", "street", "table", "windows",
 ]

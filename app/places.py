@@ -12,4 +12,14 @@ STOPS = {
     "Kattankulathur": ("காட்டாங்குளத்தூர்", 12.8055581, 80.0266339),
 }
 SHORT = {"Abode Valley": "Abode", "DCC Aishwarya": "Aishwarya", "Estancia": "Estancia"}
+# What each home is, for someone who has never heard of it. HOMES is the order they are offered in.
+OTHER, HOSTEL = "Another flat", "Campus hostel"
+ABOUT = {
+    "Abode Valley": "Private flats, 0.8 km from the gate. Usually 5 people share one.",
+    "Estancia": "Private flats, 1.1 km from the gate. Usually 6 people share a 3-bedroom one.",
+    "DCC Aishwarya": "Private flats, 1.7 km from the gate. Usually 4 people share a 2-bedroom one.",
+    OTHER: "Any other flat or house that you rent with friends.",
+    HOSTEL: "A room in one of the university's own hostels, with the mess.",
+}
+HOMES = list(ABOUT)
 GATE = (12.8231091, 80.0413256)

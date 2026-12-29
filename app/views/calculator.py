@@ -7,13 +7,14 @@ import pandas as pd
 import streamlit as st
 
 from places import SHORT
-from shared import LIT, NIGHT, SKY, footer, hostel_group, plain_table, price_note, rupees, table
+from shared import LIT, NIGHT, SKY, electricity_note, footer, hostel_group, plain_table, price_note, rupees, table
 from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
+from visitors import current_furnishing, current_starts
 
 OTHER = "Another flat"
-starts = table("calculator_start.csv").set_index("society")
+starts = pd.DataFrame(current_starts()).set_index("society")
 assumed = table("assumptions.csv").set_index("name")["value"]
-furnishing_rents = table("furnishing_rents.csv").set_index(["society", "furnishing"])
+furnishing_rents = current_furnishing()
 LEVELS = {"Not sure": None, "Semi": "semi", "Partially": "partially", "Fully": "fully"}
 fees = table("hostel_fees.csv")
 fees = fees[fees["checked_against_pdf"] == "yes"]
@@ -25,7 +26,7 @@ def start(name: str):
     if society == OTHER:
         return None if name not in ("wifi", "water and gas", "petrol", "groceries") else float(starts[name].iloc[0])
     if level and name in ("rent_flat", "deposit_flat"):
-        value = furnishing_rents.at[(society, level), name]
+        value = furnishing_rents[society, level][name]
         return None if pd.isna(value) else float(value)
     value = starts.at[society, name]
     for end_ in ("flat", "place"):  # the project hides any figure that rests on fewer than 5 rents
@@ -75,7 +76,7 @@ with inputs:
     mine = basis == "just my place"
     end = "place" if mine else "flat"
     level = None
-    if not mine and society in furnishing_rents.index.get_level_values("society"):
+    if not mine and any(society == known for known, _ in furnishing_rents):
         level = LEVELS[st.segmented_control("How furnished is it?", list(LEVELS), default="Not sure", required=True, key=f"{society}-furnishing")]
         st.caption("Semi is just an AC. Partially adds a fridge, bed frames and some other furniture. Fully has everything.")
     left, right = st.columns(2)
@@ -301,7 +302,7 @@ with ground:
     st.markdown("These are the starting prices on Stanza's own pages on 26 December 2026, so yours may be higher. The shortest stay is 3 months.")
 
     st.header("Where your money goes")
-    names = {"wifi": "Wi-Fi"}
+    names = {"wifi": "Wi-Fi", "electricity": "Electricity*"}
     rows = [
         [names.get(item, item[0].upper() + item[1:]) + (f", split by {people}" if group_ is cost.shared else ""),
          rupees(mine_month[item]) if item in mine_month else "not monthly", rupees(value[0] / (people if group_ is cost.shared else 1))]
@@ -309,6 +310,7 @@ with ground:
     ]
     rows += [[names.get(item, item[0].upper() + item[1:]), "blank", "not counted"] for item in cost.missing] + [["Total", f"{rupees(month_total)}{plus}", f"{rupees(mine_total)}{plus}"]]
     st.html(plain_table(["Your share of the flat", "A month", "A year"], rows, {1, 2}))
+    electricity_note()
     away = rent_months - months
     st.markdown(
         f"A month is a normal month of living there. The year has {months} of them"
