@@ -41,7 +41,7 @@ def reload_after_update() -> None:
 with loaded()["lock"]:  # one visitor at a time, so nobody imports a module while another visitor's run is dropping it
     reload_after_update()
     feedback, shared = import_module("feedback"), import_module("shared")
-    for name in ("gate", "options", "share", "train", "visitors"):
+    for name in ("gate", "options", "share", "street", "svg", "train", "visitors"):
         import_module(name)
 
 for key in [str(key) for key in st.session_state if str(key).startswith(KEPT)]:
