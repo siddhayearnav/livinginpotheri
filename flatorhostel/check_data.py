@@ -1,7 +1,7 @@
 """Check that the CSVs are filled in correctly. It reads files and changes nothing.
 
 Run from the project folder:
-    python -m srm_premium.check_data
+    python -m flatorhostel.check_data
 """
 
 import argparse
