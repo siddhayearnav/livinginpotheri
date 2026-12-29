@@ -6,6 +6,7 @@ import re
 import sys
 import urllib.request
 from datetime import UTC, datetime
+from http.client import IncompleteRead, RemoteDisconnected
 from pathlib import Path
 from urllib.error import URLError
 
@@ -55,6 +56,7 @@ def figures(github, monkeypatch):
     import visitors
 
     monkeypatch.setattr(feedback, "token", lambda: "made-up")
+    monkeypatch.setattr(visitors, "live", lambda: True)
 
     def read(item="rent_flat", society="Estancia"):
         visitors.shelf()["next"] = 0
@@ -70,17 +72,19 @@ def test_one_student_changes_nothing(github, figures):
     assert figures() == before == 67500
 
 
-def test_five_students_move_the_rent(github, figures):
-    for rent in (58000, 59000, 60000, 60000, 61000):
+def test_fifteen_students_move_the_rent(github, figures):
+    for rent in (62000, 63000, 64000, 65000, 65000, 66000, 66000) * 2:
         github.add(rent_flat=rent)
-    assert 60000 < figures() < 67500
+    assert figures() == 67500
+    github.add(rent_flat=64000)
+    assert 62000 < figures() < 67500
 
 
 @pytest.mark.parametrize("wrong", [6000, 30000, 600000, 11250, 0, -5, "60000", True, float("nan")])
 def test_a_wrong_rent_is_ignored(github, figures, wrong):
     """A 60,000 flat typed as 6,000 or 30,000, or one person's share typed as the whole flat."""
-    for _ in range(8):
-        github.add(rent_flat=60000)
+    for _ in range(16):
+        github.add(rent_flat=64000)
     before = figures()
     for _ in range(20):
         github.add(rent_flat=wrong, electricity=9000)
@@ -88,7 +92,7 @@ def test_a_wrong_rent_is_ignored(github, figures, wrong):
 
 
 def test_a_believable_lie_hardly_moves_it(github, figures):
-    for rent in (64000, 65000, 66000, 67000, 68000, 69000, 70000, 71000):
+    for rent in (64000, 65000, 66000, 67000, 68000, 69000, 70000, 71000) * 2:
         github.add(rent_flat=rent)
     before = figures()
     github.add(rent_flat=40000)
@@ -98,36 +102,36 @@ def test_a_believable_lie_hardly_moves_it(github, figures):
 def test_many_lies_can_only_go_so_far(github, figures):
     for _ in range(300):
         github.add(rent_flat=40000)
-    assert figures() == 50600  # a quarter below our own figure
+    assert figures() == 60800  # a tenth below our own figure
 
 
 def test_a_correction_replaces_the_first_try(github, figures):
-    for _ in range(9):
+    for _ in range(16):
         github.add(rent_flat=60000)
         github.issues[0]["body"] = github.issues[0]["body"].replace(f"visit {len(github.issues) - 1}", "same visit")
     assert figures() == 67500
 
 
 def test_another_size_leaves_the_flat_alone_but_counts_food(github, figures):
-    for _ in range(6):
+    for _ in range(16):
         github.add(bhk=2, rent_flat=45000, electricity=10000, groceries=4000)
     assert figures() == 67500 and figures("electricity") == 18750 and figures("groceries") > 3000
 
 
 def test_visitors_fill_a_furnishing_level_we_had_no_rent_for(github, figures):
     assert figures.furnishing()["Estancia", "semi"]["rent_flat"] != figures.furnishing()["Estancia", "semi"]["rent_flat"]  # blank
-    for rent in (50000, 52000, 54000, 55000, 56000):
+    for rent in (50000, 52000, 54000, 55000, 56000) * 3:
         github.add(rent_flat=rent, furnishing="semi")
     assert figures.furnishing()["Estancia", "semi"]["rent_flat"] == 54000
 
 
-def test_five_students_fill_a_level_in_the_calculator(github):
-    for rent in (52000, 53000, 54000, 55000):
+def test_fifteen_students_fill_a_level_in_the_calculator(github):
+    for rent in (*[52000] * 7, 54000, *[56000] * 6):
         github.add(rent_flat=rent, furnishing="semi")
 
-    def calculator():
+    def calculator(live=True):
         app = AppTest.from_file(str(APP / "app.py"), default_timeout=60)
-        app.secrets["feedback_token"] = "made-up"
+        app.secrets.update(feedback_token="made-up", live_prices=live)
         app.run().switch_page("views/calculator.py").run()
         app.segmented_control[0].set_value("Estancia").run()
         app.segmented_control(key="Estancia-furnishing").set_value("Semi").run()
@@ -138,17 +142,46 @@ def test_five_students_fill_a_level_in_the_calculator(github):
     app = at_home("Estancia")
     app.segmented_control(key="mine-Estancia-furnishing").set_value("Just an AC")
     fill(app, "Estancia", 56000)
+    assert "Fill in the rent" in calculator(live=False)
+    sys.modules["visitors"].shelf()["next"] = 0
     assert "₹54,000 is the middle rent we found for a whole flat, semi furnished" in calculator()
 
 
 def test_broken_entries_and_an_outage_do_no_harm(github, figures):
     for body in ("hello", "```json\n[1]\n```", '```json\n{"society": "Nowhere"}\n```', "```json\nnull\n```", None):
         github.issues.append({"title": "Costs: x", "body": body or "", "created_at": datetime.now(UTC).isoformat()})
-    for _ in range(9):
+    for _ in range(16):
         github.add(rent_flat=60000)
     shown = figures()
     github.works = False
     assert figures() == shown < 67500
+
+
+def test_entries_only_count_while_prices_are_live(github, figures, monkeypatch):
+    for _ in range(16):
+        github.add(rent_flat=60000)
+    assert figures() < 67500
+    monkeypatch.setattr(sys.modules["visitors"], "live", lambda: False)
+    assert figures() == 67500
+
+
+@pytest.mark.parametrize("problem", [RemoteDisconnected("gone"), IncompleteRead(b""), ConnectionResetError(), TimeoutError()])
+def test_a_dropped_connection_keeps_the_page_up(figures, monkeypatch, problem):
+    def drop(*_, **__):
+        raise problem
+
+    monkeypatch.setattr(urllib.request, "urlopen", drop)
+    assert figures() == 67500
+
+
+def test_only_one_visitor_reads_at_a_time(github, figures):
+    import visitors
+
+    for _ in range(16):
+        github.add(rent_flat=60000)
+    with visitors.shelf()["reading"]:
+        assert figures() == 67500  # someone else is reading, so nobody waits
+    assert figures() < 67500
 
 
 # ---- the page
