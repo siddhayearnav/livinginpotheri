@@ -1,7 +1,7 @@
 """Run the analysis. It reads data/processed/ and data/raw/ and writes data/results/.
 
-Run from the project folder, after `python -m srm_premium.clean`:
-    python -m srm_premium.analyse
+Run from the project folder, after `python -m flatorhostel.clean`:
+    python -m flatorhostel.analyse
 """
 
 import argparse
@@ -79,7 +79,7 @@ def write_report(listings, groups, checks, distance, distance_groups, guideline,
     lines = [
         "# Results",
         "",
-        "Written by `python -m srm_premium.analyse`. `docs/method.md` explains every formula.",
+        "Written by `python -m flatorhostel.analyse`. `docs/method.md` explains every formula.",
         "Rents are asking rents from listings, unless a line says otherwise.",
         "",
         "## The premium near campus",
@@ -215,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("choose another --output, so SYNTHETIC data can't reach the results")
 
     cleaned = args.processed / "asking_rents.csv"
-    problems = [] if cleaned.exists() else ["run `python -m srm_premium.clean` first"]
+    problems = [] if cleaned.exists() else ["run `python -m flatorhostel.clean` first"]
     problems += [f"{n}: {p}" for n in RAW_FILES for p in check_file(args.raw / n, args.synthetic)[1]]
     if not problems:
         text_columns = ("bhk", "society", "available_from", "outlier_reason")
