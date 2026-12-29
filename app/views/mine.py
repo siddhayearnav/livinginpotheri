@@ -4,6 +4,7 @@ import streamlit as st
 
 import feedback
 import options
+import share
 import visitors
 from options import money
 from places import ABOUT, HOMES, HOSTEL, SHORT
@@ -17,8 +18,64 @@ NAMES = {
     "groceries": "groceries", "cook": "cook", "fare": "auto fare", "petrol": "petrol",
 }
 
+BASES = {"mine": "Just my share", "flat": "The whole flat's"}
+AGAINST = {"all": "All", "flat": "A flat", "room": "A hostel room", "stanza": "Stanza"}
+LINK_NUMBERS = {  # what a shared link calls each number, and the most it can be
+    "groceries": ("groceries", 100_000), "cook": ("cook", 100_000), "fare": ("fare", 10_000), "two_month_bill": ("bill", 500_000), "maid": ("maid", 100_000),
+    "wifi": ("wifi", 100_000), "water and gas": ("water", 100_000), "deposit_flat": ("deposit", 10_000_000),
+}
+
 usual = {s["society"]: s for s in visitors.current_starts()}
 kept = st.session_state.setdefault("my_place", {})  # what they typed for each home, kept while they look at other pages
+
+
+def open_link() -> None:
+    """Show a comparison that someone sent. Its numbers are only compared, never saved to the site's prices."""
+    home = share.choice("home", {share.slug(h): h for h in HOMES})
+    if not home:
+        return
+    share.open_shared("mine")
+    st.session_state["mine_home"] = home
+    st.session_state["mine-against"] = share.choice("with", AGAINST) or "All"
+    st.session_state["link_picks"] = {name: st.query_params.get(name) for name in ("room", "pick")}
+    if home == HOSTEL:
+        kept[home] = {"sent": True, "notes": [("info", "Someone sent you this comparison. To see your own, pick where you live above.")]}
+        return
+    rent, people = share.number("rent", 1_000_000), share.number("people", 15)
+    if not (rent and people):
+        return
+    kept[home] = {
+        "rent": rent, "people": people, "basis": share.choice("for", BASES) or "Just my share", "share": False, "stage": "done", "sent": True,
+        "furnishing": share.choice("came", {level: said for said, level in FURNISHED.items()}),
+        **{name: share.number(word, most) for name, (word, most) in LINK_NUMBERS.items()},
+        "notes": [("info", "Someone sent you this comparison. To use your own numbers, press \"Change my numbers\".")],
+    }
+    if sizes := SIZES.get(home):
+        kept[home]["size"] = share.choice("bhk", {size: size for size in sizes}) or f"{usual[home]['bhk']:.0f}"
+
+
+def link_choices(way: str) -> dict:
+    """Everything a link needs to show this same comparison."""
+    choices = {"home": share.slug(home), **share.common(way), "with": share.short(AGAINST, against), **picked}
+    if in_hostel:
+        return choices
+    return {
+        **choices, "rent": given["rent"], "for": share.short(BASES, given["basis"]), "people": given["people"], "bhk": given.get("size"),
+        "came": FURNISHED.get(given.get("furnishing")), **{word: given.get(name) for name, (word, _) in LINK_NUMBERS.items()},
+    }
+
+
+def choose(place, label: str, labels: list[str], key: str, name: str, first: int = 0) -> int:
+    """A list to pick from. It opens on what the link asked for, if that's on the list."""
+    if key not in st.session_state:
+        wanted = st.session_state.get("link_picks", {}).pop(name, None)
+        st.session_state[key] = next((i for i, said in enumerate(labels) if share.slug(said) == wanted), first)
+    if place == "buttons":
+        i = st.segmented_control(label, range(len(labels)), required=True, format_func=lambda i: labels[i], key=key)
+    else:
+        i = place.selectbox(label, range(len(labels)), format_func=lambda i: labels[i], key=key)
+    picked[name] = share.slug(labels[i])
+    return i
 
 
 def remembered(name: str, value):
@@ -63,11 +120,11 @@ def flat_form() -> None:
             given["wifi"] = box(c, "Wi-Fi, whole flat", "wifi")
             given["water and gas"] = box(a, "Water and gas, whole flat", "water and gas", 50)
             given["deposit_flat"] = box(b, "Deposit, whole flat, paid once", "deposit_flat", 5000, "You get it back, so only the bank interest it would have earned is counted.")
-        share = False
+        agreed = False
         if home in usual and feedback.token():
-            share = st.checkbox("Use my numbers to keep this site's prices up to date. Only the numbers are saved, never who you are.", key=remembered("share", True))
+            agreed = st.checkbox("Use my numbers to keep this site's prices up to date. Only the numbers are saved, never who you are.", key=remembered("share", True))
         if st.form_submit_button("Compare my place", type="primary"):
-            kept[home] = {**given, "share": share, "stage": "form", "notes": []}
+            kept[home] = {**given, "share": agreed, "stage": "form", "notes": []}
             if given["rent"] and given["people"]:
                 kept[home]["stage"] = "ask" if doubt(kept[home]) else "done"
                 if kept[home]["stage"] == "done":
@@ -158,7 +215,7 @@ def my_flat(given: dict, travel: str) -> tuple[dict, list[str]]:
     used = {**start, **typed, "people": given["people"]}
     counted = [n for n in NAMES if n not in ("fare", "petrol") or n == {"auto": "fare", "petrol": "petrol"}.get(travel)]
     filled = [NAMES[n] for n in counted if n not in typed and start.get(n)]
-    place = options.flat_option(used, travel, "Your flat", "mine")
+    place = options.flat_option(used, travel, f"{my} flat", "mine")
     return {**place, "detail": f"{SHORT.get(home, 'Flat')}, {given['people']} sharing"}, filled
 
 
@@ -186,16 +243,22 @@ def versus(mine: dict, other: dict) -> str:
 def pick_one(flats: list[dict], rooms: list[dict], stanza: list[dict]) -> dict:
     """Ask which flat, hostel room or Stanza room to compare with."""
     if against == "A flat":
-        picked = flats[st.segmented_control("Which flat?", range(len(flats)), default=0, required=True, format_func=lambda i: flats[i]["name"], key=f"mine-flat-{home}")]
-        return {**picked, "said": f"the usual flat in {SHORT[picked['society']]}"}
+        one = flats[choose("buttons", "Which flat?", [f["name"] for f in flats], f"mine-flat-{home}", "pick")]
+        return {**one, "said": f"the usual flat in {SHORT[one['society']]}"}
     if against == "A hostel room":
-        picked = rooms[st.selectbox("Which room?", range(len(rooms)), format_func=lambda i: f"{rooms[i]['name']}, {rooms[i]['detail']}", key=f"mine-other-room-{group}")]
-        return {**picked, "said": f"{picked['name'].split(',')[0]}, {'AC' if picked['ac'] else 'non-AC'} with {picked['beds']} sharing,"}
-    picked = stanza[st.selectbox("Which Stanza Living room?", range(len(stanza)), index=next(i for i, s in enumerate(stanza) if s["near"]), format_func=lambda i: f"{stanza[i]['name'].removeprefix('Stanza ').capitalize()} room, {stanza[i]['detail']}", key="mine-stanza")]
-    return {**picked, "said": f"a {picked['name'].removeprefix('Stanza ')} room at Stanza Living"}
+        one = rooms[choose(st, "Which room?", [f"{r['name']}, {r['detail']}" for r in rooms], f"mine-other-room-{group}", "pick")]
+        return {**one, "said": f"{one['name'].split(',')[0]}, {'AC' if one['ac'] else 'non-AC'} with {one['beds']} sharing,"}
+    names = [f"{s['name'].removeprefix('Stanza ').capitalize()} room, {s['detail']}" for s in stanza]
+    one = stanza[choose(st, "Which Stanza Living room?", names, "mine-stanza", "pick", next(i for i, s in enumerate(stanza) if s["near"]))]
+    return {**one, "said": f"a {one['name'].removeprefix('Stanza ')} room at Stanza Living"}
 
 
 FURNISHED_HOMES = {society for society, _ in visitors.current_furnishing()}
+picked = {}  # which room or flat is chosen, for a link
+if share.arrived():
+    open_link()
+st.session_state.setdefault("mine-against", "All")
+st.session_state.setdefault("mine-way", "Auto, alone")
 with st.container(key="sky"):
     headline = st.container()
     st.session_state.setdefault("mine_home", st.session_state.get("home", HOMES[0]))
@@ -203,9 +266,11 @@ with st.container(key="sky"):
     given = kept.get(home, {})
     stage = "done" if home == HOSTEL else given.get("stage", "form")
     in_hostel, ready = home == HOSTEL, stage == "done"
+    sent = bool(given.get("sent"))  # someone else's place, opened from a link
+    my, whose_place = ("This", "This place") if sent else ("Your", "Where you live")
     panel = st.container(key="mineform")
     with panel:
-        st.html("<h3>" + ("" if in_hostel or ready else "<i>1</i>") + "Where you live</h3>")
+        st.html("<h3>" + ("" if in_hostel or ready else "<i>1</i>") + f"{whose_place}</h3>")
         home = st.segmented_control("I live in", HOMES, required=True, key="mine_home", format_func=lambda h: SHORT.get(h, h), label_visibility="collapsed")
         st.session_state["home"] = home
         st.html(f"<p>{ABOUT[home]}</p>")
@@ -216,7 +281,7 @@ with st.container(key="sky"):
         elif in_hostel:
             year_box, who_box = st.columns([1, 1.4])
         else:
-            whose = "my share" if given["basis"] == "Just my share" else "the whole flat"
+            whose = "the whole flat" if given["basis"] != "Just my share" else "one person" if sent else "my share"
             with st.container(key="summary", horizontal=True, vertical_alignment="center"):
                 st.html(f"<p><b>{rupees(given['rent'])} a month</b> for {whose}, {given['people']} sharing</p>")
                 st.button("Change my numbers", on_click=edit)
@@ -230,7 +295,7 @@ with st.container(key="sky"):
         st.html("<div style='height:44px'></div>")
     else:
         st.html("<h3 class=against>Compare it with</h3>")
-        against = st.segmented_control("Compare it with", ["All", "A flat", "A hostel room", "Stanza"], default="All", required=True, key="mine-against", label_visibility="collapsed")
+        against = st.segmented_control("Compare it with", list(AGAINST.values()), required=True, key="mine-against", label_visibility="collapsed")
         everything = against == "All"
         with_rooms, travels = everything or against == "A hostel room", not in_hostel or against != "A hostel room"
         which = st.container()
@@ -244,15 +309,14 @@ with st.container(key="sky"):
             which = st.container()  # the rooms on offer depend on the year, so ask for that first
         groups = options.fees["student_group"].unique()
         group = hostel_group("mine", year_box, who_box, groups) if in_hostel or with_rooms else groups[0]
-        way = right.segmented_control("Getting to campus from outside", list(options.WAYS), default="Auto, alone", required=True) if travels else "Auto, alone"
+        way = right.segmented_control("Getting to campus from outside", list(options.WAYS), required=True, key="mine-way") if travels else "Auto, alone"
         travel = options.WAYS[way]
         rooms, flats, stanza = options.hostel_options(group), options.flat_options(travel), options.stanza_options(travel)
         basic, ac, bed = options.usual_picks(rooms, stanza)
         filled = []
         if in_hostel:
-            pick = panel.selectbox("My room", range(len(rooms)), format_func=lambda i, every=tuple(rooms): f"{every[i]['name']}, {every[i]['detail']}", key=f"mine-room-{group}")
-            room = rooms[pick]
-            mine = {**room, "name": "Your room", "detail": f"{room['name']}, {room['beds']} sharing", "kind": "mine", "fee": True}
+            room = rooms[choose(panel, "Room" if sent else "My room", [f"{r['name']}, {r['detail']}" for r in rooms], f"mine-room-{group}", "room")]
+            mine = {**room, "name": f"{my} room", "detail": f"{room['name']}, {room['beds']} sharing", "kind": "mine", "fee": True}
             rooms = [r for r in rooms if r is not room]
         else:
             mine, filled = my_flat(given, travel)
@@ -272,15 +336,20 @@ with st.container(key="sky"):
         if in_hostel:
             shown = shown if not everything else [s for s in shown if s[0]["total"] != room["total"] or s[0]["kind"] != "hostel"]
             choices = [o for o in choices if o["kind"] != "hostel" or o["total"] != room["total"]]
-            headline.html(f"<h1>Your room costs {rupees(mine['total'])} a year</h1><p class=lead>That's the full fee, with the mess. {beside(mine, choices) if everything else versus(mine, one)}</p>")
+            compared = beside(mine, choices) if everything else versus(mine, one)
+            headline.html(f"<h1>{my} room costs {rupees(mine['total'])} a year</h1><p class=lead>That's the full fee, with the mess. {compared}</p>")
+            message = f"{'This' if sent else 'My'} hostel room costs {rupees(mine['total'])} a year, with the mess. {compared}"
         else:
             plus = " or more" if mine["missing"] else ""
-            text = f"That's {money(mine)} for the year, counting everything below. {beside(mine, choices) if everything else versus(mine, one)}"
+            compared = beside(mine, choices) if everything else versus(mine, one)
+            text = f"That's {money(mine)} for the year, counting everything below. {compared}"
             if usual_flat and everything:
                 gap = mine["total"] - usual_flat["total"]
                 same = which_is_cheaper(mine["total"], [], usual_flat["total"], []) == "same"
-                text += f" The usual {usual_flat['name']} flat comes to {rupees(usual_flat['total'])}, " + ("about the same as yours." if same else f"so you pay {rupees(abs(gap))} {'more' if gap > 0 else 'less'}.")
-            headline.html(f"<h1>You pay about {rupees(sum(mine['month'].values()))}{plus} a month</h1><p class=lead>{text}</p>")
+                text += f" The usual {usual_flat['name']} flat comes to {rupees(usual_flat['total'])}, " + ("about the same." if same else f"so {'this one costs' if sent else 'you pay'} {rupees(abs(gap))} {'more' if gap > 0 else 'less'}.")
+            monthly = f"{rupees(sum(mine['month'].values()))}{plus}"
+            headline.html(f"<h1>{'This place costs' if sent else 'You pay'} about {monthly} a month{' each' if sent else ''}</h1><p class=lead>{text}</p>")
+            message = f"{'This' if sent else 'My'} flat{' in ' + SHORT[home] if home in SHORT else ''} costs about {monthly} a month each, or {money(mine)} for the year with food, bills and travel. {compared}"
         entry = (mine, mine["name"], mine["detail"])
         after = sum(o["kind"] != "hostel" for o, _, _ in shown) if in_hostel else 0
         shown.insert(after, entry)
@@ -289,8 +358,9 @@ with st.container(key="sky"):
 
 if ready:
     with st.container(key="ground"):
+        share.buttons(message, "my-place", link_choices(way), "" if in_hostel else "The link holds the rent and bills shown here, so anyone who has it can see them.")
         st.html(
-            "<p class=small>The bright building is where you live. Height is what one person pays for a year, with food, bills and travel. "
+            f"<p class=small>The bright building is {'the place you were sent' if sent else 'where you live'}. Height is what one person pays for a year, with food, bills and travel. "
             "A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>"
         )
         if "electricity" in filled:
@@ -299,8 +369,8 @@ if ready:
         if filled:
             st.html(f"<p class=small style='margin-top:10px'><b>We filled in the usual figure for:</b> {', '.join(filled)}. Add yours with \"Change my numbers\" for a closer answer.</p>")
         price_note()
-        first_line = "One student's share, with your place in the brighter box."
+        first_line = f"One student's share, with {'this' if sent else 'your'} place in the brighter box."
         if everything:
-            options.details(shown, rooms, listed, stanza, basic, ac, group, way, first_line, mine)
+            options.details(shown, rooms, listed, stanza, basic, ac, group, way, first_line, mine, whose_place)
         else:
             options.place_costs(shown, first_line)
