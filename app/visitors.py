@@ -1,15 +1,13 @@
 """What visitors say they pay, and the site's own figures brought up to date with it.
 
 Each entry is stored as an issue in the same private repository as the feedback, and holds only numbers.
-Nobody checks entries by hand, so these rules decide what counts:
+Prices change once a day, just after midnight in India. checker.py decides which entries count, then:
 
-- A number far from the usual one is ignored, such as half the usual rent or one person's share typed as the whole flat.
 - A figure changes only once at least 15 visitors have given it.
 - It is the middle value, not the mean, so a few wrong entries can't drag it.
-- Our own figure stays in the mix, and a figure can only move so far from it.
-- One visit counts once for each society, and a correction replaces the first try.
+- Our own figure stays in the mix, and a figure can only move 10% from it.
 
-Entries are always stored, but they change the site's prices only while the app's secrets hold `live_prices = true`.
+Setting `live_prices = false` in the app's secrets keeps our own figures. Entries are still stored.
 """
 
 import json
@@ -20,34 +18,30 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from http.client import HTTPException
 from statistics import median
-from threading import Lock
+from threading import Lock, Thread
 
 import streamlit as st
 
+import checker
 import feedback
+from checker import COUNTS, EACH, KEEP_DAYS, TITLE, WHOLE_FLAT, midnight
 from shared import RESULTS, table
 
 ENOUGH = 15  # visitors who must give a figure before it is used
-KEEP_DAYS = 365
 FRESH, RETRY = 900, 60  # seconds before reading the entries again, normally and after a failure
-AGAIN = 60  # seconds before a new entry is read
+PAGES = 60  # of 100 issues each
 PER_VISIT, PER_HOUR = 6, 300  # with the feedback's own limit, under the 500 an hour that GitHub allows
-TITLE = "Costs: "
-WHOLE_FLAT = ["rent_flat", "deposit_flat", "electricity", "maid", "wifi", "water and gas"]  # depend on the flat's size
-EACH = ["groceries", "cook", "fare", "petrol"]
-RENT_LIMITS = (0.55, 1.8)  # times our own figure
-OTHER_LIMITS = (1 / 3, 3)
 FURTHEST = 0.1  # how far a figure may move from ours, as a part of it
 OWN_WEIGHT = {"rent_flat": 5}  # our rent rests on at least 5 flats, our other figures on one or two people
 LEVELS = ("semi", "partially", "fully")
 
 
 def live() -> bool:
-    """Whether visitors' entries change the prices. Without the setting, they are only stored."""
+    """Whether visitors' entries change the prices."""
     try:
-        return st.secrets.get("live_prices") is True
+        return st.secrets.get("live_prices") is not False
     except FileNotFoundError:
-        return False
+        return True
 
 
 def base() -> dict[str, dict]:
@@ -62,23 +56,7 @@ def starting(modified: float) -> dict[str, dict]:
 
 def believable(item: str, value, society: str) -> bool:
     """Whether a number is near enough to the usual one to count."""
-    usual = base()[society][item]
-    low, high = RENT_LIMITS if item == "rent_flat" else OTHER_LIMITS
-    number = isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
-    return number and usual * low <= value <= usual * high
-
-
-def checked(entry) -> dict | None:
-    """One stored entry with only the numbers that count, or None. Stored entries are checked again in case the rules changed."""
-    if not isinstance(entry, dict) or entry.get("society") not in base():
-        return None
-    society = entry["society"]
-    same_size = entry.get("bhk") == base()[society]["bhk"]
-    items = (WHOLE_FLAT if same_size else []) + EACH
-    if same_size and "rent_flat" in entry and not believable("rent_flat", entry["rent_flat"], society):
-        return None  # a wrong rent makes the rest of the entry doubtful too
-    kept = {item: entry[item] for item in items if item in entry and believable(item, entry[item], society)}
-    return {"society": society, "furnishing": entry.get("furnishing"), **kept} if kept else None
+    return checker.believable(item, value, base()[society])
 
 
 # ---- storing and reading
@@ -106,55 +84,63 @@ def save(entry: dict) -> bool:
             everyone.remove(now)
         return False
     st.session_state["costs_sent"] = sent + 1
-    shelf()["next"] = min(shelf()["next"], now + AGAIN)  # soon, but not after every entry when many arrive
     return True
 
 
 @st.cache_resource
 def shelf() -> dict:
     """The entries last read, shared by every visitor."""
-    return {"next": 0, "entries": [], "sent": [], "reading": Lock()}
+    return {"next": 0, "read": False, "entries": [], "sent": [], "reading": Lock()}
 
 
-def fetch(key: str) -> list[dict]:
-    """Every entry from the last year, newest first. Closing an issue takes its entry out."""
-    oldest = datetime.now(UTC) - timedelta(days=KEEP_DAYS)
-    found, seen = [], set()
-    for page in range(1, 31):
-        issues = feedback.ask_github(f"/issues?state=open&sort=created&direction=desc&per_page=100&page={page}", key)
+def fetch(key: str, usual: dict[str, dict], now: datetime) -> list[dict]:
+    """The numbers that count today: every entry from before midnight that passed the check."""
+    today, found = midnight(now), []
+    for page in range(1, PAGES + 1):
+        issues = feedback.ask_github(f"/issues?state=all&sort=created&direction=desc&per_page=100&page={page}", key)
         for issue in issues:
-            made = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00"))
-            if made < oldest:
-                return found
-            if not issue["title"].startswith(TITLE):
+            sent = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00"))
+            if sent < now - timedelta(days=KEEP_DAYS):
+                issues = []  # the rest are older still
+                break
+            if sent >= today or not issue["title"].startswith(TITLE):
                 continue
             try:
-                raw = json.loads(issue["body"].strip().removeprefix("```json").removesuffix("```"))
-                visit = (raw.pop("visit", None), raw["society"])
-            except (ValueError, AttributeError, KeyError, TypeError):
-                continue
-            if visit in seen:
-                continue
-            seen.add(visit)
-            if entry := checked(raw):
-                found.append(entry)
+                costs = json.loads((issue["body"] or "").strip().removeprefix("```json").removesuffix("```"))
+            except ValueError:
+                costs = None
+            found.append({"sent": sent, "costs": costs, "open": issue["state"] == "open", "by_owner": issue["title"].endswith(checker.BY_OWNER)})
         if len(issues) < 100:
             break
-    return found
+    checker.check(found, usual, now)
+    return [{"society": e["costs"]["society"], "furnishing": e["costs"].get("furnishing"), **e["kept"]} for e in found if e["verdict"] == COUNTS]
+
+
+def refresh(kept: dict, key: str, usual: dict[str, dict]) -> None:
+    """Read the entries again. The caller holds the lock, and this gives it back."""
+    now = datetime.now(UTC)
+    try:
+        kept["entries"] = fetch(key, usual, now)
+        kept["next"] = min(now.timestamp() + FRESH, (midnight(now) + timedelta(days=1)).timestamp())  # new prices right after midnight
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        kept["next"] = now.timestamp() + RETRY  # keep what we had
+    finally:
+        kept["read"] = True
+        kept["reading"].release()
 
 
 def entries() -> list[dict]:
-    kept, key, now = shelf(), feedback.token(), time.time()
+    kept, key = shelf(), feedback.token()
     if not key or not live():
         return []
-    if now >= kept["next"] and kept["reading"].acquire(blocking=False):  # one visitor reads, the rest use what we had
-        try:
-            kept["next"] = now + FRESH  # set first, so an entry saved during the read can bring it forward
-            kept["entries"] = fetch(key)
-        except (OSError, HTTPException, ValueError, KeyError, TypeError):
-            kept["next"] = now + RETRY  # keep what we had
-        finally:
-            kept["reading"].release()
+    if not kept["read"]:  # just started: the first visitor reads, the others wait a moment for the day's prices
+        if kept["reading"].acquire(timeout=8):
+            if kept["read"]:
+                kept["reading"].release()
+            else:
+                refresh(kept, key, base())
+    elif time.time() >= kept["next"] and kept["reading"].acquire(blocking=False):  # nobody waits: the old figures stay up meanwhile
+        Thread(target=refresh, args=(kept, key, base()), daemon=True).start()
     return kept["entries"]
 
 
