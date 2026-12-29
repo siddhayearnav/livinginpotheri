@@ -165,7 +165,9 @@
 .win i.lit{background:#ffe7a0}
 .open{border:2px dashed var(--ink);border-bottom:0;height:20px;flex:none}
 .empty{border:2px dashed var(--ink);border-bottom:0;height:84px;display:grid;place-items:center;font-size:16px;font-weight:600;padding:6px}
-.arch{height:84px;width:92px;margin:0 auto;border:solid var(--line);border-width:16px 14px 0;flex:none}
+.arch{display:grid;flex:none}
+.arch img{grid-area:1/1;width:100%;display:block}
+.arch .night{opacity:var(--night)}
 .gate .stand::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-64px;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:var(--sun)}
 /* the sun, setting behind the gate */
 .key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 6px;font-weight:600}
@@ -265,7 +267,6 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   .options .stand>strong{font-size:clamp(20px,2.75vw,27px)}
   .options .sign b{font-size:clamp(14px,1.75vw,17px)}
   .options .sign span{font-size:14px}
-  .options .arch{width:74px;height:72px;border-width:13px 11px 0}
   .street:not(.options *) .sign b{font-size:16px}
   .gate .stand::before{width:170px;height:170px;margin-left:-85px;bottom:-50px}
   .places{grid-template-columns:repeat(2,minmax(0,1fr))}
