@@ -1,4 +1,4 @@
-"""Stage 2 tests. Every record made here is SYNTHETIC and lives in memory or a temporary folder."""
+"""Tests for the cleaner. Every record made here is SYNTHETIC and lives in memory or a temporary folder."""
 
 import pandas as pd
 import pytest
@@ -9,7 +9,7 @@ from srm_premium.clean import clean_listings, clean_survey, distance_km, main, o
 from srm_premium.fetch_osm import to_table
 from srm_premium.schema import FILES, SURVEY_QUESTIONS
 
-from .test_stage1 import LISTING
+from .test_check_data import LISTING
 
 
 def empty(name):
