@@ -177,7 +177,7 @@ def flat_form() -> None:
             given["deposit_flat"] = box(b, "Deposit, whole flat, paid once", "deposit_flat", 5000, "You get it back, so only the bank interest it would have earned is counted.")
         agreed = False
         if home in usual and feedback.token():
-            agreed = st.checkbox("Use my numbers to keep this site's prices up to date. Only the numbers are saved, never who you are.", key=remembered("share", True))
+            agreed = st.checkbox("Share my numbers to help keep this site's prices right. Only the numbers are saved, never who you are.", key=remembered("share", True))
         if st.form_submit_button("Compare my place", type="primary"):
             kept[home] = {**given, "share": agreed, "stage": "form", "notes": []}
             if given["rent"] and given["people"]:
@@ -254,7 +254,7 @@ def add_to_site(given: dict) -> list[tuple[str, str]]:
     odd = [n for n in NAMES if n in entry and (same_size or n in visitors.EACH) and not visitors.believable(n, entry[n], home)]
     good = {n: v for n, v in entry.items() if n not in odd}
     saved = visitors.save({"society": home, "bhk": size, "people": given["people"], "furnishing": FURNISHED.get(given.get("furnishing")), **good})
-    notes = [("success", "Thanks, your numbers are saved. The prices here update on their own as more students add theirs.") if saved
+    notes = [("success", "Thanks, your numbers are saved. They help keep the prices here up to date.") if saved
              else ("warning", "We couldn't save your numbers just now. Your comparison still works.")]
     if odd:
         notes.append(("warning", f"Please check these, as they're far from what others pay: {', '.join(NAMES[n] for n in odd)}. We left them out of the site's prices."))
