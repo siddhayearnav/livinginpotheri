@@ -77,10 +77,27 @@ def test_compare_arrives(github):  # noqa: F811
 ])
 def test_a_bad_link_opens_the_plain_page(github, query):  # noqa: F811
     app = opened(f"https://flatorhostel.streamlit.app/my-place?{query}")
-    assert "What do you pay" in text(app) and "script" not in text(app).split("What do you pay")[1]
+    assert "What do you pay in Estancia?" in text(app) or "Where do you live?" in text(app)
+    assert "alert(" not in text(app) and "<b>1</b>" not in text(app)
 
 
 def test_bad_extras_are_dropped(github):  # noqa: F811
     evil = "<img src=x onerror=alert(1)>"
     app = opened(f"https://flatorhostel.streamlit.app/my-place?home=abode-valley&rent=10000&people=5&for={evil}&came={evil}&maid={evil}&pick={evil}&with=flat&note={evil}")
     assert "This place costs about" in text(app) and "onerror" not in text(app) + message(app)
+
+
+def test_a_sent_hostel_room_gives_way_to_their_own(github):  # noqa: F811
+    app = opened("https://flatorhostel.streamlit.app/my-place?home=campus-hostel&year=1&who=boys&room=1")
+    assert "This room costs" in text(app)
+    app.segmented_control(key="mine_home").set_value("Estancia").run()
+    assert "What do you pay in Estancia?" in text(app)
+    app.button(key="live-campus-hostel").click().run()
+    assert "Your room costs" in text(app) and not app.info
+
+
+def test_nothing_is_picked_until_they_tap_a_building(github):  # noqa: F811
+    app = opened("https://flatorhostel.streamlit.app/my-place")
+    assert "Where do you live?" in text(app) and not app.number_input
+    app.button(key="live-abode-valley").click().run()
+    assert app.segmented_control(key="mine-Abode Valley-people").value == 5
