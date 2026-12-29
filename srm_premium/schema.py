@@ -18,7 +18,7 @@ MIN_GROUP_SIZE = 5  # groups smaller than this are hidden
 MIN_ZONE_SIZE = 30  # each zone needs this many listings before any regression
 
 BHK = ("1RK", "1", "2", "2.5", "2.75", "3", "4+")
-# Complexes where every flat has one layout, whatever an advert calls it (project owner).
+# Complexes where every flat has one layout, whatever an advert calls it.
 SOCIETY_BHK = {"Abode Valley": "2.75"}
 FURNISHING = ("unfurnished", "semi-furnished", "furnished")
 YES_NO = ("yes", "no")
