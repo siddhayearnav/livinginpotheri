@@ -171,8 +171,7 @@ def clean_listings(
 
 def clean_survey(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Return one row per flat, one row per student in a flat, and rows set aside."""
-    columns = {title: column for title, column in SURVEY_QUESTIONS}
-    answers = [title for title in columns]
+    columns = dict(SURVEY_QUESTIONS)
     table = raw.apply(lambda column: column.str.strip())
     reasons = pd.Series("", index=table.index)
 
@@ -181,9 +180,8 @@ def clean_survey(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Data
 
     named = table.drop(columns=SURVEY_TIMESTAMP).rename(columns={t: c.name for t, c in columns.items()})
     set_aside(named["consent"] != "Yes", "no consent")
-    for title in answers:
-        column = columns[title]
-        bad = table[title].map(lambda value: cell_problem(value, column) is not None)
+    for title, column in columns.items():
+        bad = table[title].map(lambda value, column=column: cell_problem(value, column) is not None)
         set_aside(bad, f"unusable answer: {column.name}")
     set_aside(named["stay_type"] != "A rented flat or house", "doesn't live in a rented flat")
     set_aside(~named["locality"].isin(LOCALITY_ZONES), "outside the four areas")
