@@ -1,4 +1,4 @@
-"""Stage 4: every page opens, the calculator's sums are right, and nothing private is read."""
+"""Tests for the site: every page opens, the calculator's sums are right, and nothing private is read."""
 
 import ast
 import io
