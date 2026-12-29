@@ -51,8 +51,12 @@ pages = [
 ]
 page = st.navigation(pages, position="hidden")
 here = [item.title for item in pages].index(page.title) + 1
-if here > 1:  # the opening has no tab of its own to underline
-    st.html(f"<style>.st-key-nav>:nth-child({here}) a{{box-shadow:inset 0 -3px 0 #33091f!important}}</style>")
+if st.session_state.get("open_page") != here:  # a new page: its buildings rise from the ground
+    st.session_state.update(open_page=here, heights={}, train="arrive")
+tab = f".st-key-nav>:nth-child({here}) a::after{{transform:none!important}}" if here > 1 else ""  # the opening has no tab of its own
+colours = ";".join(f"--{name}:{colour}" for name, colour in shared.look().items())
+# A name of its own for each page's entrance, so that the browser plays it again on every page.
+st.html(f"<style>{tab}@keyframes enter{here}{{from{{opacity:0;transform:translateY(18px)}}}}:root{{--enter:enter{here};--train:{st.session_state['train']};{colours}}}</style>")
 with st.container(key="nav", horizontal=True, gap="small"):
     for item in pages:
         st.page_link(item)
