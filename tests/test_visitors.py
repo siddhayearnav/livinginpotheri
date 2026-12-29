@@ -121,6 +121,26 @@ def test_visitors_fill_a_furnishing_level_we_had_no_rent_for(github, figures):
     assert figures.furnishing()["Estancia", "semi"]["rent_flat"] == 54000
 
 
+def test_five_students_fill_a_level_in_the_calculator(github):
+    for rent in (52000, 53000, 54000, 55000):
+        github.add(rent_flat=rent, furnishing="semi")
+
+    def calculator():
+        app = AppTest.from_file(str(APP / "app.py"), default_timeout=60)
+        app.secrets["feedback_token"] = "made-up"
+        app.run().switch_page("views/calculator.py").run()
+        app.segmented_control[0].set_value("Estancia").run()
+        app.segmented_control(key="Estancia-furnishing").set_value("Semi").run()
+        assert not app.exception
+        return text(app) + " ".join(c.value for c in app.caption)
+
+    assert "Fill in the rent" in calculator()
+    app = at_home("Estancia")
+    app.segmented_control(key="mine-Estancia-furnishing").set_value("Just an AC")
+    fill(app, "Estancia", 56000)
+    assert "₹54,000 is the middle rent we found for a whole flat, semi furnished" in calculator()
+
+
 def test_broken_entries_and_an_outage_do_no_harm(github, figures):
     for body in ("hello", "```json\n[1]\n```", '```json\n{"society": "Nowhere"}\n```', "```json\nnull\n```", None):
         github.issues.append({"title": "Costs: x", "body": body or "", "created_at": datetime.now(UTC).isoformat()})
