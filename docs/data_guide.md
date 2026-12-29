@@ -133,7 +133,7 @@ square metres, enter that too, and the checker will confirm the two agree (1 sq 
 
 ## osm_points.csv: OpenStreetMap places
 
-`python -m srm_premium.fetch_osm` fills this with campus gates, stations, bus stops and
+`python -m flatorhostel.fetch_osm` fills this with campus gates, stations, bus stops and
 shops. The nine stations already there were looked up one by one. The SRM main gate
 was read from a map, with coordinates from OpenStreetMap.
 To add a point yourself, set `osm_type`
@@ -163,7 +163,7 @@ private house here, because its point is an exact address.
 
 # What the cleaner writes
 
-`python -m srm_premium.clean` writes these to `data/processed/`. Never edit them, because
+`python -m flatorhostel.clean` writes these to `data/processed/`. Never edit them, because
 the next run replaces them. Fix `data/raw/` and run it again.
 
 | File | One row is |
