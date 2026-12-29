@@ -1,57 +1,11 @@
-"""The opening: what the site is for and where to start. The street is a picture, not data."""
-
-from base64 import b64encode
+"""The opening: what the site is for and where to start."""
 
 import streamlit as st
 
-from gate import with_fences
 from places import ABOUT, HOMES, SHORT
-from shared import LIT, LOOKS, price_note
-from train import trains, trip
-
-GROUND = 300  # where the drawing's ground line sits
-# (left, width, height, kind of building): a hazy row at the back, then the street, with a gap for the campus gate
-BACK = [
-    (-480, 120, 190), (-330, 100, 130), (-190, 130, 215), (-20, 130, 150), (130, 90, 205), (240, 150, 120), (420, 110, 185), (560, 80, 235),
-    (900, 120, 215), (1050, 170, 140), (1250, 90, 240), (1360, 140, 165), (1520, 110, 210), (1690, 130, 145), (1850, 100, 225), (1990, 130, 160),
-]
-FRONT = [
-    (-508, 130, 116, "hostel"), (-364, 98, 214, "flat"), (-252, 128, 150, "stanza"), (-110, 96, 104, "hostel"), (0, 120, 120, "hostel"), (134, 96, 190, "flat"), (244, 150, 96, "hostel"),
-    (408, 104, 226, "flat"), (526, 120, 142, "stanza"), (872, 130, 110, "hostel"), (1016, 100, 206, "flat"), (1130, 140, 134, "hostel"), (1284, 92, 244, "flat"),
-    (1390, 130, 158, "stanza"), (1534, 100, 98, "hostel"), (1648, 104, 196, "flat"), (1766, 134, 126, "hostel"), (1914, 96, 222, "flat"), (2024, 120, 140, "stanza"),
-]
-
-
-def windows(left: int, width: int, height: int) -> str:
-    """Evenly spaced windows, about one in five lit."""
-    across, down = (width - 10) // 18, (height - 10) // 20
-    x0, y0 = left + (width - across * 18 + 7) / 2, GROUND - height + 12
-    return "".join(
-        f"<rect x='{x0 + 18 * i:g}' y='{y0 + 20 * j}' width='11' height='12' fill='{LIT if (i * 7 + j * 11 + left) % 5 == 0 else '#ffffff24'}'/>"
-        for i in range(across) for j in range(down)
-    )
-
-
-def picture(shapes: str, kind: str, words: str = "") -> str:
-    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='-500 0 2634 360'>{shapes}</svg>"
-    return f"<img class={kind} src='data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}' alt='{words}'>"
-
-
-def street(name: str) -> str:
-    paint = LOOKS[name]
-    back = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{paint['haze']}'/>" for x, w, h in BACK)
-    front = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{paint[c]}'/>{windows(x, w, h)}" for x, w, h, c in FRONT)
-    stars = "".join(f"<circle cx='{(i * 397) % 2600 - 480}' cy='{(i * 53) % 150 + 6}' r='{1.6 + i % 3 * .7:.1f}' fill='#fff3e6'/>" for i in range(46))
-    return (
-        f"{stars if name == 'night' else ''}<circle cx='760' cy='206' r='124' fill='{paint['sun']}'/>{back}{front}{with_fences(name)}"
-        f"<rect x='-3000' y='{GROUND}' width='8000' height='70' fill='{paint['ground']}'/><rect x='-3000' y='{GROUND + 54}' width='8000' height='6' fill='{paint['line']}'/>"
-    )
-
-
-def drawing(look: str) -> str:
-    """The street by day, the same street by night to fade in over it, and the trains on top."""
-    words = "Flats and hostels on either side of the campus gate, with a train passing"
-    return f"<div class=view>{picture(street('day'), 'day', words)}{picture(street('night'), 'night')}{trains(look)}</div>"
+from shared import price_note
+from street import drawing
+from train import trip
 
 
 def next_look() -> None:
