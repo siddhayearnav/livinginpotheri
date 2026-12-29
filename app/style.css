@@ -76,15 +76,61 @@
 .st-key-new button{background:var(--ink);width:auto;max-width:100%;padding-right:28px}
 .st-key-new button p{color:var(--on-ink)}
 .st-key-new button:hover{background:var(--ink)}
-/* My place: the boxes sit on a paper panel, so they read as a form. */
+/* My place: a street to pick your building from. Each button is a building with its name on the ground below. */
+.st-key-live{--air:264px;--sign:84px;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 26px;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);width:auto!important;max-width:none!important;background:linear-gradient(#0000 0 var(--air),var(--line) 0 calc(var(--air) + 6px),var(--ground) 0)}
+.st-key-live :is([data-testid=stElementContainer],.stButton,[data-testid=stTooltipHoverTarget]){width:100%!important}
+.st-key-live button{width:100%;height:calc(var(--air) + var(--sign));padding:0;border:0!important;border-radius:0;background:none!important;display:block;position:relative}
+.st-key-live button::before{content:"";position:absolute;left:0;right:0;bottom:var(--sign);height:var(--tall);background:var(--panes) center/100% 100% no-repeat var(--paint);box-shadow:0 0 0 var(--edge,0) #ffe7a0;opacity:max(var(--on,0),.8);transition:height .2s,opacity .2s,box-shadow .2s}
+.st-key-live button:hover::before{height:calc(var(--tall) + 8px);opacity:1}
+.st-key-live button:focus-visible{outline:0}
+.st-key-live button:focus-visible::before{box-shadow:0 0 0 4px var(--ink)}
+.st-key-live button::after{content:var(--tag,none);position:absolute;left:50%;bottom:calc(var(--sign) + var(--tall) + 20px);transform:translateX(-50%);background:#ffe7a0;color:#33091f;font-size:16px;font-weight:750;line-height:1.2;padding:6px 12px;border-radius:4px;white-space:nowrap}
+.st-key-live button>*{position:absolute;inset:auto 0 0;height:var(--sign);padding-top:18px;display:block}
+.st-key-live button p{font-size:16px;line-height:1.25;color:#ffd9c9;text-align:center}
+.st-key-live button strong{display:block;font-size:21px;line-height:1.15;font-weight:800;font-stretch:86%;color:var(--name,#fff);margin-bottom:3px}
+/* Its questions, on the ground under the street. */
+[data-testid=stForm]{padding:0}
+[data-testid=stForm] [data-testid=InputInstructions]{display:none}
+.st-key-ground [data-testid=stForm]{--ink:#fff}
+.st-key-ground [data-testid=stForm] [data-testid=stHtml] p{margin:0;font-size:16px;line-height:1.45;color:#ffd9c9}
+.st-key-ground :is(.st-key-sharing,.st-key-rent,.st-key-came,.st-key-size) [data-testid=stWidgetLabel] p{font-size:23px;line-height:1.2;font-weight:800!important;font-stretch:88%;color:#fff}
+.st-key-ground :is(.st-key-sharing,.st-key-rent,.st-key-came,.st-key-size) [data-testid=stWidgetLabel]{margin-bottom:10px;min-height:0}
+.st-key-sharing :is([data-testid=stElementContainer],[data-testid=stButtonGroup]){width:100%!important}
+.st-key-sharing [role=radiogroup]{width:100%;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;max-width:380px}
+.st-key-sharing [role=radiogroup] button{border:0!important;border-radius:0!important;margin:0!important;min-height:46px;width:100%;padding:0;background:#ffe7a0!important}
+.st-key-sharing [role=radiogroup] button p{font-size:18px;font-weight:800;color:#33091f}
+.st-key-sharing [role=radiogroup]:not(:has([aria-checked=true])) button,.st-key-sharing [role=radiogroup] [aria-checked=true]~button{background:#ffffff1f!important}
+.st-key-sharing [role=radiogroup]:not(:has([aria-checked=true])) button p,.st-key-sharing [role=radiogroup] [aria-checked=true]~button p{color:#ffd9c9}
+.st-key-sharing [role=radiogroup] button:hover{box-shadow:0 0 0 3px #fff}
+.st-key-rent [data-testid=stNumberInputContainer]{border:0!important;border-bottom:4px solid #ffe7a0!important;border-radius:0!important;background:none!important;height:60px;align-items:center;box-shadow:none!important}
+.st-key-rent [data-testid=stNumberInputContainer]:focus-within{border-bottom-color:#fff!important}
+.st-key-rent [data-testid=stNumberInputContainer]::before{content:"\20b9";font-size:31px;font-weight:700;color:#ffe7a0;margin-right:8px}
+.st-key-rent [data-testid=stNumberInputContainer] *{background:none!important;border:0!important}
+.st-key-rent input{font-size:44px!important;font-weight:800!important;font-stretch:88%;color:#ffe7a0!important;-webkit-text-fill-color:#ffe7a0;padding:0!important;caret-color:#fff;height:56px}
+.st-key-rent input::placeholder{font-size:25px;font-weight:600;color:#ffd9c9;-webkit-text-fill-color:#ffd9c9;opacity:.8}
+.st-key-rent [data-testid=stNumberInputContainer] button{display:none}
+.st-key-ground :is(.st-key-rent,.st-key-came,.st-key-size) [role=radiogroup]{gap:4px 20px;flex-wrap:wrap}
+.st-key-ground :is(.st-key-rent,.st-key-came,.st-key-size) [role=radiogroup] button{border:0!important;border-bottom:3px solid #0000!important;border-radius:0!important;background:none!important;margin:0!important;padding:4px 0;min-height:44px}
+.st-key-ground :is(.st-key-rent,.st-key-came,.st-key-size) [role=radiogroup] button p{font-size:18px;font-weight:700;color:#ffd9c9}
+.st-key-ground :is(.st-key-rent,.st-key-came,.st-key-size) [role=radiogroup] button:hover{border-bottom-color:#ffd9c9!important}
+.st-key-ground :is(.st-key-rent,.st-key-came,.st-key-size) [role=radiogroup] [aria-checked=true]{border-bottom-color:#ffe7a0!important}
+.st-key-ground :is(.st-key-rent,.st-key-came,.st-key-size) [role=radiogroup] [aria-checked=true] p{color:#ffe7a0}
+[data-testid=stForm] [data-testid=stExpander] details{border:0;border-top:2px solid #ffffff2e;border-bottom:2px solid #ffffff2e;border-radius:0}
+[data-testid=stForm] [data-testid=stExpander] summary{padding:14px 0;color:#ffe7a0!important}
+[data-testid=stForm] [data-testid=stExpander] summary p{font-size:20px;font-weight:750;color:#ffe7a0!important}
+[data-testid=stForm] [data-testid=stExpander] [data-testid=stExpanderDetails]{padding:0 0 20px}
+[data-testid=stForm] [data-testid=stTooltipIcon] svg,[data-testid=stForm] [data-testid=stTooltipIcon] svg *{stroke:#ffd9c9!important}
+.st-key-ground [data-testid=stForm] [data-testid=stAlertContainer]{background:#ffe7a0;color:#33091f}
+.st-key-ground [data-testid=stForm] [data-testid=stAlertContainer] p{color:#33091f;font-weight:650}
+[data-testid=stForm] [data-testid=stCheckbox] p{font-size:16.5px;font-weight:550}
+.st-key-ground [data-testid=stFormSubmitButton] button{background:#ffe7a0;border:0;min-height:56px;padding:6px 30px}
+.st-key-ground [data-testid=stFormSubmitButton] button p{color:#33091f;font-size:20px;font-weight:750}
+.st-key-ground [data-testid=stFormSubmitButton] button:hover{background:#fff}
+/* The answers so far, on a paper panel. */
 .st-key-mineform{background:#fff3e6;border-radius:4px;padding:22px 24px 24px;margin-top:4px}
 .st-key-mineform h3{margin:0;font-size:25px;display:flex;align-items:center;gap:10px}
-.st-key-mineform h3 i{font-style:normal;font-size:18px;width:32px;height:32px;border-radius:50%;background:#33091f;color:#fff3e6;display:grid;place-items:center;flex:none}
-.st-key-mineform form h3,.st-key-mineform [data-testid=stForm] h3{margin-top:14px}
 .st-key-mineform [data-testid=stHtml] p{margin:0;font-size:17px;font-weight:550;line-height:1.45;max-width:66ch}
 .st-key-mineform [data-testid=stHtml] h3+p{margin-top:6px}
-.st-key-mineform [data-testid=stForm]{padding:0}
-.st-key-mineform [data-testid=InputInstructions]{display:none}
 .st-key-mineform .stButton button{border:2px solid #33091f;background:none;min-height:48px;padding:6px 20px}
 .st-key-mineform .stButton button p{font-size:17px;font-weight:750;color:#33091f}
 .st-key-mineform .stButton button[kind=primary]{background:#33091f}
@@ -98,10 +144,6 @@
 .new h3{margin:0 0 6px!important;font-size:25px}
 .new p{margin:0;font-size:18px;line-height:1.5}
 .new b{color:#ffe7a0}
-.st-key-mineform [data-testid=stFormSubmitButton] button{background:#33091f;border:0;min-height:52px;padding:6px 28px}
-.st-key-mineform [data-testid=stFormSubmitButton] button p{color:#fff;font-size:19px;font-weight:750}
-.st-key-mineform [data-testid=stFormSubmitButton] button:hover{background:#4a1236}
-.st-key-mineform [data-testid=stCheckbox] p{font-size:16.5px;font-weight:550}
 .st-key-minenotes [data-testid=stAlertContainer]{background:#ffe7a0;color:#33091f}
 .st-key-minenotes p{font-size:17px;font-weight:600}
 .st-key-home>:last-child{margin-top:auto}
@@ -165,7 +207,9 @@
 .win i.lit{background:#ffe7a0}
 .open{border:2px dashed var(--ink);border-bottom:0;height:20px;flex:none}
 .empty{border:2px dashed var(--ink);border-bottom:0;height:84px;display:grid;place-items:center;font-size:16px;font-weight:600;padding:6px}
-.arch{height:84px;width:92px;margin:0 auto;border:solid var(--line);border-width:16px 14px 0;flex:none}
+.arch{display:grid;flex:none}
+.arch img{grid-area:1/1;width:100%;display:block}
+.arch .night{opacity:var(--night)}
 .gate .stand::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-64px;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:var(--sun)}
 /* the sun, setting behind the gate */
 .key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 6px;font-weight:600}
@@ -265,7 +309,6 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   .options .stand>strong{font-size:clamp(20px,2.75vw,27px)}
   .options .sign b{font-size:clamp(14px,1.75vw,17px)}
   .options .sign span{font-size:14px}
-  .options .arch{width:74px;height:72px;border-width:13px 11px 0}
   .street:not(.options *) .sign b{font-size:16px}
   .gate .stand::before{width:170px;height:170px;margin-left:-85px;bottom:-50px}
   .places{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -318,6 +361,12 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   .options.lots7 .sign b{font-size:13.5px}
   .options.lots7 .sign span{font-size:12.5px}
   .st-key-mineform{padding:18px 16px 20px}
+  [data-testid=stForm] [data-testid=stHorizontalBlock]{row-gap:22px}
+  .st-key-live{--air:246px;--sign:92px;gap:0 8px}
+  .st-key-live button>*{padding-top:14px}
+  .st-key-live button strong{font-size:min(15px,3.9vw)}
+  .st-key-live button p{font-size:min(13px,3.4vw);line-height:1.2}
+  .st-key-ground [data-testid=stFormSubmitButton],.st-key-ground [data-testid=stFormSubmitButton] button{width:100%}
   .options .stand>strong{font-size:23px}
   .options .sign b{font-size:15px}
   .places{grid-template-columns:minmax(0,1fr);gap:36px}
@@ -365,13 +414,16 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
 .st-key-train button p{color:#0000;font-size:1px}
 .st-key-train button:focus-visible{outline:3px solid #ffe7a0;outline-offset:-3px}
 /* On a phone the train is wider than the screen, so it moves right until its front shows. */
-.view .train{position:relative;left:max(0px,calc(58px - 50vw + clamp(130px,35vh,340px)*.83));height:100%;aspect-ratio:2634/360;transform-origin:50% 98%;transition:translate .25s,scale .1s}
+.view .train{--front:.83;position:relative;left:max(0px,calc(58px - 50vw + clamp(130px,35vh,340px)*var(--front)));height:100%;aspect-ratio:2634/360;transform-origin:50% 98%;transition:translate .25s,scale .1s}
+.view .train.night{--front:.91;opacity:1}
+.view .train.going{visibility:hidden}
 .view .train img{position:absolute;transform-origin:50% 100%}
-.view .train :is(.honk,.lines){opacity:0}
+.view .train :is(.honk,.lines),.view .train.day .beam{opacity:0}
+.view .train .beam{transform-origin:100% 50%;opacity:.7}
+.view .train .glow{transform-origin:50% 50%;opacity:.35}
 .view .train .honk{transform-origin:100% 100%}
 .view .train .lines{transform-origin:0 50%}
-.view .train .beam{--rest:calc(var(--night)*.7);opacity:var(--rest)}
-.st-key-home:has(.st-key-train button:active) .train{scale:1 .97}
+.view .train .one{transform-origin:100% 100%}
 .st-key-home:has(.st-key-train button:hover) .train{translate:0 -4px}
 /* Movement. A page's content rises in, buildings grow from their last height, and choices fade. Off for anyone who asks for less motion. */
 @media(prefers-reduced-motion:no-preference){

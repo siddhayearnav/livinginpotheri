@@ -4,7 +4,9 @@
 """
 
 import sys
+from importlib import import_module
 from pathlib import Path
+from threading import Lock
 
 import streamlit as st
 
@@ -15,7 +17,7 @@ CODE = (ROOT / "app", ROOT / "flatorhostel")
 @st.cache_resource
 def loaded() -> dict:
     """The version of our own files that Python has in memory, shared by every visitor."""
-    return {"version": None}
+    return {"version": None, "lock": Lock()}
 
 
 def reload_after_update() -> None:
@@ -34,9 +36,11 @@ def reload_after_update() -> None:
     loaded()["version"] = version
 
 
-reload_after_update()
-import feedback  # noqa: E402
-import shared  # noqa: E402
+with loaded()["lock"]:  # one visitor at a time, so nobody imports a module while another visitor's run is dropping it
+    reload_after_update()
+    feedback, shared = import_module("feedback"), import_module("shared")
+    for name in ("gate", "options", "share", "train", "visitors"):
+        import_module(name)
 
 st.set_page_config(page_title=shared.TITLE, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
 st.html(f"<style>{shared.STYLE}</style>")

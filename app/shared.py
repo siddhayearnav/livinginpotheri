@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds flatorhostel
     sys.path.insert(0, str(ROOT))
 
+from gate import small  # noqa: E402
+
 from flatorhostel.text import rupees  # noqa: E402
 
 NAME = "flatorhostel"  # the site's name, used in the browser tab and the footer
@@ -66,7 +68,7 @@ def grow(name: str, height: float) -> str:
     return f"--from:{start:.0f}px"
 
 
-GATE = "<div class='lot gate'><div class=stand><div class=arch></div></div><div class=sign><b>Campus gate</b></div></div>"
+GATE = f"<div class='lot gate'><div class=stand><div class=arch>{small('day')}{small('night')}</div></div><div class=sign><b>Campus gate</b></div></div>"
 
 
 def lot(picture: str, name: str, detail: str) -> str:

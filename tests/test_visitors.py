@@ -237,7 +237,7 @@ def test_it_says_when_saving_failed(github):
 
 def test_another_flat_and_a_hostel_room(github):
     app = at_home("Another flat")
-    app.number_input(key="mine-Another flat-people").set_value(3)
+    app.segmented_control(key="mine-Another flat-people").set_value(3)
     assert "or more a month" in text(fill(app, "Another flat", 8000, "Just my share")) and not github.issues
     room = text(at_home("Campus hostel"))
     assert "Your room costs" in room
@@ -268,7 +268,7 @@ def test_electricity_has_no_usual_figure(github):
 def test_comparing_with_one_place_or_all(github, home):
     app = at_home(home)
     if home == "Another flat":
-        app.number_input(key="mine-Another flat-people").set_value(3)
+        app.segmented_control(key="mine-Another flat-people").set_value(3)
     if home != "Campus hostel":
         app = fill(app, home, 66000 if home == "Estancia" else 25000)
     assert text(app).count("class='house ") > 4 and "What's included" in " ".join(h.value for h in app.header)
