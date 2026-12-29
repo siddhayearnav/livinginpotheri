@@ -3,6 +3,7 @@
 import streamlit as st
 
 import options
+import share
 from options import money
 from shared import hostel_group, price_note, rupees
 from flatorhostel.costs import which_is_cheaper
@@ -21,10 +22,13 @@ def answer(basic: dict, ac: dict, flat: dict) -> tuple[str, str]:
     )
 
 
+if share.arrived():
+    share.open_shared("compare")
+st.session_state.setdefault("compare-way", "Auto, alone")
 with st.container(key="sky"):
     headline, controls = st.columns([1.45, 1], gap="medium", vertical_alignment="bottom")
     group = hostel_group("compare", controls, controls, options.fees["student_group"].unique())
-    way = controls.segmented_control("Getting to campus from outside", list(options.WAYS), default="Auto, alone", required=True)
+    way = controls.segmented_control("Getting to campus from outside", list(options.WAYS), required=True, key="compare-way")
     rooms, flats, stanza = options.hostel_options(group), options.flat_options(options.WAYS[way]), options.stanza_options(options.WAYS[way])
     basic, ac, bed = options.usual_picks(rooms, stanza)
     title, text = answer(basic, ac, flats[0])
@@ -33,6 +37,7 @@ with st.container(key="sky"):
     options.skyline(shown)
 
 with st.container(key="ground"):
+    share.buttons(f"{title}. {text}", "compare", share.common(way))
     st.html(
         "<p class=small>Height is what one person pays for a year, with food, bills and travel. Each lit window is one person sharing the room or flat. "
         "A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>"
