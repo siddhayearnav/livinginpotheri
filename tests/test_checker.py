@@ -37,13 +37,14 @@ def test_real_looking_entries_count_after_midnight_in_india():
 @pytest.mark.parametrize("costs,why", [
     ({"rent_flat": 6000}, "rent looks wrong"), ({"rent_flat": "66000"}, "rent looks wrong"), ({"rent_flat": float("nan")}, "rent looks wrong"),
     ({"rent_flat": 10**400}, "rent looks wrong"), ({"rent_flat": 66000, "maid": 90000, "wifi": 1}, "costs look wrong"),
-    ({"rent_flat": 66000, "people": 40}, "too many people for the flat"), ({"society": ["x"]}, "can't be read"),
+    ({"rent_flat": 66000, "people": 40}, "too many people"), ({"society": ["x"]}, "can't be read"),
 ])
 def test_odd_entries_are_held(costs, why):
     assert verdicts(entry(**costs)) == [("held", why)]
 
 
 def test_a_rush_pushing_one_way_is_held_but_a_busy_hour_is_not():
+    assert verdicts(*[entry(14 * i, rent_flat=40000 + i) for i in range(5)]) == [("held", "many like it at once")] * 5
     assert verdicts(*[entry(i, rent_flat=90000 + i) for i in range(20)]) == [("held", "many like it at once")] * 20
     assert verdicts(*[entry(i, rent_flat=66000, groceries=5000 + i) for i in range(5)]) == [("held", "many like it at once")] * 5
     assert all(v == "counts" for v, _ in verdicts(*[entry(i / 2, rent_flat=60000 + 700 * i) for i in range(25)]))

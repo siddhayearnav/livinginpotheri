@@ -7,7 +7,7 @@ Prices stay the same all day. An entry waits until midnight in India, and is the
 - A rent far from the usual one is held, and so is an entry with several costs that are far off. One odd cost is left out.
 - An entry with more people than the flat can take is held.
 - When more identical entries arrive in a day than people share a flat, the extra ones are held.
-- When several entries in a few minutes all push a cost far the same way, they are held.
+- When several entries within an hour all push a cost far the same way, they are held.
 - A later entry from the same visit replaces the earlier one.
 
 A held entry changes nothing unless the owner counts it. The owner's choice always comes first.
@@ -24,7 +24,7 @@ EACH = ["groceries", "cook", "fare", "petrol"]
 RENT_LIMITS = (0.55, 1.8)  # times our own figure
 OTHER_LIMITS = (1 / 3, 3)
 PER_BEDROOM = 4  # the most people we believe
-RUSH, RUSH_TIME, PUSH = 5, timedelta(minutes=10), 0.2  # entries, how close together, and how far from our figure
+RUSH, RUSH_TIME, PUSH = 5, timedelta(hours=1), 0.2  # entries, how close together, and how far from our figure
 COUNTS, WAITS, HELD, OUT = "counts", "waits", "held", "out"
 
 
@@ -87,7 +87,7 @@ def check_day(entries: list[dict], usual: dict[str, dict]) -> None:
         elif len(odd) > 1 or not e["kept"]:
             e["why"] = "costs look wrong"
         elif is_number(people) and is_number(size) and not 0 < people <= size * PER_BEDROOM:
-            e["why"] = "too many people for the flat"
+            e["why"] = "too many people"
         else:
             e["verdict"], e["why"] = COUNTS, "one cost looks wrong" if odd else ""
             groups.setdefault(home, []).append(e)
