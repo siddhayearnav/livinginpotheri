@@ -33,18 +33,18 @@ LOOKS = {
     },
 }
 
-FONTS = "".join(  # inside the page itself, because the host serves the app from a sub-path where links to font files break
-    f"@font-face{{font-family:'Anek Tamil';font-weight:100 800;font-stretch:75% 125%;font-display:swap;"
+FONTS = {  # inside the page itself, because the host serves the app from a sub-path where links to font files break
+    subset: f"@font-face{{font-family:'Anek Tamil';font-weight:400 800;font-stretch:84% 100%;font-display:swap;"
     f"src:url(data:font/woff2;base64,{b64encode((ROOT / 'app' / 'static' / f'anek-tamil-{subset}.woff2').read_bytes()).decode()}) format('woff2');unicode-range:{chars}}}"
     for subset, chars in (
-        ("latin", "U+0-FF, U+131, U+152-153, U+2000-200B, U+200E-206F, U+20AC, U+2212"),
-        ("latin-ext", "U+100-17F, U+20B9"),
-        ("tamil", "U+B82-BFA, U+200C-200D"),  # only the letters in the four area names
+        ("latin", "U+20-7E, U+A0, U+B7, U+D7, U+E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212"),
+        ("latin-ext", "U+20B9"),
+        ("tamil", "U+B82-BFA, U+200C-200D"),  # only the letters in the four area names, and only the Areas page loads it
     )
-)
+}
 
 # Two bands on every page: "sky" on top for the picture and the controls, "ground" below for the detail.
-STYLE = FONTS + (ROOT / "app" / "style.css").read_text(encoding="utf-8")
+STYLE = FONTS["latin"] + FONTS["latin-ext"] + (ROOT / "app" / "style.css").read_text(encoding="utf-8")
 
 
 def look() -> dict[str, str]:
