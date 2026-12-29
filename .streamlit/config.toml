@@ -2,6 +2,13 @@
 [browser]
 gatherUsageStats = false
 
+[server]
+maxUploadSize = 0
+maxMessageSize = 5
+
+[runner]
+postScriptGC = false
+
 [client]
 toolbarMode = "minimal"
 
