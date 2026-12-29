@@ -1,5 +1,7 @@
 """My place: what a student pays where they live now, beside every other option."""
 
+from base64 import b64encode
+
 import streamlit as st
 
 import feedback
@@ -7,7 +9,7 @@ import options
 import share
 import visitors
 from options import money
-from places import ABOUT, HOMES, HOSTEL, SHORT
+from places import ABOUT, HOMES, HOSTEL, OTHER, SHORT
 from shared import hostel_group, price_note, rupees
 from flatorhostel.costs import which_is_cheaper
 
@@ -23,6 +25,12 @@ AGAINST = {"all": "All", "flat": "A flat", "room": "A hostel room", "stanza": "S
 LINK_NUMBERS = {  # what a shared link calls each number, and the most it can be
     "groceries": ("groceries", 100_000), "cook": ("cook", 100_000), "fare": ("fare", 10_000), "two_month_bill": ("bill", 500_000), "maid": ("maid", 100_000),
     "wifi": ("wifi", 100_000), "water and gas": ("water", 100_000), "deposit_flat": ("deposit", 10_000_000),
+}
+
+# The street to pick from: each building's height in pixels, its kind, its rows and columns of windows, and the line under its name.
+STREET = {
+    "Abode Valley": (152, "flat", 7, 4, "0.8 km away"), "Estancia": (196, "flat", 9, 4, "1.1 km away"), "DCC Aishwarya": (168, "flat", 8, 4, "1.7 km away"),
+    OTHER: (124, "stanza", 5, 4, "anywhere else"), HOSTEL: (104, "hostel", 4, 5, "on campus"),
 }
 
 usual = {s["society"]: s for s in visitors.current_starts()}
@@ -65,7 +73,13 @@ def link_choices(way: str) -> dict:
     }
 
 
-def choose(place, label: str, labels: list[str], key: str, name: str, first: int = 0) -> int:
+def own_room() -> None:
+    """They picked a home or a room themselves, so the hostel room is no longer the one that someone sent."""
+    if kept.get(HOSTEL, {}).get("sent"):
+        del kept[HOSTEL]
+
+
+def choose(place, label: str, labels: list[str], key: str, name: str, first: int = 0, changed=None) -> int:
     """A list to pick from. It opens on what the link asked for, if that's on the list."""
     if key not in st.session_state:
         wanted = st.session_state.get("link_picks", {}).pop(name, None)
@@ -73,7 +87,7 @@ def choose(place, label: str, labels: list[str], key: str, name: str, first: int
     if place == "buttons":
         i = st.segmented_control(label, range(len(labels)), required=True, format_func=lambda i: labels[i], key=key)
     else:
-        i = place.selectbox(label, range(len(labels)), format_func=lambda i: labels[i], key=key)
+        i = place.selectbox(label, range(len(labels)), format_func=lambda i: labels[i], key=key, on_change=changed)
     picked[name] = share.slug(labels[i])
     return i
 
@@ -93,21 +107,62 @@ def box(place, label: str, name: str, step: int = 100, help: str | None = None):
     )
 
 
+def live_in(place: str) -> None:
+    own_room()
+    st.session_state.update(home=place, mine_home=place)
+
+
+def building(place: str) -> str:
+    """The style that draws one building over its button. More lights are on in the one they live in."""
+    height, kind, rows, columns, _ = STREET[place]
+    lights = 4 if place == home else 1
+    wide, tall = columns * 26 + 6, rows * 20 + 8
+    panes = "".join(
+        f"<rect x='{8 + 26 * i}' y='{8 + 20 * j}' width='16' height='12' fill='{'#ffe7a0' if ((j * columns + i) * 7 + 3) % 11 < lights else '#ffffff24'}'/>"
+        for j in range(rows) for i in range(columns)
+    )
+    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {wide} {tall}' preserveAspectRatio='none'>{panes}</svg>"
+    return (
+        f".st-key-live-{share.slug(place)}{{--tall:{height}px;--paint:var(--{kind});--panes:url(data:image/svg+xml;base64,{b64encode(svg.encode()).decode()})"
+        + (";--on:1;--name:#ffe7a0;--edge:5px;--tag:'You live here'" if place == home else "") + "}"
+    )
+
+
+def pick_home() -> None:
+    """The street of homes. Tapping a building picks it."""
+    st.html(f"<style>{''.join(building(place) for place in HOMES)}</style>")
+    with st.container(key="live"):
+        for place in HOMES:
+            st.button(f"**{SHORT.get(place, place)}** {STREET[place][4]}", key=f"live-{share.slug(place)}", on_click=live_in, args=(place,))
+
+
 def flat_form() -> None:
     """Ask for the rent and bills. The button moves on to the comparison, or to a question about a rent that looks wrong."""
+    sizes, furnished = SIZES.get(home), home in FURNISHED_HOMES
     with st.form(f"form-{home}", border=False):
-        st.html("<h3><i>2</i>Your rent</h3>")
-        a, b, c = st.columns([1, 1, 1], vertical_alignment="bottom")
-        given = {"basis": a.segmented_control("The rent I know is", ["Just my share", "The whole flat's"], required=True, key=remembered("basis", "Just my share"))}
-        given["rent"] = b.number_input("Rent a month, in rupees", min_value=0, step=500, key=remembered("rent", None), placeholder="fill this in")
-        given["people"] = c.number_input("People in the flat, counting you", 1, 15, key=remembered("people", int(usual[home]["people"]) if home in usual else None), placeholder="fill this in")
-        a, b = st.columns([1, 2])
-        if size := SIZES.get(home):
-            given["size"] = a.segmented_control("Bedrooms", list(size), required=True, key=remembered("size", f"{usual[home]['bhk']:.0f}"))
-        if home in FURNISHED_HOMES:
-            given["furnishing"] = (b if size else st).segmented_control("What came with the flat?", list(FURNISHED), key=remembered("furnishing", None))
-        st.html("<h3><i>3</i>Your other costs</h3><p>These are for one month, except electricity, which is billed every two months. Skip any you don't know" + (", and we'll use what students there usually pay" if home in usual else "") + ".</p>")
+        columns = st.columns([1.15, 0.95, 1.1] if sizes or furnished else [1.15, 0.95], gap="large")
+        with columns[0].container(key="sharing"):
+            start = int(usual[home]["people"]) if home in usual else None
+            most = max(12, kept.get(home, {}).get("people") or 0)  # a shared link can say more than the usual twelve
+            given = {"people": st.segmented_control("How many of you share it?", range(1, most + 1), required=start is not None, key=remembered("people", start))}
+            st.html("<p>One lit window for each person, counting you.</p>")
+        with columns[1].container(key="rent"):
+            given["rent"] = st.number_input("What's the rent a month?", min_value=0, step=500, key=remembered("rent", None), placeholder="type it here")
+            given["basis"] = st.segmented_control(
+                "That's for", list(BASES.values()), required=True, key=remembered("basis", BASES["mine"]), label_visibility="collapsed",
+                format_func=lambda basis: basis.removesuffix("'s"),
+            )
+        if furnished:
+            with columns[2].container(key="came"):
+                given["furnishing"] = st.segmented_control("What came with it?", list(FURNISHED), key=remembered("furnishing", None))
+        if sizes:
+            with columns[2].container(key="size"):
+                given["size"] = st.segmented_control(
+                    "Bedrooms", list(sizes), required=True, key=remembered("size", f"{usual[home]['bhk']:.0f}"), format_func=lambda size: f"{size} bedrooms",
+                    label_visibility="collapsed" if furnished else "visible",
+                )
         with st.expander("Add food, bills and travel"):
+            st.html("<p>These are for one month, except electricity, which is billed every two months. Skip any you don't know" + (", and we'll use what students there usually pay" if home in usual else "") + ".</p>")
             a, b, c = st.columns(3)
             given["groceries"] = box(a, "Groceries, my share", "groceries")
             given["cook"] = box(b, "Cook, my share", "cook")
@@ -130,7 +185,7 @@ def flat_form() -> None:
                 if kept[home]["stage"] == "done":
                     kept[home]["notes"] = add_to_site(kept[home])
                 st.rerun()
-            st.error("Fill in the rent and how many people share, then press the button again.")
+            st.error("Fill in how many of you share it and the rent, then press the button again.")
 
 
 def whole_flat(given: dict) -> dict:
@@ -261,39 +316,37 @@ st.session_state.setdefault("mine-against", "All")
 st.session_state.setdefault("mine-way", "Auto, alone")
 with st.container(key="sky"):
     headline = st.container()
-    st.session_state.setdefault("mine_home", st.session_state.get("home", HOMES[0]))
+    st.session_state.setdefault("mine_home", st.session_state.get("home"))
     home = st.session_state["mine_home"]
     given = kept.get(home, {})
     stage = "done" if home == HOSTEL else given.get("stage", "form")
     in_hostel, ready = home == HOSTEL, stage == "done"
     sent = bool(given.get("sent"))  # someone else's place, opened from a link
     my, whose_place = ("This", "This place") if sent else ("Your", "Where you live")
-    panel = st.container(key="mineform")
-    with panel:
-        st.html("<h3>" + ("" if in_hostel or ready else "<i>1</i>") + f"{whose_place}</h3>")
-        home = st.segmented_control("I live in", HOMES, required=True, key="mine_home", format_func=lambda h: SHORT.get(h, h), label_visibility="collapsed")
-        st.session_state["home"] = home
-        st.html(f"<p>{ABOUT[home]}</p>")
-        if stage == "form":
-            flat_form()
-        elif stage == "ask":
-            ask(given)
-        elif in_hostel:
-            year_box, who_box = st.columns([1, 1.4])
-        else:
-            whose = "the whole flat" if given["basis"] != "Just my share" else "one person" if sent else "my share"
-            with st.container(key="summary", horizontal=True, vertical_alignment="center"):
-                st.html(f"<p><b>{rupees(given['rent'])} a month</b> for {whose}, {given['people']} sharing</p>")
-                st.button("Change my numbers", on_click=edit)
+    if not ready:
+        where = f" in {SHORT[home]}" if home in SHORT else ""
+        headline.html(f"<h1>{f'What do you pay{where}?' if home else 'Where do you live?'}</h1><p class=lead>{ABOUT[home] if home else 'Tap your building.'}</p>")
+        pick_home()
+    else:
+        panel = st.container(key="mineform")
+        with panel:
+            st.html(f"<h3>{whose_place}</h3>")
+            home = st.segmented_control("I live in", HOMES, required=True, key="mine_home", format_func=lambda h: SHORT.get(h, h), label_visibility="collapsed", on_change=own_room)
+            st.session_state["home"] = home
+            st.html(f"<p>{ABOUT[home]}</p>")
+            if in_hostel:
+                year_box, who_box = st.columns([1, 1.4])
+            else:
+                whose = "the whole flat" if given["basis"] != "Just my share" else "one person" if sent else "my share"
+                with st.container(key="summary", horizontal=True, vertical_alignment="center"):
+                    st.html(f"<p><b>{rupees(given['rent'])} a month</b> for {whose}, {given['people']} sharing</p>")
+                    st.button("Change my numbers", on_click=edit)
     if ready and given.get("notes"):
         with st.container(key="minenotes"):
             for kind, text in given["notes"]:
                 getattr(st, kind)(text)
 
-    if not ready:
-        headline.html(f"<h1>What do you pay{' in ' + SHORT[home] if home in SHORT else ''}?</h1><p class=lead>Tell us your rent, and we'll put your place beside the other flats and the hostels. It takes about a minute.</p>")
-        st.html("<div style='height:44px'></div>")
-    else:
+    if ready:
         st.html("<h3 class=against>Compare it with</h3>")
         against = st.segmented_control("Compare it with", list(AGAINST.values()), required=True, key="mine-against", label_visibility="collapsed")
         everything = against == "All"
@@ -315,7 +368,7 @@ with st.container(key="sky"):
         basic, ac, bed = options.usual_picks(rooms, stanza)
         filled = []
         if in_hostel:
-            room = rooms[choose(panel, "Room" if sent else "My room", [f"{r['name']}, {r['detail']}" for r in rooms], f"mine-room-{group}", "room")]
+            room = rooms[choose(panel, "Room" if sent else "My room", [f"{r['name']}, {r['detail']}" for r in rooms], f"mine-room-{group}", "room", changed=own_room)]
             mine = {**room, "name": f"{my} room", "detail": f"{room['name']}, {room['beds']} sharing", "kind": "mine", "fee": True}
             rooms = [r for r in rooms if r is not room]
         else:
@@ -356,8 +409,15 @@ with st.container(key="sky"):
         shown.sort(key=lambda s: s[0]["far"] == "On campus")  # everything outside the gate comes first
         options.skyline(shown)
 
-if ready:
-    with st.container(key="ground"):
+with st.container(key="ground"):
+    if not home:
+        st.html("<p class=lead>Then we'll ask your rent, and put your place beside the other flats and the hostels.</p>")
+    elif stage == "form":
+        flat_form()
+    elif stage == "ask":
+        with st.container(key="mineform"):
+            ask(given)
+    else:
         share.buttons(message, "my-place", link_choices(way), "" if in_hostel else "The link holds the rent and bills shown here, so anyone who has it can see them.")
         st.html(
             f"<p class=small>The bright building is {'the place you were sent' if sent else 'where you live'}. Height is what one person pays for a year, with food, bills and travel. "
