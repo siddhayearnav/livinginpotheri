@@ -1,7 +1,7 @@
 """Clean the raw CSVs. It reads data/raw/ and writes data/processed/.
 
 Run from the project folder:
-    python -m srm_premium.clean
+    python -m flatorhostel.clean
 
 Nothing in data/raw/ is changed. Asking rents (listings) and actual rents (the student
 form) go to separate files and are never joined.
@@ -230,7 +230,7 @@ def report(listings, dropped, flats, students, aside) -> str:
     lines = [
         "# What the cleaning did",
         "",
-        "Written by `python -m srm_premium.clean`. These are checks, not findings.",
+        "Written by `python -m flatorhostel.clean`. These are checks, not findings.",
         "",
         "## Asking rents",
         "",
