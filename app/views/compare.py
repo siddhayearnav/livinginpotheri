@@ -31,7 +31,7 @@ with st.container(key="sky"):
     way = controls.segmented_control("Getting to campus from outside", list(options.WAYS), required=True, key="compare-way")
     rooms, flats, stanza = options.hostel_options(group), options.flat_options(options.WAYS[way]), options.stanza_options(options.WAYS[way])
     basic, ac, bed = options.usual_picks(rooms, stanza)
-    title, text = answer(basic, ac, flats[0])
+    title, text = answer(basic, ac, min(flats, key=lambda f: f["total"]))
     headline.html(f"<h1>{title}</h1><p class=lead>{text}</p>")
     shown = options.places(flats, bed, basic, ac)
     options.skyline(shown)
@@ -47,4 +47,4 @@ with st.container(key="ground"):
         "<b>Stanza Living</b> is a private hostel where you pay for one bed, with meals. <b>Campus hostels</b> belong to the university, and the fee includes the mess.</p></div>"
     )
     price_note()
-    options.details(shown, rooms, flats, stanza, basic, ac, group, way, "One student's share. Flats come first, cheapest at the front.")
+    options.details(shown, rooms, flats, stanza, basic, ac, group, way, "One student's share. The flats come first, nearest to campus at the front.")
