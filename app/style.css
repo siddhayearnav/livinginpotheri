@@ -139,6 +139,12 @@
 .house.mine .win i.lit{background:#33091f!important}
 .lots7 .street{grid-template-columns:repeat(5,minmax(0,1fr)) 104px repeat(2,minmax(0,1fr))}
 .lots7.inside .street{grid-template-columns:repeat(4,minmax(0,1fr)) 104px repeat(3,minmax(0,1fr))}
+/* One place beside another: two wide plots, with the gate where it falls between them. */
+.lots2{--gap:40px}
+.lots2 .street{justify-content:start;grid-template-columns:repeat(2,minmax(0,290px)) 118px}
+.lots2.outside1 .street{grid-template-columns:minmax(0,290px) 118px minmax(0,290px)}
+.lots2.outside0 .street{grid-template-columns:118px repeat(2,minmax(0,290px))}
+.lots6.outside5 .street{grid-template-columns:repeat(5,minmax(0,1fr)) 118px minmax(0,1fr)}
 .lots5 .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(1,minmax(0,1fr))}
 .win i{background:#ffffff1f}
 .win i.lit{background:#ffe7a0}
@@ -238,6 +244,9 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   .town{--gap:12px}
   .street,.options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 84px repeat(2,minmax(0,1fr))}
   .street:not(.options *){grid-template-columns:repeat(2,minmax(0,1fr)) 96px repeat(2,minmax(0,1fr))}
+  .lots2.options .street{grid-template-columns:repeat(2,minmax(0,1fr)) 96px}
+  .lots2.outside1 .street{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr)}
+  .lots2.outside0 .street{grid-template-columns:96px repeat(2,minmax(0,1fr))}
   .options .stand>strong{font-size:clamp(20px,2.75vw,27px)}
   .options .sign b{font-size:clamp(14px,1.75vw,17px)}
   .options .sign span{font-size:14px}
@@ -286,6 +295,8 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   .stand>strong{font-size:22px}
   .options{--air:326px;--sign:88px;--gap:14px}
   .options .street{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .options.lots2{--gap:18px}
+  .options.lots2 .street{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lots7{--gap:9px}
   .options.lots7 .street{grid-template-columns:repeat(4,minmax(0,1fr))}
   .options.lots7 .stand>strong{font-size:17.5px}
