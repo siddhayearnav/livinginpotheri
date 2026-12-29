@@ -7,7 +7,7 @@ what does living there cost? It also works out how much extra rent being near ca
 
 The site compares three shared-flat complexes with the campus hostels for every year, boys
 and girls, and Stanza Living. It
-is a comparison only and has no flats to rent out. After a short opening, its four pages are Compare, Calculator,
+is a comparison only and has no flats to rent out. Its pages are Compare, My place, Calculator,
 Areas and Method.
 
 ![The Compare page: buildings as tall as each option's yearly cost](docs/screenshots/compare-laptop.png)
@@ -68,7 +68,7 @@ it. On Mac or Linux, use `.venv/bin/python` instead, here and below.
 ## Listings stay out of this repository
 
 Single listings and form answers can point to a real home or person, so `.gitignore` keeps
-them on the project owner's computer. The repository has only the grouped results. To run
+them off GitHub. The repository has only the grouped results. To run
 `check_data`, `clean` and `analyse` yourself, copy the blank files you need from
 `data/templates/` to `data/raw/` and fill them in. `docs/data_guide.md` explains every column.
 Running `analyse` replaces the results in `data/results/`.
@@ -118,15 +118,13 @@ Run this after cleaning. It writes the results to `data/results/`; start with `r
 | `data/raw/` | The CSVs you fill in. |
 | `data/processed/` | Cleaned data, written by `clean.py`. Don't edit it. |
 | `data/results/` | Results, written by `analyse.py`. Don't edit them. |
-| `data/synthetic/` | Test data only, never used for results. |
-| `data/sources/` | The hostel fee PDFs you download. |
 | `form/` | The student form: its questions, and a script that builds it. |
 | `docs/data_guide.md` | How to fill in every column. |
 | `docs/method.md` | Every formula in plain English, and the limitations. |
 | `docs/official_sources.md` | Links to the hostel fee PDFs, and the steps for guideline values. |
 | `srm_premium/` | The Python code. `schema.py` defines every column, `check_data.py` checks, `clean.py` cleans, `premium.py` compares rents, `costs.py` compares flats with hostels, `analyse.py` runs both and `fetch_osm.py` downloads map points. |
 | `tests/` | Automated tests. |
-| `app/` | The Streamlit app. `app.py` starts it, `shared.py` holds the look and `views/` holds the opening and the four pages. |
+| `app/` | The Streamlit app. `app.py` starts it, `style.css` holds the look, `shared.py` what every page uses, `options.py` each option's cost, `visitors.py` and `feedback.py` what visitors send, and `views/` the pages. |
 | `reports/` | The one-page summary, as a PDF and the HTML it is made from. Update its numbers by hand if the results change. |
 
 ## The online copy
@@ -148,7 +146,7 @@ becomes an issue in a second, private repository, because this one is public. It
 3. In Streamlit, open the app's **Settings**, then **Secrets**, and add this line with your token:
    `feedback_token = "github_pat_..."`
 
-Never put the token in a file here. The app won't send anything if the feedback repository is public.
+To try it on your own computer, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and put the token there. That file never goes to GitHub. The app won't send anything if the feedback repository is public.
 
 ## Prices that update on their own
 
