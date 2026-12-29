@@ -3,11 +3,11 @@
 import pandas as pd
 import pytest
 
-from srm_premium import fetch_osm
-from srm_premium.check_data import check_file
-from srm_premium.clean import clean_listings, clean_survey, distance_km, main, outside_usual_range
-from srm_premium.fetch_osm import to_table
-from srm_premium.schema import FILES, SURVEY_QUESTIONS
+from flatorhostel import fetch_osm
+from flatorhostel.check_data import check_file
+from flatorhostel.clean import clean_listings, clean_survey, distance_km, main, outside_usual_range
+from flatorhostel.fetch_osm import to_table
+from flatorhostel.schema import FILES, SURVEY_QUESTIONS
 
 from .test_check_data import LISTING
 

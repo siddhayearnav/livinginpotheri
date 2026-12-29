@@ -13,8 +13,8 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
-from srm_premium.text import rupees
+from flatorhostel.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
+from flatorhostel.text import rupees
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
@@ -27,7 +27,7 @@ INPUTS = {
     "water and gas": 600, "groceries": 3000, "cook": 1500, "travel": "auto", "fare": 100, "campus_days": 20,
 }
 needs_results = pytest.mark.skipif(
-    not (ROOT / "data" / "results" / "calculator_start.csv").exists(), reason="run srm_premium.analyse first"
+    not (ROOT / "data" / "results" / "calculator_start.csv").exists(), reason="run flatorhostel.analyse first"
 )
 
 
@@ -116,16 +116,16 @@ def test_the_app_never_reads_row_level_files():
 @needs_results
 def test_an_update_does_not_break_a_running_app(tmp_path):
     """The host swaps the files under a running app, so a page may need a function its old module lacks."""
-    for folder in ("app", "srm_premium", "data", "docs"):
+    for folder in ("app", "flatorhostel", "data", "docs"):
         shutil.copytree(ROOT / folder, tmp_path / folder)
     script = """
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 app = AppTest.from_file("app/app.py", default_timeout=60).run().switch_page("views/method.py").run()
 assert not app.exception
-module, page = Path("srm_premium/text.py"), Path("app/views/method.py")
+module, page = Path("flatorhostel/text.py"), Path("app/views/method.py")
 module.write_text(module.read_text(encoding="utf-8") + "\\ndef added():\\n    return 'new code'\\n", encoding="utf-8")
-page.write_text(page.read_text(encoding="utf-8") + "\\nfrom srm_premium import text\\nst.markdown(text.added())\\n", encoding="utf-8")
+page.write_text(page.read_text(encoding="utf-8") + "\\nfrom flatorhostel import text\\nst.markdown(text.added())\\n", encoding="utf-8")
 app.run()
 assert not app.exception, app.exception
 assert any(item.value == "new code" for item in app.markdown)

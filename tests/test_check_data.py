@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from srm_premium.check_data import ROOT, check_file, main, read_csv
-from srm_premium.schema import FILES, SURVEY_QUESTIONS
+from flatorhostel.check_data import ROOT, check_file, main, read_csv
+from flatorhostel.schema import FILES, SURVEY_QUESTIONS
 
 LISTING = {
     "listing_id": "SYNTHETIC-1",

@@ -6,13 +6,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from srm_premium import analyse, clean
-from srm_premium.check_data import ROOT
-from srm_premium.costs import FlatCost, assumption_values, compare, flat_cost, place_cost, verdict
-from srm_premium.premium import (
+from flatorhostel import analyse, clean
+from flatorhostel.check_data import ROOT
+from flatorhostel.costs import FlatCost, assumption_values, compare, flat_cost, place_cost, verdict
+from flatorhostel.premium import (
     distance_model, fit_premium, guideline_comparison, rent_groups, typical_flat,
 )
-from srm_premium.schema import FILES
+from flatorhostel.schema import FILES
 
 from .test_check_data import LISTING
 
