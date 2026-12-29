@@ -4,6 +4,7 @@ from base64 import b64encode
 
 import streamlit as st
 
+from gate import with_fences
 from places import ABOUT, HOMES, SHORT
 from shared import LIT, LOOKS, price_note
 
@@ -35,13 +36,13 @@ def picture(shapes: str, kind: str, words: str = "") -> str:
     return f"<img class={kind} src='data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}' alt='{words}'>"
 
 
-def street(paint: dict[str, str]) -> str:
+def street(name: str) -> str:
+    paint = LOOKS[name]
     back = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{paint['haze']}'/>" for x, w, h in BACK)
     front = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{paint[c]}'/>{windows(x, w, h)}" for x, w, h, c in FRONT)
     stars = "".join(f"<circle cx='{(i * 397) % 2600 - 480}' cy='{(i * 53) % 150 + 6}' r='{1.6 + i % 3 * .7:.1f}' fill='#fff3e6'/>" for i in range(46))
     return (
-        f"{stars if paint is LOOKS['night'] else ''}<circle cx='760' cy='206' r='124' fill='{paint['sun']}'/>{back}{front}"
-        f"<path d='M696 {GROUND}v-104h128v104h-20v-82h-88v82z' fill='{paint['line']}'/>"
+        f"{stars if name == 'night' else ''}<circle cx='760' cy='206' r='124' fill='{paint['sun']}'/>{back}{front}{with_fences(name)}"
         f"<rect x='-3000' y='{GROUND}' width='8000' height='70' fill='{paint['ground']}'/><rect x='-3000' y='{GROUND + 54}' width='8000' height='6' fill='{paint['line']}'/>"
     )
 
@@ -53,7 +54,7 @@ def drawing() -> str:
     )
     coaches = "".join(f"<g transform='translate({520 + 200 * i},{GROUND + 14})'>{coach}</g>" for i in range(3))
     words = "Flats and hostels on either side of the campus gate, with a train passing"
-    return f"<div class=view>{picture(street(LOOKS['day']), 'day', words)}{picture(street(LOOKS['night']), 'night')}{picture(coaches, 'train')}</div>"
+    return f"<div class=view>{picture(street('day'), 'day', words)}{picture(street('night'), 'night')}{picture(coaches, 'train')}</div>"
 
 
 def next_look() -> None:
