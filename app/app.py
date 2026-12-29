@@ -5,13 +5,15 @@
 
 import sys
 from importlib import import_module
+from os import scandir
 from pathlib import Path
 from threading import Lock
 
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = (ROOT / "app", ROOT / "flatorhostel")
+CODE = (ROOT / "app", ROOT / "app" / "views", ROOT / "flatorhostel")
+KEPT = ("compare-", "calc-", "areas-", "mine-against", "mine-way")  # controls that keep their choice while another page is open
 
 
 @st.cache_resource
@@ -26,7 +28,7 @@ def reload_after_update() -> None:
     The host pulls each GitHub push into the running app. It reads the page files again but keeps
     old imported modules, so a page can call a function that the old module doesn't have.
     """
-    version = sorted((str(path), path.stat().st_mtime_ns) for folder in CODE for path in [*folder.rglob("*.py"), *folder.rglob("*.css")])
+    version = sorted((file.path, file.stat().st_mtime_ns) for folder in CODE for file in scandir(folder) if file.name.endswith((".py", ".css")))
     if loaded()["version"] == version:
         return
     for name, module in list(sys.modules.items()):
@@ -41,6 +43,9 @@ with loaded()["lock"]:  # one visitor at a time, so nobody imports a module whil
     feedback, shared = import_module("feedback"), import_module("shared")
     for name in ("gate", "options", "share", "train", "visitors"):
         import_module(name)
+
+for key in [str(key) for key in st.session_state if str(key).startswith(KEPT)]:
+    st.session_state[key] = st.session_state[key]  # Streamlit forgets a control when its page closes, unless its value is set again
 
 st.set_page_config(page_title=shared.TITLE, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
 st.html(f"<style>{shared.STYLE}</style>")
