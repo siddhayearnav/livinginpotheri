@@ -413,11 +413,21 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
 .st-key-train button{width:100%;height:max(44px,calc(clamp(130px,35vh,340px)*.15));min-height:0;background:none!important;border:0!important;color:#0000}
 .st-key-train button p{color:#0000;font-size:1px}
 .st-key-train button:focus-visible{outline:3px solid #ffe7a0;outline-offset:-3px}
-.view .train{transition:translate .25s}
+/* On a phone the train is wider than the screen, so it moves right until its front shows. */
+.view .train{--front:.83;position:relative;left:max(0px,calc(58px - 50vw + clamp(130px,35vh,340px)*var(--front)));height:100%;aspect-ratio:2634/360;transform-origin:50% 98%;transition:translate .25s,scale .1s}
+.view .train.night{--front:.91;opacity:1}
+.view .train.going{visibility:hidden}
+.view .train img{position:absolute;transform-origin:50% 100%}
+.view .train :is(.honk,.lines),.view .train.day .beam{opacity:0}
+.view .train .beam{transform-origin:100% 50%;opacity:.7}
+.view .train .glow{transform-origin:50% 50%;opacity:.35}
+.view .train .honk{transform-origin:100% 100%}
+.view .train .lines{transform-origin:0 50%}
+.view .train .one{transform-origin:100% 100%}
 .st-key-home:has(.st-key-train button:hover) .train{translate:0 -4px}
 /* Movement. A page's content rises in, buildings grow from their last height, and choices fade. Off for anyone who asks for less motion. */
 @media(prefers-reduced-motion:no-preference){
-  :root{transition:--sky .9s .9s,--ink .9s .9s,--on-ink .9s .9s,--ground .9s .9s,--line .9s .9s,--flat .9s .9s,--hostel .9s .9s,--stanza .9s .9s,--sun .9s .9s,--night .9s .9s}
+  :root{transition:--sky .9s 1.9s,--ink .9s 1.9s,--on-ink .9s 1.9s,--ground .9s 1.9s,--line .9s 1.9s,--flat .9s 1.9s,--hostel .9s 1.9s,--stanza .9s 1.9s,--sun .9s 1.9s,--night .9s 1.9s}
   .view .train{animation:var(--train) 4s backwards}
   @keyframes arrive{from{transform:translateX(65%);animation-timing-function:cubic-bezier(.16,.8,.3,1)}}
   .st-key-sky>*,.st-key-ground>*,.st-key-home>*,.st-key-homenote>*{animation:var(--enter) .5s cubic-bezier(.2,.8,.2,1) backwards}
