@@ -348,8 +348,8 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
 .st-key-mineform,.st-key-minenotes{--ink:#33091f;--on-ink:#fff;color:#33091f}
 .view .night{opacity:var(--night)}
 /* The train is drawn in the picture, and this clear button lies over it. */
-.st-key-train{position:absolute!important;z-index:2;left:50%;bottom:0;transform:translateX(-50%);width:min(100vw,calc(clamp(130px,35vh,340px)*1.68))!important}
-.st-key-train :is(.stButton,[data-testid=stTooltipHoverTarget]){width:100%!important}
+.st-key-train{position:absolute!important;z-index:2;left:50%;bottom:0;transform:translateX(-50%);width:min(100vw,calc(clamp(130px,35vh,340px)*1.68))!important;max-width:none!important}
+.st-key-train :is([data-testid=stElementContainer],.stButton,[data-testid=stTooltipHoverTarget]){width:100%!important}
 .st-key-train button{width:100%;height:max(44px,calc(clamp(130px,35vh,340px)*.15));min-height:0;background:none!important;border:0!important;color:#0000}
 .st-key-train button p{color:#0000;font-size:1px}
 .st-key-train button:focus-visible{outline:3px solid #ffe7a0;outline-offset:-3px}
