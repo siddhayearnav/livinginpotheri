@@ -1,7 +1,5 @@
 """My place: what a student pays where they live now, beside every other option."""
 
-from base64 import b64encode
-
 import streamlit as st
 
 import feedback
@@ -11,6 +9,7 @@ import visitors
 from options import money
 from places import ABOUT, HOMES, HOSTEL, OTHER, SHORT
 from shared import hostel_group, price_note, rupees
+from svg import as_picture, panes
 from flatorhostel.costs import which_is_cheaper
 
 SIZES = {"Estancia": {"2": 2, "3": 3}, "DCC Aishwarya": {"2": 2, "3": 3}}  # an Abode flat is always 2.75
@@ -123,13 +122,13 @@ def building(place: str) -> str:
     height, kind, rows, columns, _ = STREET[place]
     lights = 4 if place == home else 1
     wide, tall = columns * 26 + 6, rows * 20 + 8
-    panes = "".join(
-        f"<rect x='{8 + 26 * i}' y='{8 + 20 * j}' width='16' height='12' fill='{'#ffe7a0' if ((j * columns + i) * 7 + 3) % 11 < lights else '#ffffff24'}'/>"
-        for j in range(rows) for i in range(columns)
-    )
-    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {wide} {tall}' preserveAspectRatio='none'>{panes}</svg>"
+    spots = {True: [], False: []}
+    for j in range(rows):
+        for i in range(columns):
+            spots[((j * columns + i) * 7 + 3) % 11 < lights].append((8 + 26 * i, 8 + 20 * j))
+    drawn = as_picture(panes(spots[True], 16, 12, "#ffe7a0") + panes(spots[False], 16, 12, "#ffffff24"), f"0 0 {wide} {tall}", " preserveAspectRatio='none'")
     return (
-        f".st-key-live-{share.slug(place)}{{--tall:{height}px;--paint:var(--{kind});--panes:url(data:image/svg+xml;base64,{b64encode(svg.encode()).decode()})"
+        f".st-key-live-{share.slug(place)}{{--tall:{height}px;--paint:var(--{kind});--panes:url(\"{drawn}\")"
         + (";--on:1;--name:#ffe7a0;--edge:5px;--tag:'You live here';--short:'Home'" if place == home else "") + "}"
     )
 
@@ -190,6 +189,7 @@ def flat_form() -> None:
                 kept[home]["stage"] = "ask" if doubt(kept[home]) else "done"
                 if kept[home]["stage"] == "done":
                     kept[home]["notes"] = add_to_site(kept[home])
+                st.session_state["to_top"] = True
                 st.rerun()
             st.error("Fill in how many of you share it and the rent, then press the button again.")
 
@@ -348,6 +348,8 @@ with st.container(key="sky"):
                 with st.container(key="summary", horizontal=True, vertical_alignment="center"):
                     st.html(f"<p><b>{rupees(given['rent'])} a month</b> for {whose}, {given['people']} sharing</p>")
                     st.button("Change my numbers", on_click=edit)
+    if st.session_state.pop("to_top", False):  # the form was longer than the answer, so a phone would be left halfway down the page
+        st.html("<script>document.querySelector('[data-testid=stMain]').scrollTo(0, 0)</script>", unsafe_allow_javascript=True)
     if ready and given.get("notes"):
         with st.container(key="minenotes"):
             for kind, text in given["notes"]:
