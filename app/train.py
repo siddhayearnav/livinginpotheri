@@ -1,6 +1,8 @@
 """The two trains on the opening page: a boxy yellow local by day and a sleek express by night. Tapping one sends it off, and the other comes in."""
 
-from base64 import b64encode
+from functools import cache
+
+from svg import as_picture
 
 TRACK = 314  # where the coaches' roofs sit in the street's drawing, which is 2634 by 360 and starts at -500
 SECONDS = 5.4
@@ -10,9 +12,8 @@ PEARL, SHADE, GLASS, CORAL, ICE = "#f4f0ff", "#c3b8ee", "#17103f", "#ff5f7e", "#
 
 def part(kind: str, x: float, y: float, width: float, height: float, shapes: str) -> str:
     """One piece of a train as its own picture, placed on the street, so that it can move by itself."""
-    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}'>{shapes}</svg>"
     place = f"left:{(x + 500) / 26.34:.3f}%;top:{y / 3.6:.3f}%;width:{width / 26.34:.3f}%;height:{height / 3.6:.3f}%"
-    return f"<img class='{kind}' style='{place}' src='data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}' alt=''>"
+    return f'<img class="{kind}" style="{place}" src="{as_picture(shapes, f"0 0 {width} {height}")}" alt="">'
 
 
 def fade(name: str, colour: str, left: float, right: float) -> str:
@@ -63,6 +64,7 @@ def express() -> str:
     )
 
 
+@cache
 def trains(look: str) -> str:
     """This look's train standing at the gate, and the other one, which only shows while it leaves."""
     other = "day" if look == "night" else "night"
