@@ -1,6 +1,6 @@
 # Results
 
-Written by `python -m srm_premium.analyse`. `docs/method.md` explains every formula.
+Written by `python -m flatorhostel.analyse`. `docs/method.md` explains every formula.
 Rents are asking rents from listings, unless a line says otherwise.
 
 ## The premium near campus
