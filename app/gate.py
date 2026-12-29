@@ -1,7 +1,9 @@
 """The campus gate: a stone arch by day and by night, for the opening's street and the plots on Compare, My place and Areas."""
 
-from base64 import b64encode
+from functools import cache
 from math import cos, pi, sin
+
+from svg import as_picture
 
 COLOURS = {
     "day": {"stone": "#8a2b48", "edge": "#c9566a", "shade": "#4d1030", "iron": "#33091f", "gold": "#ffe7a0", "glow": 0},
@@ -73,7 +75,7 @@ def with_fences(look: str) -> str:
     return fence(612, COLOURS[look]) + fence(850, COLOURS[look]) + gate(look)
 
 
+@cache
 def small(look: str) -> str:
     """The gate as a picture of its own, for a plot on a street of buildings."""
-    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='660 118 212 182'>{gate(look)}</svg>"
-    return f"<img class={look} src='data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}' alt=''>"
+    return f'<img class={look} src="{as_picture(gate(look), "660 118 212 182")}" alt="">'
