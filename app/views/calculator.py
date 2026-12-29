@@ -2,35 +2,34 @@
 
 from html import escape
 
-import altair as alt
 import pandas as pd
 import streamlit as st
 
+from options import fee_rows, fees
 from places import SHORT
-from shared import LIT, SKY, electricity_note, footer, grow, hostel_group, look, plain_table, price_note, rupees, table
+from shared import SKY, electricity_note, footer, grow, hostel_group, plain_table, price_note, rupees, table
+from svg import as_picture
 from flatorhostel.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 from visitors import current_furnishing, current_starts
 
 OTHER = "Another flat"
-starts = pd.DataFrame(current_starts()).set_index("society")
+starts = {row["society"]: row for row in current_starts()}
 assumed = table("assumptions.csv").set_index("name")["value"]
 furnishing_rents = current_furnishing()
 LEVELS = {"Not sure": None, "Semi": "semi", "Partially": "partially", "Fully": "fully"}
-fees = table("hostel_fees.csv")
-fees = fees[fees["checked_against_pdf"] == "yes"]
 private = table("private_hostels.csv").sort_values("price_per_bed_month_inr").to_dict("records")
 
 
 def start(name: str):
     """The number a box opens with, or None when nobody has given one."""
     if society == OTHER:
-        return None if name not in ("wifi", "water and gas", "petrol", "groceries") else float(starts[name].iloc[0])
+        return None if name not in ("wifi", "water and gas", "petrol", "groceries") else float(next(iter(starts.values()))[name])
     if level and name in ("rent_flat", "deposit_flat"):
         value = furnishing_rents[society, level][name]
         return None if pd.isna(value) else float(value)
-    value = starts.at[society, name]
+    value = starts[society][name]
     for end_ in ("flat", "place"):  # the project hides any figure that rests on fewer than 5 rents
-        if name in (f"rent_{end_}", f"deposit_{end_}") and starts.at[society, f"n_{end_}s"] < 5:
+        if name in (f"rent_{end_}", f"deposit_{end_}") and starts[society][f"n_{end_}s"] < 5:
             return None
     return None if pd.isna(value) else float(value)
 
@@ -66,7 +65,7 @@ with inputs:
     against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True, key="calc-against")
     stanza = against == "Stanza Living"
     group = hostel_group("calculator", st, st, fees["student_group"].unique())
-    rooms = fees[fees["student_group"] == group].sort_values("total_inr").to_dict("records")
+    rooms = fee_rows(group)
     ac_first = next((i for i, r in enumerate(rooms) if r["ac"] == "yes" and r["washroom"] == "attached"), 0)
     if stanza:
         bed = private[st.selectbox("Stanza Living room", range(len(private)), format_func=lambda i: bed_name(private[i]), index=next((i for i, r in enumerate(private) if r["society"] == "Abode Valley"), 0), key="calc-bed")]
@@ -141,7 +140,7 @@ with inputs:
                 bed_fare = 0
                 if travel == "auto":
                     bed_fare = st.number_input(
-                        "Auto from Stanza, one way", 0, None, int(starts.at["Abode Valley", "fare"]) if in_abode else None, 10,
+                        "Auto from Stanza, one way", 0, None, int(starts["Abode Valley"]["fare"]) if in_abode else None, 10,
                         placeholder="fill this in", key=f"calc-bed-fare-{bed['residence']}",
                     )
                 elif travel == "petrol":
@@ -213,8 +212,8 @@ with answer:
 
 share = lambda items: sum(cost.shared.get(item, (0,))[0] for item in items) / people + sum(cost.personal.get(item, (0,))[0] for item in items)  # noqa: E731
 mine_floors = {
-    "Rent": share(["rent", "interest lost on deposit", "maintenance"]), "Bills and maid": share(["electricity", "wifi", "water and gas", "maid"]),
-    "Food and cook": share(["groceries", "cook"]), "Travel": share(["travel"]),
+    "Rent": share(["rent", "interest lost on deposit", "maintenance"]), "Bills, maid": share(["electricity", "wifi", "water and gas", "maid"]),
+    "Food, cook": share(["groceries", "cook"]), "Travel": share(["travel"]),
 }
 if stanza:
     paid = {item: value[0] for group_ in (bed_cost.shared, bed_cost.personal) for item, value in group_.items()}
@@ -245,6 +244,28 @@ def building(name: str, total: float, month: float | None, floors: dict, missing
     plus = "+" if missing else ""
     monthly = f"{rupees(month)}{plus} a month" if month is not None else "one fee for the year"
     return f"<div class='b {kind}'><strong>{rupees(total)}{plus}</strong><em>{monthly}</em><div class='floors{first}'>{rows}</div><b>{escape(name)}</b></div>"
+
+
+def sharing_chart(shares: dict[int, float], people: int, hostel: float, rule: str) -> str:
+    """One person's cost for each number of people, as a line with a dot for each, and the hostel as a dashed line across."""
+    first, most = min(shares), max(shares)
+    top = max(*shares.values(), hostel) * 1.04
+    step = next((s for s in (25_000, 50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000, 5_000_000) if top / s <= 6), top)
+    across = lambda p: (p - first + .5) / (most - first + 1) * 100  # noqa: E731
+    up = lambda value: value / top * 100  # noqa: E731
+    grid = "".join(f"<s style='bottom:{up(i * step):.2f}%'><em>₹{i * step / 100000:g} lakh</em></s>" for i in range(int(top / step) + 1))
+    points = " ".join(f"{across(p):.2f},{100 - up(value):.2f}" for p, value in shares.items())
+    line = as_picture(f"<polyline points='{points}' fill='none' stroke='{SKY}' stroke-width='2' vector-effect='non-scaling-stroke'/>", "0 0 100 100", " preserveAspectRatio='none'")
+    dots = "".join(
+        f"<i class='{'you ' if p == people else ''}{'left' if across(p) > 70 else ''}' tabindex=0 style='left:{across(p):.2f}%;bottom:{up(value):.2f}%' data-say='{p} {'person' if p == 1 else 'people'}: {rupees(value)} each'>"
+        + (f"<b>{rupees(value)}</b>" if p == people else "") + "</i>" for p, value in shares.items()
+    )
+    names = "".join(f"<span>{p}</span>" for p in range(first, most + 1))
+    said = f"Cost for each person, from {rupees(shares[first])} with {first} to {rupees(shares[most])} with {most}. {rule}."
+    return (
+        f"<div class=sharing role=group aria-label='{escape(said)}'><div class=plot>{grid}<img src=\"{line}\" alt=''>"
+        f"<u style='bottom:{up(hostel):.2f}%'><em>{escape(rule)}</em></u>{dots}</div><div class=under>{names}</div><p>People in the flat</p></div>"
+    )
 
 
 with buildings:
@@ -278,27 +299,9 @@ with ground:
     if not mine:
         st.header("What each extra flatmate saves")
         most = min(15, max(8, people + 1, (needed or 0) + 1))
-        line = pd.DataFrame({"People": range(1, most + 1)})
-        line["Cost"] = [cost.per_person(p)[0] for p in line["People"]]
-        line["Your share"] = line["Cost"].map(rupees)
-        line["You"] = line["People"] == people
-        top = float(line["Cost"].iloc[1]) * 1.05
-        shown = line[line["Cost"] <= max(top, hostel * 1.1)]
-        x = alt.X("People:O", title="People in the flat", axis=alt.Axis(labelAngle=0))
-        y = alt.Y("Cost:Q", title=None, axis=alt.Axis(labelExpr="'₹' + format(datum.value / 100000, '~f') + ' lakh'", tickCount=5), scale=alt.Scale(domainMin=0))
-        base = alt.Chart(shown)
-        rule = alt.Chart(pd.DataFrame({"Cost": [hostel], "label": [f"{hostel_name} {rupees(hostel)}{'+' if hostel_missing else ''}"]}))
-        chart = (
-            base.mark_line(color=SKY, strokeWidth=2).encode(x=x, y=y)
-            + rule.mark_rule(color='#ffffff', strokeDash=[6, 4], strokeWidth=1.5).encode(y="Cost:Q")
-            + rule.mark_text(align="right", dy=-9, x="width", fontSize=14, fontWeight=600, color='#ffffff').encode(y="Cost:Q", text="label:N")
-            + base.mark_circle(opacity=1, stroke=look()["ground"], strokeWidth=2).encode(
-                x=x, y=y, tooltip=["People", "Your share"],
-                color=alt.condition("datum.You", alt.value(LIT), alt.value(SKY)), size=alt.condition("datum.You", alt.value(260), alt.value(110)),
-            )
-            + base.transform_filter("datum.You").mark_text(dy=24, fontSize=15, fontWeight=800, color='#ffffff').encode(x=x, y=y, text="Your share:N")
-        ).properties(height=300, usermeta={"embedOptions": {"renderer": "svg"}}).configure(font="Anek Tamil", background=look()["ground"]).configure_axis(labelFontSize=14, titleFontSize=14, labelColor="#ffd9c9", titleColor="#ffd9c9", gridColor="#65304f", domainColor="#8d5f78", ticks=False, labelPadding=8).configure_view(strokeWidth=0)
-        st.altair_chart(chart, theme=None, width="stretch")
+        shares = {p: cost.per_person(p)[0] for p in range(1, most + 1)}
+        rule = f"{hostel_name} {rupees(hostel)}{'+' if hostel_missing else ''}"
+        st.html(sharing_chart({p: value for p, value in shares.items() if value <= max(shares[2] * 1.05, hostel * 1.1) or p == people}, people, hostel, rule))
         st.caption("The bright dot is your flat. Bills are kept the same as people join, though more people do use more power.")
 
     st.header("What Stanza Living charges")
