@@ -2,6 +2,6 @@ society,lat,lon,source,date_looked_up
 Abode Valley,12.8159372,80.0403386,"OpenStreetMap (R Block, the only part on the map)",2026-12-26
 Estancia,12.8270634,80.0507270,OpenStreetMap,2026-12-26
 SIS Safaa,12.8536448,80.0685820,OpenStreetMap (named Safaa Apartments),2026-12-26
-DCC Aishwarya,12.82155,80.02595,"Mouse position in the project owner's map screenshot, approximate",2026-12-26
-VGN Southern Avenue,12.82168,80.02454,"Mouse position in the project owner's map screenshot, approximate",2026-12-26
-Travancore Residency,12.82208,80.02681,"Mouse position in the project owner's map screenshot, approximate",2026-12-26
+DCC Aishwarya,12.82155,80.02595,"Read from a map, approximate",2026-12-26
+VGN Southern Avenue,12.82168,80.02454,"Read from a map, approximate",2026-12-26
+Travancore Residency,12.82208,80.02681,"Read from a map, approximate",2026-12-26
