@@ -364,6 +364,7 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   [data-testid=stForm] [data-testid=stHorizontalBlock]{row-gap:22px}
   .st-key-live{--air:246px;--sign:92px;gap:0 8px}
   .st-key-live button>*{padding-top:14px}
+  .st-key-live button::after{content:var(--short,none);font-size:14px;padding:5px 9px} /* the longer words would run behind the next building */
   .st-key-live button strong{font-size:min(15px,3.9vw)}
   .st-key-live button p{font-size:min(13px,3.4vw);line-height:1.2}
   .st-key-ground [data-testid=stFormSubmitButton],.st-key-ground [data-testid=stFormSubmitButton] button{width:100%}
