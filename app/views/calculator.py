@@ -39,7 +39,7 @@ def amount(label: str, name: str, step: int = 100, help: str | None = None, valu
     first = start(name) if value == "start" else value
     return st.number_input(
         label, min_value=0, value=None if first is None else round(first), step=step,
-        placeholder="fill this in", key=f"{society}-{basis}-{level + '-' if level else ''}{name}", help=help,
+        placeholder="fill this in", key=f"calc-{society}-{basis}-{level + '-' if level else ''}{name}", help=help,
     )
 
 
@@ -62,35 +62,35 @@ inputs = left_side.container(key="boxes")
 buildings = right_side.container(key="buildings")
 
 with inputs:
-    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, "Other"))
-    against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True)
+    society = st.segmented_control("Where is the flat?", ["Abode Valley", "Estancia", "DCC Aishwarya", OTHER], default="Abode Valley", required=True, format_func=lambda s: SHORT.get(s, "Other"), key="calc-society")
+    against = st.segmented_control("Compare it with", ["A campus hostel", "Stanza Living"], default="A campus hostel", required=True, key="calc-against")
     stanza = against == "Stanza Living"
     group = hostel_group("calculator", st, st, fees["student_group"].unique())
     rooms = fees[fees["student_group"] == group].sort_values("total_inr").to_dict("records")
     ac_first = next((i for i, r in enumerate(rooms) if r["ac"] == "yes" and r["washroom"] == "attached"), 0)
     if stanza:
-        bed = private[st.selectbox("Stanza Living room", range(len(private)), format_func=lambda i: bed_name(private[i]), index=next((i for i, r in enumerate(private) if r["society"] == "Abode Valley"), 0))]
-    room = None if stanza else rooms[st.selectbox("Hostel room", range(len(rooms)), index=ac_first, format_func=lambda i: room_name(rooms[i]), key=f"room-{group}")]
+        bed = private[st.selectbox("Stanza Living room", range(len(private)), format_func=lambda i: bed_name(private[i]), index=next((i for i, r in enumerate(private) if r["society"] == "Abode Valley"), 0), key="calc-bed")]
+    room = None if stanza else rooms[st.selectbox("Hostel room", range(len(rooms)), index=ac_first, format_func=lambda i: room_name(rooms[i]), key=f"calc-room-{group}")]
 
-    basis = st.segmented_control("The rent I know is for", ["the whole flat", "just my place"], default="the whole flat", required=True)
+    basis = st.segmented_control("The rent I know is for", ["the whole flat", "just my place"], default="the whole flat", required=True, key="calc-basis")
     mine = basis == "just my place"
     end = "place" if mine else "flat"
     level = None
     if not mine and any(society == known for known, _ in furnishing_rents):
-        level = LEVELS[st.segmented_control("How furnished is it?", list(LEVELS), default="Not sure", required=True, key=f"{society}-furnishing")]
+        level = LEVELS[st.segmented_control("How furnished is it?", list(LEVELS), default="Not sure", required=True, key=f"calc-{society}-furnishing")]
         st.caption("Semi is just an AC. Partially adds a fridge, bed frames and some other furniture. Fully has everything.")
     left, right = st.columns(2)
     with left:
         rent = amount("Rent a month" if not mine else "My rent a month", f"rent_{end}", 500)
     with right:
         people = st.number_input(
-            "People, counting you", 1, 15, None if start("people") is None else int(start("people")), key=f"{society}-people", placeholder="fill this in"
+            "People, counting you", 1, 15, None if start("people") is None else int(start("people")), key=f"calc-{society}-people", placeholder="fill this in"
         )
     if society != OTHER and start(f"rent_{end}") is not None:
         st.caption(f"{rupees(start(f'rent_{end}'))} is the middle rent we found for {'one place' if mine else f'a whole flat, {level} furnished' if level else 'a whole flat'}. Change it to yours.")
     elif level:
         st.caption(f"We don't have enough rents for an {SHORT[society]} flat that's {level} furnished yet. Put in the rent you were told.")
-    travel_name = st.segmented_control("Getting to campus", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True)
+    travel_name = st.segmented_control("Getting to campus", ["Auto, alone", "Own vehicle", "Walk"], default="Auto, alone", required=True, key="calc-way")
     travel = {"Auto, alone": "auto", "Own vehicle": "petrol", "Walk": "walk"}[travel_name]
     left, right = st.columns(2)
     days = 0
@@ -103,7 +103,7 @@ with inputs:
             fare = 0
     with right:
         if travel == "auto":
-            days = st.number_input("Days on campus a month", 0, 31, int(assumed["campus_days_per_month"]))
+            days = st.number_input("Days on campus a month", 0, 31, int(assumed["campus_days_per_month"]), key="calc-days")
 
     with st.expander("Food, help and bills"):
         left, right = st.columns(2)
@@ -125,24 +125,24 @@ with inputs:
         with left:
             deposit = amount("Deposit" if not mine else "My deposit", f"deposit_{end}", 5000)
             maintenance = amount("Maintenance a month, whole flat", "maintenance", 100, value=0)
-            rate = st.number_input("Bank interest rate, %", 0.0, 15.0, float(assumed["deposit_interest_rate"]), 0.25)
+            rate = st.number_input("Bank interest rate, %", 0.0, 15.0, float(assumed["deposit_interest_rate"]), 0.25, key="calc-rate")
         with right:
-            rent_months = st.number_input("Months of rent you pay", 1, 12, int(assumed["rent_months_per_year"]))
-            months = st.number_input("Months you live there", 1, 12, int(assumed["months_compared"]), help="An estimate of the university's academic year.")
+            rent_months = st.number_input("Months of rent you pay", 1, 12, int(assumed["rent_months_per_year"]), key="calc-rent-months")
+            months = st.number_input("Months you live there", 1, 12, int(assumed["months_compared"]), key="calc-months", help="An estimate of the university's academic year.")
         st.caption("You get the deposit back, so only the interest it would have earned counts.")
     if stanza:
         with st.expander("Stanza Living's extras", expanded=True):
             left, right = st.columns(2)
             in_abode = bed["society"] == "Abode Valley"
             with left:
-                bed_power = st.number_input("Electricity a month, my share", 0, None, None, 100, placeholder="fill this in", key="bed-power")
-                bed_deposit = st.number_input("Stanza deposit", 0, None, None, 1000, placeholder="fill this in", key="bed-deposit")
+                bed_power = st.number_input("Electricity a month, my share", 0, None, None, 100, placeholder="fill this in", key="calc-bed-power")
+                bed_deposit = st.number_input("Stanza deposit", 0, None, None, 1000, placeholder="fill this in", key="calc-bed-deposit")
             with right:
                 bed_fare = 0
                 if travel == "auto":
                     bed_fare = st.number_input(
                         "Auto from Stanza, one way", 0, None, int(starts.at["Abode Valley", "fare"]) if in_abode else None, 10,
-                        placeholder="fill this in", key=f"bed-fare-{bed['residence']}",
+                        placeholder="fill this in", key=f"calc-bed-fare-{bed['residence']}",
                     )
                 elif travel == "petrol":
                     bed_fare = fare
