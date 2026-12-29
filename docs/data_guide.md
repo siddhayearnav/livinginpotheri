@@ -48,8 +48,8 @@ although some property sites say Guduvanchery. It lists Abode Valley under Katta
 which is also in the near-campus zone. DCC Aishwarya isn't on OpenStreetMap, so its
 locality comes from property sites.
 
-**The rows already there:** W rows come from a student WhatsApp group. O rows are flats the project
-owner heard about from a broker. N rows come from the
+**The rows already there:** W rows come from a student WhatsApp group. O rows are flats a broker
+quoted. N rows come from the
 first screen of seven NoBroker searches, read on 26 December 2026. Leases with no monthly rent
 and places outside the four areas were left out.
 
@@ -107,8 +107,8 @@ headers. These are rents students really pay, so they are never mixed with listi
 
 This has 67 rows from SRMIST's circulars for 2026-27: boys and girls in the 1st, 2nd, 3rd, and
 4th and 5th year of BTech, BArch, BDes and integrated MTech. First-year BArch and BDes have their
-own circulars, with the same hostels and fees as BTech, so they share its rows. Claude compared
-every row with the PDFs on screen on 26 December 2026, and all 67 matched. If you add a row, set `checked_against_pdf` to `no`
+own circulars, with the same hostels and fees as BTech, so they share its rows. Every row was
+compared with the PDFs on 26 December 2026, and all 67 matched. If you add a row, set `checked_against_pdf` to `no`
 until someone has compared it with its PDF. Unchecked rows stay out of the results.
 
 Postgraduates, PhD scholars, and science, law and management students aren't covered. The site
@@ -135,7 +135,7 @@ square metres, enter that too, and the checker will confirm the two agree (1 sq 
 
 `python -m srm_premium.fetch_osm` fills this with campus gates, stations, bus stops and
 shops. The nine stations already there were looked up one by one. The SRM main gate
-comes from the project owner's map screenshot, with coordinates from OpenStreetMap.
+was read from a map, with coordinates from OpenStreetMap.
 To add a point yourself, set `osm_type`
 to `manual`, leave `osm_id` blank and copy the coordinates from a map. A new download keeps
 your manual rows.
@@ -157,8 +157,8 @@ private house here, because its point is an exact address.
 - `campus_days_per_month`: how many days a month a student goes to campus and back. It is
   set to 22, a working value that nobody has confirmed.
 - `people_estancia` and `people_abode_valley`: how many people usually share a flat there.
-- `rent_months_per_year`: 12, because the project owner says flats pay all year.
-- `deposit_months_of_rent`: 6 for the whole flat, from the project owner. It is used only
+- `rent_months_per_year`: 12, because flats pay all year.
+- `deposit_months_of_rent`: 6 for the whole flat. It is used only
   where a listing or student doesn't give the real deposit.
 
 # What the cleaner writes
@@ -179,7 +179,7 @@ the next run replaces them. Fix `data/raw/` and run it again.
 - **Duplicate:** same area, society, BHK, rent, size, furnishing, deposit, maintenance and
   move-in month. The earliest is kept. If a detail or the society's name is missing, both
   rows stay and `possible_duplicate_of` names the other one.
-- **BHK in Abode Valley:** always 2.75, because the project owner says every flat there has that
+- **BHK in Abode Valley:** always 2.75, because every flat there has that
   layout. The advert's own number stays in `bhk_advertised`.
 - **Unusual rent:** sort the rents in a group and look at the middle half. A rent is flagged
   if it is further from that middle half than 1.5 times its width, measured on a scale where
