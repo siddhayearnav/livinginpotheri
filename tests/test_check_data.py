@@ -1,4 +1,4 @@
-"""Stage 1 tests. Every record made here is SYNTHETIC and lives in a temporary folder."""
+"""Tests for the data checker. Every record made here is SYNTHETIC and lives in a temporary folder."""
 
 import csv
 from datetime import datetime, timedelta
