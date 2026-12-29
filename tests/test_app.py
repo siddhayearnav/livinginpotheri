@@ -346,3 +346,20 @@ def test_choices_are_still_there_after_visiting_another_page():
         app.switch_page("views/method.py").run().switch_page(page).run()
         assert not app.exception
         assert {key: app.segmented_control(key=key).value for key in wanted} == wanted
+
+
+def test_pages_stay_light():
+    """Fonts and drawings travel with the page, so keep them small enough for a phone on mobile data."""
+    sizes = {file.name: file.stat().st_size for file in (APP / "static").glob("*.woff2")}
+    assert sum(sizes.values()) < 60_000, sizes
+    home = sum(len(part.proto.body) for part in open_page("home").get("html"))
+    assert home < 200_000
+
+
+@needs_results
+def test_the_sharing_chart_marks_your_flat():
+    app = open_page("calculator")
+    for people in (1, 5, 15):
+        app.number_input(key="calc-Abode Valley-people").set_value(people).run()
+        chart = next(part.proto.body for part in app.get("html") if "class=sharing" in part.proto.body)
+        assert not app.exception and chart.count("class='you") == 1 and f"data-say='{people} " in chart
