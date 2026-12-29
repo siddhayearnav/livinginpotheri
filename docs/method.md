@@ -33,7 +33,7 @@ overstate the gap. A regression compares flats that are alike in the other detai
   flat with no complex named counts as its own place.
 
 A 1RK counts as half a bedroom, and 4+ as four. Every Abode Valley flat counts as 2.75, the
-layout the project owner says they all have, even when an advert says 2.5 or 3.
+layout they all have, even when an advert says 2.5 or 3.
 
 **The checks** repeat the comparison with one choice changed: adding maintenance, dropping unusual
 rents, keeping only flats open to students, and so on. Similar answers mean the result doesn't
