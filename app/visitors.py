@@ -4,10 +4,12 @@ Each entry is stored as an issue in the same private repository as the feedback,
 Nobody checks entries by hand, so these rules decide what counts:
 
 - A number far from the usual one is ignored, such as half the usual rent or one person's share typed as the whole flat.
-- A figure changes only once at least 5 visitors have given it.
+- A figure changes only once at least 15 visitors have given it.
 - It is the middle value, not the mean, so a few wrong entries can't drag it.
 - Our own figure stays in the mix, and a figure can only move so far from it.
 - One visit counts once for each society, and a correction replaces the first try.
+
+Entries are always stored, but they change the site's prices only while the app's secrets hold `live_prices = true`.
 """
 
 import json
@@ -15,30 +17,46 @@ import math
 import secrets
 import time
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
+from http.client import HTTPException
 from statistics import median
-from urllib.error import URLError
+from threading import Lock
 
 import streamlit as st
 
 import feedback
-from shared import table
+from shared import RESULTS, table
 
-ENOUGH = 5  # visitors who must give a figure before it is used
+ENOUGH = 15  # visitors who must give a figure before it is used
 KEEP_DAYS = 365
 FRESH, RETRY = 900, 60  # seconds before reading the entries again, normally and after a failure
-PER_VISIT, PER_HOUR = 6, 120
+AGAIN = 60  # seconds before a new entry is read
+PER_VISIT, PER_HOUR = 6, 300  # with the feedback's own limit, under the 500 an hour that GitHub allows
 TITLE = "Costs: "
 WHOLE_FLAT = ["rent_flat", "deposit_flat", "electricity", "maid", "wifi", "water and gas"]  # depend on the flat's size
 EACH = ["groceries", "cook", "fare", "petrol"]
 RENT_LIMITS = (0.55, 1.8)  # times our own figure
 OTHER_LIMITS = (1 / 3, 3)
-FURTHEST = {"rent_flat": 0.25}  # how far a figure may move from ours, as a part of it
-FURTHEST_OTHER = 0.5
+FURTHEST = 0.1  # how far a figure may move from ours, as a part of it
 OWN_WEIGHT = {"rent_flat": 5}  # our rent rests on at least 5 flats, our other figures on one or two people
 LEVELS = ("semi", "partially", "fully")
 
 
+def live() -> bool:
+    """Whether visitors' entries change the prices. Without the setting, they are only stored."""
+    try:
+        return st.secrets.get("live_prices") is True
+    except FileNotFoundError:
+        return False
+
+
 def base() -> dict[str, dict]:
+    return starting((RESULTS / "calculator_start.csv").stat().st_mtime)
+
+
+@lru_cache(maxsize=1)
+def starting(modified: float) -> dict[str, dict]:
+    """The site's own figures. `modified` is only there so a new file replaces the remembered one."""
     return {row["society"]: row for row in table("calculator_start.csv").to_dict("records")}
 
 
@@ -74,24 +92,28 @@ def save(entry: dict) -> bool:
     sent = st.session_state.setdefault("costs_sent", 0)
     if not key or sent >= PER_VISIT or len(everyone) >= PER_HOUR:
         return False
+    everyone.append(now)  # before sending, so visitors at the same moment can't pass the limit together
     visit = st.session_state.setdefault("visit", secrets.token_hex(6))  # random, so a correction replaces the first try
     body = f"```json\n{json.dumps({**entry, 'visit': visit}, indent=1)}\n```"
     try:
-        if not feedback.ask_github("", key)["private"]:
-            return False
-        feedback.ask_github("/issues", key, {"title": f"{TITLE}{entry['society']}", "body": body})
-    except (URLError, TimeoutError, ValueError, KeyError):
+        private = feedback.ask_github("", key)["private"]
+        if private:
+            feedback.ask_github("/issues", key, {"title": f"{TITLE}{entry['society']}", "body": body})
+    except (OSError, HTTPException, ValueError, KeyError):
+        private = False
+    if not private:
+        if now in everyone:
+            everyone.remove(now)
         return False
     st.session_state["costs_sent"] = sent + 1
-    everyone.append(now)
-    shelf()["next"] = 0  # read again, so the new entry counts at once
+    shelf()["next"] = min(shelf()["next"], now + AGAIN)  # soon, but not after every entry when many arrive
     return True
 
 
 @st.cache_resource
 def shelf() -> dict:
     """The entries last read, shared by every visitor."""
-    return {"next": 0, "entries": [], "sent": []}
+    return {"next": 0, "entries": [], "sent": [], "reading": Lock()}
 
 
 def fetch(key: str) -> list[dict]:
@@ -123,13 +145,16 @@ def fetch(key: str) -> list[dict]:
 
 def entries() -> list[dict]:
     kept, key, now = shelf(), feedback.token(), time.time()
-    if not key:
+    if not key or not live():
         return []
-    if now >= kept["next"]:
+    if now >= kept["next"] and kept["reading"].acquire(blocking=False):  # one visitor reads, the rest use what we had
         try:
-            kept["entries"], kept["next"] = fetch(key), now + FRESH
-        except (URLError, TimeoutError, ValueError, KeyError, TypeError):
+            kept["next"] = now + FRESH  # set first, so an entry saved during the read can bring it forward
+            kept["entries"] = fetch(key)
+        except (OSError, HTTPException, ValueError, KeyError, TypeError):
             kept["next"] = now + RETRY  # keep what we had
+        finally:
+            kept["reading"].release()
     return kept["entries"]
 
 
@@ -142,8 +167,7 @@ def middle(item: str, own: float | None, given: list[float]) -> float | None:
     if own is None or math.isnan(own):
         return round(median(given) / 100) * 100
     value = median([own] * OWN_WEIGHT.get(item, 1) + given)
-    room = FURTHEST.get(item, FURTHEST_OTHER)
-    value = min(max(value, own * (1 - room)), own * (1 + room))
+    value = min(max(value, own * (1 - FURTHEST)), own * (1 + FURTHEST))
     step = 100 if item in ("rent_flat", "deposit_flat") else 5
     return own if value == own else round(value / step) * step
 
