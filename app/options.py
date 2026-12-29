@@ -6,7 +6,7 @@ import streamlit as st
 
 from places import SHORT
 from shared import GATE, electricity_note, lot, plain_table, rupees, street, table, windows
-from srm_premium.costs import cost_from_inputs, private_hostel_cost
+from flatorhostel.costs import cost_from_inputs, private_hostel_cost
 from visitors import current_starts
 
 TALLEST = 280  # height in pixels of the dearest building
