@@ -67,7 +67,7 @@ investment. An area with too few rents or streets is left blank.
 | Maintenance | Median extra charge x months of rent | Yes |
 | Interest lost on the deposit | Median deposit x bank rate x months of rent / 12 | Yes |
 | Maid, Wi-Fi, water and gas | Monthly amount x months at university | Yes |
-| Electricity | Bill / months it covers x months at university | Yes |
+| Electricity | Two-month bill / 2 x months at university | Yes |
 | Cook and groceries | Monthly amount x months at university | No |
 | Autos | Fare x 2 trips x campus days x months at university | No |
 | Own vehicle, instead of autos | Weekly petrol x 52 / 12 x months at university | No |
@@ -127,7 +127,8 @@ price, no number is enough. More than 2 people per bedroom is marked with a star
 7. **Living costs come from one person,** and electricity from one flat in each society.
    DCC Aishwarya's is one approximate figure, about ₹4,000 for two months. Estancia's
    bills range widely. Abode Valley has a single bill, from a Reddit post whose date isn't
-   known, so Abode's range is narrower than it should be.
+   known, so Abode's range is narrower than it should be. Bills come every two months and depend only on
+   how much a flat uses, so every electricity figure is an example.
 8. **Shared costs are held fixed as people change.** In practice, more people use more
    electricity, water and gas.
 9. **Autos are priced for one person travelling alone,** 22 days a month. Sharing or walking costs
