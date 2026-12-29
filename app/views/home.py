@@ -5,19 +5,18 @@ from base64 import b64encode
 import streamlit as st
 
 from places import ABOUT, HOMES, SHORT
-from shared import FAR, INK, LIT, NIGHT, price_note
+from shared import LIT, LOOKS, price_note
 
 GROUND = 300  # where the drawing's ground line sits
-# (left, width, height, colour): a hazy row at the back, then the street, with a gap for the campus gate
+# (left, width, height, kind of building): a hazy row at the back, then the street, with a gap for the campus gate
 BACK = [
     (-480, 120, 190), (-330, 100, 130), (-190, 130, 215), (-20, 130, 150), (130, 90, 205), (240, 150, 120), (420, 110, 185), (560, 80, 235),
     (900, 120, 215), (1050, 170, 140), (1250, 90, 240), (1360, 140, 165), (1520, 110, 210), (1690, 130, 145), (1850, 100, 225), (1990, 130, 160),
 ]
-BRICK = "#7d3a2c"
 FRONT = [
-    (-508, 130, 116, FAR), (-364, 98, 214, NIGHT), (-252, 128, 150, BRICK), (-110, 96, 104, FAR), (0, 120, 120, FAR), (134, 96, 190, NIGHT), (244, 150, 96, FAR),
-    (408, 104, 226, NIGHT), (526, 120, 142, BRICK), (872, 130, 110, FAR), (1016, 100, 206, NIGHT), (1130, 140, 134, FAR), (1284, 92, 244, NIGHT),
-    (1390, 130, 158, BRICK), (1534, 100, 98, FAR), (1648, 104, 196, NIGHT), (1766, 134, 126, FAR), (1914, 96, 222, NIGHT), (2024, 120, 140, BRICK),
+    (-508, 130, 116, "hostel"), (-364, 98, 214, "flat"), (-252, 128, 150, "stanza"), (-110, 96, 104, "hostel"), (0, 120, 120, "hostel"), (134, 96, 190, "flat"), (244, 150, 96, "hostel"),
+    (408, 104, 226, "flat"), (526, 120, 142, "stanza"), (872, 130, 110, "hostel"), (1016, 100, 206, "flat"), (1130, 140, 134, "hostel"), (1284, 92, 244, "flat"),
+    (1390, 130, 158, "stanza"), (1534, 100, 98, "hostel"), (1648, 104, 196, "flat"), (1766, 134, 126, "hostel"), (1914, 96, 222, "flat"), (2024, 120, 140, "stanza"),
 ]
 
 
@@ -31,26 +30,37 @@ def windows(left: int, width: int, height: int) -> str:
     )
 
 
+def picture(shapes: str, kind: str, words: str = "") -> str:
+    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='-500 0 2634 360'>{shapes}</svg>"
+    return f"<img class={kind} src='data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}' alt='{words}'>"
+
+
+def street(paint: dict[str, str]) -> str:
+    back = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{paint['haze']}'/>" for x, w, h in BACK)
+    front = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{paint[c]}'/>{windows(x, w, h)}" for x, w, h, c in FRONT)
+    stars = "".join(f"<circle cx='{(i * 397) % 2600 - 480}' cy='{(i * 53) % 150 + 6}' r='{1.6 + i % 3 * .7:.1f}' fill='#fff3e6'/>" for i in range(46))
+    return (
+        f"{stars if paint is LOOKS['night'] else ''}<circle cx='760' cy='206' r='124' fill='{paint['sun']}'/>{back}{front}"
+        f"<path d='M696 {GROUND}v-104h128v104h-20v-82h-88v82z' fill='{paint['line']}'/>"
+        f"<rect x='-3000' y='{GROUND}' width='8000' height='70' fill='{paint['ground']}'/><rect x='-3000' y='{GROUND + 54}' width='8000' height='6' fill='{paint['line']}'/>"
+    )
+
+
 def drawing() -> str:
-    back = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='#f0785a'/>" for x, w, h in BACK)
-    front = "".join(f"<rect x='{x}' y='{GROUND - h}' width='{w}' height='{h}' fill='{c}'/>{windows(x, w, h)}" for x, w, h, c in FRONT)
-    gate = f"<path d='M696 {GROUND}v-104h128v104h-20v-82h-88v82z' fill='{INK}'/>"
-    coach = f"<rect width='196' height='40' rx='4' fill='{LIT}'/><rect y='27' width='196' height='5' fill='{FAR}'/>" + "".join(
-        f"<rect x='{12 + 25 * i}' y='8' width='16' height='13' fill='{INK}'/>" for i in range(7)
+    """The street by day, the same street by night to fade in over it, and the train on its own so it can move."""
+    coach = f"<rect width='196' height='40' rx='4' fill='{LIT}'/><rect y='27' width='196' height='5' fill='#b2435a'/>" + "".join(
+        f"<rect x='{12 + 25 * i}' y='8' width='16' height='13' fill='#33091f'/>" for i in range(7)
     )
-    train = "".join(f"<g transform='translate({520 + 200 * i},{GROUND + 14})'>{coach}</g>" for i in range(3))
-    motion = (  # the train pulls in once, unless the visitor's device asks for less motion
-        "<style>.t{animation:a 5s cubic-bezier(.16,.8,.3,1) both}@keyframes a{from{transform:translateX(1700px)}}"
-        "@media(prefers-reduced-motion:reduce){.t{animation:none}}</style>"
-    )
-    svg = (
-        f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='-500 0 2634 360'>{motion}"
-        f"<circle cx='760' cy='206' r='124' fill='#ffd28a'/>{back}{front}{gate}"
-        f"<rect x='-3000' y='{GROUND}' width='8000' height='70' fill='{NIGHT}'/><rect x='-3000' y='{GROUND + 54}' width='8000' height='6' fill='{INK}'/>"
-        f"<g class='t'>{train}</g></svg>"
-    )
-    picture = b64encode(svg.encode()).decode()
-    return f"<div class=view><img src='data:image/svg+xml;base64,{picture}' alt='Flats and hostels on either side of the campus gate, with a train passing'></div>"
+    coaches = "".join(f"<g transform='translate({520 + 200 * i},{GROUND + 14})'>{coach}</g>" for i in range(3))
+    words = "Flats and hostels on either side of the campus gate, with a train passing"
+    return f"<div class=view>{picture(street(LOOKS['day']), 'day', words)}{picture(street(LOOKS['night']), 'night')}{picture(coaches, 'train')}</div>"
+
+
+def next_look() -> None:
+    """Send the train off and bring it back in the other colours. A new name each time makes the browser play the trip again."""
+    st.session_state["look"] = "day" if st.session_state.get("look") == "night" else "night"
+    st.session_state["trips"] = st.session_state.get("trips", 0) + 1
+    st.session_state["train"] = f"trip{st.session_state['trips']}"
 
 
 with st.container(key="home"):
@@ -70,6 +80,12 @@ with st.container(key="home"):
                     st.session_state["home"] = place
                     st.session_state.pop("mine_home", None)
                     st.switch_page("views/mine.py")
+    st.html(
+        f"<style>@keyframes trip{st.session_state.get('trips', 0)}{{0%{{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}}"
+        "32%{transform:translateX(-80%)}32.01%,45%{transform:translateX(80%);animation-timing-function:cubic-bezier(.16,.8,.3,1)}100%{transform:none}}</style>"
+    )
+    with st.container(key="train"):
+        st.button("Switch to day" if st.session_state.get("look") == "night" else "Switch to night", on_click=next_look, key="next-look")
     st.html(drawing())
 with st.container(key="homenote"):
     price_note()
