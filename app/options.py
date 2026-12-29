@@ -4,7 +4,7 @@ from html import escape
 
 import streamlit as st
 
-from places import SHORT
+from places import HOMES, SHORT
 from shared import GATE, electricity_note, grow, lot, plain_table, rupees, street, table, windows
 from flatorhostel.costs import cost_from_inputs, private_hostel_cost
 from visitors import current_starts
@@ -57,18 +57,18 @@ def flat_option(s: dict, travel: str, name: str, kind: str = "flat") -> dict:
 
 
 def flat_options(travel: str) -> list[dict]:
-    """Each complex with its usual number of flatmates, using the calculator's starting numbers."""
+    """Each complex with its usual number of flatmates, nearest to campus first, so nothing swaps places when a cost changes."""
     options = []
     for s in current_starts():
         if s["n_flats"] < 5:  # the project hides any figure that rests on fewer than 5 rents
             continue
         options.append(flat_option(s, travel, SHORT[s["society"]]))
-    return sorted(options, key=lambda o: o["total"])
+    return sorted(options, key=lambda o: HOMES.index(o["society"]))
 
 
 def stanza_options(travel: str) -> list[dict]:
     options = []
-    for r in table("private_hostels.csv").to_dict("records"):
+    for r in table("private_hostels.csv").sort_values("price_per_bed_month_inr").to_dict("records"):  # in the order of the bed's price
         near = next((s for s in current_starts() if s["society"] == r["society"]), None)
         cost = private_hostel_cost({
             "price": r["price_per_bed_month_inr"], "deposit": None, "electricity": None, "travel": travel, "fare": fare_for(near, travel), **year,
@@ -79,7 +79,7 @@ def stanza_options(travel: str) -> list[dict]:
             "month": {"Bed, meals, Wi-Fi": r["price_per_bed_month_inr"], "Travel": cost.personal.get("travel", (0,))[0] / months},
             "total": cost.per_person(1)[0], "missing": cost.missing, "people": r["beds_per_room"],
         })
-    return sorted(options, key=lambda o: o["total"])
+    return options
 
 
 def hostel_options(group: str) -> list[dict]:
