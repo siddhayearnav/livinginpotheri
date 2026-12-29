@@ -35,31 +35,6 @@ guide. Electricity depends on how much you use. [The method](docs/method.md) lis
 [results](data/results/results.md) show how many rents are behind each number, and there's a
 [one-page summary](reports/one_page_summary.pdf).
 
-## Run it yourself
-
-You need Python 3.11 or newer.
-
-```
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-streamlit run app/app.py
-```
-
-On Mac or Linux, the second line is `source .venv/bin/activate`. To run the tests, use `python -m pytest`.
-
-## Use your own data
-
-Single listings and form answers aren't in this repository, because they can point to a real home or
-person. To use your own, copy the blank files from `data/templates/` to `data/raw/`, fill them in with help
-from [the data guide](docs/data_guide.md), then run:
-
-```
-python -m srm_premium.check_data
-python -m srm_premium.clean
-python -m srm_premium.analyse
-```
-
 ## Feedback and student prices
 
 Feedback, and the numbers students enter on My place, are saved as issues in a separate private repository.
@@ -78,7 +53,7 @@ To set this up on your own copy:
 | Folder | What's in it |
 |---|---|
 | `app/` | The site |
-| `srm_premium/` | Checks and cleans the data, and does the maths |
+| `flatorhostel/` | Checks and cleans the data, and does the maths |
 | `data/` | Prices, blank templates and results |
 | `docs/` | The method, the data guide and the sources |
 | `form/` | The student survey |
