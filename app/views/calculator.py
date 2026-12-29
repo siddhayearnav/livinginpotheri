@@ -8,7 +8,7 @@ import streamlit as st
 
 from places import SHORT
 from shared import LIT, NIGHT, SKY, electricity_note, footer, hostel_group, plain_table, price_note, rupees, table
-from srm_premium.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
+from flatorhostel.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 from visitors import current_furnishing, current_starts
 
 OTHER = "Another flat"
