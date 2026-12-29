@@ -9,10 +9,10 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds srm_premium
+if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds flatorhostel
     sys.path.insert(0, str(ROOT))
 
-from srm_premium.text import rupees  # noqa: E402
+from flatorhostel.text import rupees  # noqa: E402
 
 NAME = "flatorhostel"  # the site's name, used in the browser tab and the footer
 RESULTS = ROOT / "data" / "results"
@@ -82,7 +82,7 @@ def load(name: str, modified: float) -> pd.DataFrame:
 def table(name: str) -> pd.DataFrame:
     path = RESULTS / name if (RESULTS / name).exists() else RAW / name
     if not path.exists():
-        st.error(f"{name} is missing. Run the analysis first: the README has the command.")
+        st.error(f"{name} is missing. Run `python -m flatorhostel.analyse` first.")
         st.stop()
     return load(name, path.stat().st_mtime)
 
