@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from places import SHORT
-from shared import LIT, NIGHT, SKY, electricity_note, footer, hostel_group, plain_table, price_note, rupees, table
+from shared import LIT, SKY, electricity_note, footer, grow, hostel_group, look, plain_table, price_note, rupees, table
 from flatorhostel.costs import cost_from_inputs, private_hostel_cost, which_is_cheaper
 from visitors import current_furnishing, current_starts
 
@@ -223,18 +223,28 @@ else:
     hostel_floors = {"Mess": room["mess_fee_inr"], "Room": room["hostel_fee_inr"]}
 
 
+def was(kind: str, floor: str, part: float) -> str:
+    """The share of the picture this floor took before the last change, so it can move from there."""
+    before = st.session_state.setdefault("heights", {})
+    old = before.get(f"{kind} {floor}", part)
+    before[f"{kind} {floor}"] = part
+    return f"--was:{old:.4f}"
+
+
 def building(name: str, total: float, month: float | None, floors: dict, missing: list, kind: str) -> str:
     """A building whose floors are costs. A dashed top floor holds whatever nobody knows yet."""
     tallest = max(mine_total, hostel)
+    first = "" if f"{kind} total" in st.session_state.get("heights", {}) else " first"
+    grow(f"{kind} total", total)
     rows = "".join(
-        f"<div style='height:calc(var(--full)*{value / tallest:.4f})'><span>{floor}</span><b>{rupees(value)}</b></div>"
+        f"<div style='height:calc(var(--full)*{value / tallest:.4f});--part:{value / tallest:.4f};{was(kind, floor, value / tallest)}'><span>{floor}</span><b>{rupees(value)}</b></div>"
         for floor, value in floors.items() if value
     )
     if missing:
         rows += f"<div class=gap>Not known yet: {escape(', '.join(missing))}</div>"
     plus = "+" if missing else ""
     monthly = f"{rupees(month)}{plus} a month" if month is not None else "one fee for the year"
-    return f"<div class='b {kind}'><strong>{rupees(total)}{plus}</strong><em>{monthly}</em><div class=floors>{rows}</div><b>{escape(name)}</b></div>"
+    return f"<div class='b {kind}'><strong>{rupees(total)}{plus}</strong><em>{monthly}</em><div class='floors{first}'>{rows}</div><b>{escape(name)}</b></div>"
 
 
 with buildings:
@@ -282,12 +292,12 @@ with ground:
             base.mark_line(color=SKY, strokeWidth=2).encode(x=x, y=y)
             + rule.mark_rule(color='#ffffff', strokeDash=[6, 4], strokeWidth=1.5).encode(y="Cost:Q")
             + rule.mark_text(align="right", dy=-9, x="width", fontSize=14, fontWeight=600, color='#ffffff').encode(y="Cost:Q", text="label:N")
-            + base.mark_circle(opacity=1, stroke=NIGHT, strokeWidth=2).encode(
+            + base.mark_circle(opacity=1, stroke=look()["ground"], strokeWidth=2).encode(
                 x=x, y=y, tooltip=["People", "Your share"],
                 color=alt.condition("datum.You", alt.value(LIT), alt.value(SKY)), size=alt.condition("datum.You", alt.value(260), alt.value(110)),
             )
             + base.transform_filter("datum.You").mark_text(dy=24, fontSize=15, fontWeight=800, color='#ffffff').encode(x=x, y=y, text="Your share:N")
-        ).properties(height=300, usermeta={"embedOptions": {"renderer": "svg"}}).configure(font="Anek Tamil", background=NIGHT).configure_axis(labelFontSize=14, titleFontSize=14, labelColor="#ffd9c9", titleColor="#ffd9c9", gridColor="#65304f", domainColor="#8d5f78", ticks=False, labelPadding=8).configure_view(strokeWidth=0)
+        ).properties(height=300, usermeta={"embedOptions": {"renderer": "svg"}}).configure(font="Anek Tamil", background=look()["ground"]).configure_axis(labelFontSize=14, titleFontSize=14, labelColor="#ffd9c9", titleColor="#ffd9c9", gridColor="#65304f", domainColor="#8d5f78", ticks=False, labelPadding=8).configure_view(strokeWidth=0)
         st.altair_chart(chart, theme=None, width="stretch")
         st.caption("The bright dot is your flat. Bills are kept the same as people join, though more people do use more power.")
 
