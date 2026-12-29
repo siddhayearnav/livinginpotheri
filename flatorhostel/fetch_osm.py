@@ -1,7 +1,7 @@
 """Download campus gates, railway stations, bus stops and shops from OpenStreetMap.
 
 Run from the project folder, with an internet connection:
-    python -m srm_premium.fetch_osm
+    python -m flatorhostel.fetch_osm
 
 It replaces data/raw/osm_points.csv, but keeps rows you typed yourself (osm_type `manual`).
 Map data is (c) OpenStreetMap contributors, ODbL.
