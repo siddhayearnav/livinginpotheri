@@ -160,7 +160,7 @@ def place_costs(shown: list[tuple], first_line: str) -> None:
     st.page_link("views/calculator.py", label="Change any number in the calculator")
 
 
-def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_line: str, mine: dict | None = None) -> None:
+def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_line: str, mine: dict | None = None, whose: str = "Where you live") -> None:
     """Everything under the picture. `mine` is where the visitor lives, when they have said."""
     place_costs(shown, first_line)
 
@@ -169,7 +169,7 @@ def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_
     everything = sorted([*rooms, *flats, *stanza, *([mine] if mine else [])], key=lambda o: o["total"])
     most = everything[-1]["total"]
     st.html(
-        "<div class=key>" + ("<span class=mine>Where you live</span>" if mine else "") + "<span class=hostel>Campus hostel</span><span class=stanza>Stanza Living</span><span class=flat>Shared flat</span></div>"
+        "<div class=key>" + (f"<span class=mine>{whose}</span>" if mine else "") + "<span class=hostel>Campus hostel</span><span class=stanza>Stanza Living</span><span class=flat>Shared flat</span></div>"
         + "".join(
             f"<div class='bar {o['kind']}'><div class=what>{escape(o['name'])}<span>{escape(o['detail'])}</span></div>"
             f"<div class=track><u style='width:{o['total'] / most:.1%}'></u></div><b>{money(o)}</b></div>"
