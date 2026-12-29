@@ -5,7 +5,7 @@ import streamlit as st
 import options
 from options import money
 from shared import hostel_group, price_note, rupees
-from srm_premium.costs import which_is_cheaper
+from flatorhostel.costs import which_is_cheaper
 
 
 def answer(basic: dict, ac: dict, flat: dict) -> tuple[str, str]:
