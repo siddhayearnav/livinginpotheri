@@ -109,6 +109,17 @@
 .view>*{grid-area:1/1}
 .view img{height:100%;width:auto;flex:none;display:block}
 .st-key-homenote{padding:8px 0 30px}
+/* Sharing a comparison. */
+.st-key-share{flex-wrap:wrap;gap:12px 14px;margin-bottom:12px}
+.st-key-share :is([data-testid=stLinkButton] a,[data-testid=stPopover] button){min-height:50px;padding:6px 22px;border:2px solid #ffe7a0;border-radius:4px;background:none;color:#ffe7a0}
+[data-testid=stPopoverBody] [data-testid=stCode]>div:has(button){visibility:visible!important;opacity:1!important;top:8px;right:8px;background:none!important;box-shadow:none!important}
+[data-testid=stPopoverBody] [data-testid=stCode] :is(pre,code){font-family:"Anek Tamil"!important;font-size:16px!important;line-height:1.45!important}
+[data-testid=stPopoverBody] [data-testid=stCode] pre{padding-top:62px!important;background:#fff!important}
+[data-testid=stPopoverBody] [data-testid=stCode] button{background:#33091f!important;color:#fff!important;width:auto!important;min-height:40px;padding:6px 14px!important;opacity:1!important}
+[data-testid=stPopoverBody] [data-testid=stCode] button::after{content:'Copy';font:700 16px 'Anek Tamil';margin-left:8px}
+.st-key-share [data-testid=stLinkButton] a{background:#ffe7a0;color:#33091f}
+.st-key-share :is([data-testid=stLinkButton] a,[data-testid=stPopover] button) p{font-size:18px;font-weight:750;color:inherit}
+.st-key-share :is([data-testid=stLinkButton] a,[data-testid=stPopover] button):hover{border-color:#fff}
 /* Controls that sit on the sky. */
 .st-key-sky [data-testid=stButtonGroup] button{background:none;border-color:var(--ink);color:var(--ink)}
 .st-key-sky [data-testid=stButtonGroup] button p{font-weight:600}
