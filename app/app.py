@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = (ROOT / "app", ROOT / "srm_premium")
+CODE = (ROOT / "app", ROOT / "flatorhostel")
 
 
 @st.cache_resource
