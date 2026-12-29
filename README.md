@@ -10,6 +10,7 @@ Flat or hostel? See what a year near the campus really costs a student.
 
 - **Compare** flats, campus hostels and Stanza Living side by side, with rent, food, bills and travel counted.
 - **My place:** enter what you pay and compare it with one flat, one hostel room, Stanza Living, or all of them.
+- **Share:** send your comparison to anyone on WhatsApp.
 - **Calculator:** change any number and see your yearly and monthly cost.
 - **Areas:** see how much more rent is near the campus than further away.
 - **Prices that keep up:** what students enter updates the prices, and numbers that look wrong are left out.
