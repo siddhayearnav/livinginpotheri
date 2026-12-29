@@ -17,7 +17,18 @@ from flatorhostel.text import rupees  # noqa: E402
 NAME = "flatorhostel"  # the site's name, used in the browser tab and the footer
 RESULTS = ROOT / "data" / "results"
 RAW = ROOT / "data" / "raw"
-INK, NIGHT, SKY, LIT, FAR = "#33091f", "#4a1236", "#ff8f6b", "#ffe7a0", "#b2435a"
+SKY, LIT = "#ff8f6b", "#ffe7a0"
+# The site's two looks. The train on the opening switches between them.
+LOOKS = {
+    "day": {
+        "sky": "#ff8f6b", "ink": "#33091f", "on-ink": "#ffffff", "ground": "#4a1236", "line": "#33091f", "flat": "#4a1236",
+        "hostel": "#b2435a", "stanza": "#7d3a2c", "sun": "#ffd28a", "haze": "#f0785a", "night": "0",
+    },
+    "night": {
+        "sky": "#1f1a4d", "ink": "#fff3e6", "on-ink": "#1f1a4d", "ground": "#110d2e", "line": "#070519", "flat": "#5a45a8",
+        "hostel": "#c4506a", "stanza": "#a8553c", "sun": "#f6ecc9", "haze": "#2d2668", "night": "1",
+    },
+}
 
 FONTS = "".join(  # inside the page itself, because the host serves the app from a sub-path where links to font files break
     f"@font-face{{font-family:'Anek Tamil';font-weight:100 800;font-stretch:75% 125%;font-display:swap;"
@@ -33,12 +44,25 @@ FONTS = "".join(  # inside the page itself, because the host serves the app from
 STYLE = FONTS + (ROOT / "app" / "style.css").read_text(encoding="utf-8")
 
 
+def look() -> dict[str, str]:
+    """The colours this visitor is seeing."""
+    return LOOKS[st.session_state.get("look", "day")]
+
+
 def windows(lit: int | None, height: float, columns: int = 10) -> str:
     """Rows of windows spread evenly over a building. With no number given, a fifth are lit, just for looks."""
     rows = max(1, -(-(lit or 0) // columns), round((height - 17) / 21))
     lit = rows * columns // 5 if lit is None else lit
     spots = sorted(range(rows * columns), key=lambda i: (i * 7919 + 31) % 1009)[:lit]
     return "<div class=win>" + "".join("<i class=lit></i>" if i in spots else "<i></i>" for i in range(rows * columns)) + "</div>"
+
+
+def grow(name: str, height: float) -> str:
+    """Where a building's height starts from: its last height, or the ground when the page has just opened."""
+    before = st.session_state.setdefault("heights", {})
+    start = before.get(name, 0)
+    before[name] = height
+    return f"--from:{start:.0f}px"
 
 
 GATE = "<div class='lot gate'><div class=stand><div class=arch></div></div><div class=sign><b>Campus gate</b></div></div>"
@@ -117,6 +141,6 @@ def footer() -> None:
 
 
 __all__ = [
-    "FAR", "GATE", "INK", "LIT", "NAME", "NIGHT", "RESULTS", "ROOT", "SKY", "STYLE", "electricity_note", "footer", "hostel_group", "lot", "plain_table", "price_note",
+    "GATE", "LIT", "NAME", "RESULTS", "ROOT", "SKY", "STYLE", "electricity_note", "footer", "grow", "hostel_group", "look", "lot", "plain_table", "price_note",
     "rupees", "street", "table", "windows",
 ]
