@@ -1,11 +1,11 @@
-[data-testid=stApp]{background:#4a1236;overflow-x:clip}
+[data-testid=stApp]{background:var(--ground);overflow-x:clip}
 [data-testid=stMain]{overflow-x:hidden}
 [data-testid=stHeader]{display:none}
 .block-container{max-width:1200px;padding:0 24px;overflow:visible}
 .block-container>[data-testid=stVerticalBlock]{gap:0}
-.st-key-nav,.st-key-sky{background:#ff8f6b;box-shadow:0 0 0 100vmax #ff8f6b;clip-path:inset(0 -100vmax)}
-.st-key-sky{position:relative;z-index:0;padding:30px 0 0;color:#33091f}
-.st-key-ground{padding:28px 0 56px;margin-top:-2px;position:relative;z-index:1;background:#4a1236;box-shadow:0 0 0 100vmax #4a1236;clip-path:inset(0 -100vmax);color:#fff}
+.st-key-nav,.st-key-sky{background:var(--sky);box-shadow:0 0 0 100vmax var(--sky);clip-path:inset(0 -100vmax)}
+.st-key-sky{position:relative;z-index:0;padding:30px 0 0;color:var(--ink)}
+.st-key-ground{padding:28px 0 56px;margin-top:-2px;position:relative;z-index:1;background:var(--ground);box-shadow:0 0 0 100vmax var(--ground);clip-path:inset(0 -100vmax);color:#fff}
 /* Type: one family. Headings and amounts are narrow and heavy, reading text is medium weight. */
 .block-container :is(p,li,td,dd,dt,label,summary),.lot,.what{font-weight:500}
 .block-container :is(strong,b){font-weight:750}
@@ -24,17 +24,19 @@
 .st-key-ground [data-testid=stPageLink] a{padding:10px 0;background:none;text-decoration:underline;text-underline-offset:4px}
 .st-key-ground [data-testid=stPageLink] p{font-size:19px;font-weight:750}
 .st-key-ground [data-testid=stCaptionContainer]{color:#ffd9c9;opacity:1}
-.st-key-sky [data-testid=stCaptionContainer]{color:#33091f;opacity:1}
+.st-key-sky [data-testid=stCaptionContainer]{color:var(--ink);opacity:1}
 .block-container iframe{border-radius:4px;display:block}
 .block-container iframe+*{margin:0}
 /* The menu. The site's name leads back to the opening. */
 .st-key-nav{padding:14px 0 10px;clip-path:inset(-100vmax -100vmax -2px);gap:30px;align-items:center}
 .st-key-nav a{padding:6px 0;margin:0;min-height:44px;border-radius:0}
 .st-key-nav a,.st-key-nav a:hover{background:none}
-.st-key-nav a:hover{box-shadow:inset 0 -2px 0 #33091f}
-.st-key-nav a p{font-size:18px;font-weight:700;color:#33091f}
+.st-key-nav a{position:relative}
+.st-key-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.st-key-nav a:hover::after{transform:none}
+.st-key-nav a p{font-size:18px;font-weight:700;color:var(--ink)}
 .st-key-nav>:first-child{margin-right:auto}
-.st-key-nav>:first-child a{box-shadow:none!important}
+.st-key-nav>:first-child a::after{display:none}
 .st-key-nav>:first-child a p{font-size:25px;font-weight:800;font-stretch:86%}
 .st-key-feedback_top button{background:#ffe7a0;border:2px solid #33091f;color:#33091f;min-height:44px;padding:4px 16px}
 .st-key-feedback_top button:hover{background:#fff}
@@ -58,7 +60,7 @@
 .st-key-ground :is(.note,.note b){color:#33091f}
 .note b{font-weight:800}
 /* The opening. */
-.st-key-home{min-height:calc(100svh - 68px);background:#ff8f6b;box-shadow:0 0 0 100vmax #ff8f6b;clip-path:inset(0 -100vmax);color:#33091f;position:relative;z-index:0;padding-top:clamp(14px,5vh,72px);gap:22px}
+.st-key-home{min-height:calc(100svh - 68px);background:var(--sky);box-shadow:0 0 0 100vmax var(--sky);clip-path:inset(0 -100vmax);color:var(--ink);position:relative;z-index:0;padding-top:clamp(14px,5vh,72px);gap:22px}
 .st-key-home h1{font-size:clamp(62px,11.5vw,156px);line-height:.92;margin:0 0 22px;letter-spacing:-.008em}
 .st-key-home .lead{font-size:clamp(19px,1.9vw,25px);line-height:1.4;max-width:33em;font-weight:550}
 .st-key-start{gap:14px}
@@ -71,9 +73,9 @@
 .st-key-start button p{font-size:16px;line-height:1.35;font-weight:550;color:#33091f}
 .st-key-start button strong{display:block;font-size:23px;line-height:1.15;font-weight:800;font-stretch:86%;margin-bottom:4px}
 .st-key-start button:hover{background:#ffe7a0}
-.st-key-new button{background:#33091f;width:auto;max-width:100%;padding-right:28px}
-.st-key-new button p{color:#fff}
-.st-key-new button:hover{background:#4a1236}
+.st-key-new button{background:var(--ink);width:auto;max-width:100%;padding-right:28px}
+.st-key-new button p{color:var(--on-ink)}
+.st-key-new button:hover{background:var(--ink)}
 /* My place: the boxes sit on a paper panel, so they read as a form. */
 .st-key-mineform{background:#fff3e6;border-radius:4px;padding:22px 24px 24px;margin-top:4px}
 .st-key-mineform h3{margin:0;font-size:25px;display:flex;align-items:center;gap:10px}
@@ -103,23 +105,25 @@
 .st-key-minenotes [data-testid=stAlertContainer]{background:#ffe7a0;color:#33091f}
 .st-key-minenotes p{font-size:17px;font-weight:600}
 .st-key-home>:last-child{margin-top:auto}
-.view{margin:0 calc(50% - 50vw);display:flex;justify-content:center;height:clamp(130px,35vh,340px);overflow:hidden}
+.view{margin:0 calc(50% - 50vw);display:grid;justify-content:center;height:clamp(130px,35vh,340px);overflow:hidden}
+.view>*{grid-area:1/1}
 .view img{height:100%;width:auto;flex:none;display:block}
 .st-key-homenote{padding:8px 0 30px}
 /* Controls that sit on the sky. */
-.st-key-sky [data-testid=stButtonGroup] button{background:none;border-color:#33091f;color:#33091f}
+.st-key-sky [data-testid=stButtonGroup] button{background:none;border-color:var(--ink);color:var(--ink)}
 .st-key-sky [data-testid=stButtonGroup] button p{font-weight:600}
-.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true],.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true]:hover{background:#33091f;color:#fff}
-.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true] p{color:#fff}
+.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true],.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true]:hover{background:var(--ink);color:var(--on-ink)}
+.st-key-sky [data-testid=stButtonGroup] button[aria-checked=true] p{color:var(--on-ink)}
 [data-testid=stElementToolbar]{display:none}
 .st-key-sky :is(input,[data-baseweb=select]){font-weight:700;font-size:17px}
-.st-key-sky [data-testid=stExpander] details{border-color:#33091f}
+.st-key-sky [data-testid=stExpander] details{border-color:var(--ink)}
 .st-key-sky summary p{font-weight:700}
-.st-key-ground [data-testid=stExpander] details{border-color:#ff8f6b;background:#4a1236}
+.st-key-ground [data-testid=stExpander] details{border-color:#ff8f6b;background:var(--ground)}
+.st-key-sky [data-testid=stExpander] summary,.st-key-sky [data-testid=stExpander] summary:hover{background:none;color:var(--ink)}
 .st-key-ground [data-testid=stExpander] summary:hover{color:#ffe7a0}
 .st-key-ground [data-testid=stExpander] :is(summary,svg){color:#fff;background:none}
 /* Buildings: height is money. Everything stands on one line, and the names sit under it on the ground. */
-.town{--air:314px;--sign:78px;--gap:22px;margin:14px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);background:repeating-linear-gradient(#0000 0 var(--air),#33091f 0 calc(var(--air) + 6px),#4a1236 0 calc(var(--air) + var(--sign)))}
+.town{--air:314px;--sign:78px;--gap:22px;margin:14px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%);background:repeating-linear-gradient(#0000 0 var(--air),var(--line) 0 calc(var(--air) + 6px),var(--ground) 0 calc(var(--air) + var(--sign)))}
 .street{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr));column-gap:var(--gap)}
 .options{--air:342px;--sign:104px}
 .options .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(2,minmax(0,1fr))}
@@ -129,9 +133,9 @@
 .sign{color:#fff;padding-top:16px;line-height:1.25}
 .sign b{display:block;font-size:19px;font-weight:750}
 .sign span{font-size:16px;color:#ffd9c9}
-.house{background:#b2435a;padding:12px 11px}
-.house.near,.house.flat{background:#4a1236}
-.house.stanza{background:#7d3a2c}
+.house{background:var(--hostel);padding:12px 11px}
+.house.near,.house.flat{background:var(--flat)}
+.house.stanza{background:var(--stanza)}
 .win{display:grid;height:100%;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px 6px}
 .options .win{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
 .house.mine{background:#ffe7a0;outline:3px solid #33091f;outline-offset:-3px}
@@ -148,10 +152,10 @@
 .lots5 .street{grid-template-columns:repeat(4,minmax(0,1fr)) 118px repeat(1,minmax(0,1fr))}
 .win i{background:#ffffff1f}
 .win i.lit{background:#ffe7a0}
-.open{border:2px dashed #33091f;border-bottom:0;height:20px;flex:none}
-.empty{border:2px dashed #33091f;border-bottom:0;height:84px;display:grid;place-items:center;font-size:16px;font-weight:600;padding:6px}
-.arch{height:84px;width:92px;margin:0 auto;border:solid #33091f;border-width:16px 14px 0;flex:none}
-.gate .stand::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-64px;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:#ffd28a}
+.open{border:2px dashed var(--ink);border-bottom:0;height:20px;flex:none}
+.empty{border:2px dashed var(--ink);border-bottom:0;height:84px;display:grid;place-items:center;font-size:16px;font-weight:600;padding:6px}
+.arch{height:84px;width:92px;margin:0 auto;border:solid var(--line);border-width:16px 14px 0;flex:none}
+.gate .stand::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-64px;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:var(--sun)}
 /* the sun, setting behind the gate */
 .key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 6px;font-weight:600}
 .key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px}
@@ -192,18 +196,18 @@ table.four th:first-child,table.four td:first-child{font-weight:750;color:#fff}
 .st-key-calc{gap:22px}
 .st-key-boxes{padding-bottom:40px}
 .st-key-boxes [data-testid=stHorizontalBlock]{align-items:flex-end}
-.pairs{--full:clamp(300px,100vh - 250px,600px);display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:end;padding:20px 22px 0;background:linear-gradient(#33091f 0 6px,#4a1236 0) bottom/100% 78px no-repeat}
+.pairs{--full:clamp(300px,100vh - 250px,600px);display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:end;padding:20px 22px 0;background:linear-gradient(var(--line) 0 6px,var(--ground) 0) bottom/100% 78px no-repeat}
 .b{text-align:center;min-width:0}
 .b>strong{font-weight:800;font-stretch:84%;font-size:clamp(28px,4vw,48px);line-height:1.15;display:block}
 .b>em{display:block;font-style:normal;font-weight:700;font-size:18px;line-height:1.2;margin-bottom:8px}
 .b>b{display:flex;flex-direction:column;justify-content:center;color:#fff;height:78px;padding-top:6px;line-height:1.25}
 .floors{display:flex;flex-direction:column-reverse}
-.floors>div{background:#4a1236;color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;font-weight:600;overflow:hidden}
+.floors>div{background:var(--flat);color:#fff;border-top:3px solid #ff8f6b;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;line-height:1.1;text-align:left;font-weight:600;overflow:hidden}
 .floors>div:last-child{border-top:0}
-.hostel .floors>div{background:#b2435a}
+.hostel .floors>div{background:var(--hostel)}
 .floors b{color:#ffe7a0;font-weight:750}
 .hostel .floors b{color:#fff}
-.floors>div.gap,.hostel .floors>div.gap{background:none;color:#33091f;border:2px dashed #33091f;border-bottom:0;min-height:46px;font-size:15px;justify-content:center;text-align:center;padding:4px 8px}
+.floors>div.gap,.hostel .floors>div.gap{background:none;color:var(--ink);border:2px dashed var(--ink);border-bottom:0;min-height:46px;font-size:15px;justify-content:center;text-align:center;padding:4px 8px}
 /* Every room, as a row of buildings on a laptop and as a list on anything narrower. */
 .row13{display:flex;align-items:start;gap:12px;padding-top:20px}
 .row13>div{flex:1;min-width:0;text-align:center;font-size:14.5px;line-height:1.25;font-weight:550}
@@ -228,7 +232,7 @@ table.four th:first-child,table.four td:first-child{font-weight:750;color:#fff}
 .ci{position:relative;height:30px}
 .ci::before{content:"";position:absolute;left:0;top:-11px;bottom:-11px;width:1px;background:#ffffff80}
 .ci u{position:absolute;top:13px;height:4px;border-radius:2px;background:#d98a86}
-.ci s{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffb79d;box-shadow:0 0 0 2px #4a1236}
+.ci s{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffb79d;box-shadow:0 0 0 2px var(--ground)}
 .main .ci u,.main .ci s{background:#ffe7a0}
 .main .what{font-weight:800}
 table.plain{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4;margin:12px 0}
@@ -328,4 +332,44 @@ table.plain td.n+td.n,table.plain th.n+th.n{padding-left:16px}
   table.plain td,table.plain th{padding-right:8px}
   table.plain td.n+td.n,table.plain th.n+th.n{padding-left:6px}
   table.plain td.n:last-child{white-space:normal}
+}
+/* The two looks. Python sets these colours, and they fade over while the train is away. "\3c " stands for a less-than sign, which Streamlit would strip out along with the whole file. */
+@property --sky{syntax:'\3c color>';inherits:true;initial-value:#ff8f6b}
+@property --ink{syntax:'\3c color>';inherits:true;initial-value:#33091f}
+@property --on-ink{syntax:'\3c color>';inherits:true;initial-value:#fff}
+@property --ground{syntax:'\3c color>';inherits:true;initial-value:#4a1236}
+@property --line{syntax:'\3c color>';inherits:true;initial-value:#33091f}
+@property --flat{syntax:'\3c color>';inherits:true;initial-value:#4a1236}
+@property --hostel{syntax:'\3c color>';inherits:true;initial-value:#b2435a}
+@property --stanza{syntax:'\3c color>';inherits:true;initial-value:#7d3a2c}
+@property --sun{syntax:'\3c color>';inherits:true;initial-value:#ffd28a}
+@property --night{syntax:'\3c number>';inherits:true;initial-value:0}
+.st-key-sky :is(h1,h2,h3,label p,summary,summary p,[data-testid=stWidgetLabel] p),.st-key-home :is(h1,h2,.lead,.or){color:var(--ink)}
+.st-key-mineform,.st-key-minenotes{--ink:#33091f;--on-ink:#fff;color:#33091f}
+.view .night{opacity:var(--night)}
+/* The train is drawn in the picture, and this clear button lies over it. */
+.st-key-train{position:absolute!important;z-index:2;left:50%;bottom:0;transform:translateX(-50%);width:min(100vw,calc(clamp(130px,35vh,340px)*1.68))!important}
+.st-key-train :is(.stButton,[data-testid=stTooltipHoverTarget]){width:100%!important}
+.st-key-train button{width:100%;height:max(44px,calc(clamp(130px,35vh,340px)*.15));min-height:0;background:none!important;border:0!important;color:#0000}
+.st-key-train button p{color:#0000;font-size:1px}
+.st-key-train button:focus-visible{outline:3px solid #ffe7a0;outline-offset:-3px}
+.view .train{transition:translate .25s}
+.st-key-home:has(.st-key-train button:hover) .train{translate:0 -4px}
+/* Movement. A page's content rises in, buildings grow from their last height, and choices fade. Off for anyone who asks for less motion. */
+@media(prefers-reduced-motion:no-preference){
+  :root{transition:--sky .9s .9s,--ink .9s .9s,--on-ink .9s .9s,--ground .9s .9s,--line .9s .9s,--flat .9s .9s,--hostel .9s .9s,--stanza .9s .9s,--sun .9s .9s,--night .9s .9s}
+  .view .train{animation:var(--train) 4s backwards}
+  @keyframes arrive{from{transform:translateX(65%);animation-timing-function:cubic-bezier(.16,.8,.3,1)}}
+  .st-key-sky>*,.st-key-ground>*,.st-key-home>*,.st-key-homenote>*{animation:var(--enter) .5s cubic-bezier(.2,.8,.2,1) backwards}
+  .st-key-ground>*{animation-delay:.08s}
+  .house{animation:grow .65s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+  @keyframes grow{from{height:var(--from,0)}}
+  .floors>div{animation:shift .55s cubic-bezier(.2,.8,.2,1)}
+  @keyframes shift{from{height:calc(var(--full)*var(--was,var(--part)))}}
+  .floors.first{animation:reveal .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes reveal{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+  .stand>strong,.pairs strong,.st-key-sky [data-testid=stHtml] :is(h1,.lead){animation:appear .4s ease-out}
+  @keyframes appear{from{opacity:.15}}
+  [data-testid=stButtonGroup] button,[data-testid=stButtonGroup] button p,.stButton button,[data-testid=stFormSubmitButton] button{transition:background-color .22s,color .22s,border-color .22s,transform .12s}
+  .stButton button:active,[data-testid=stFormSubmitButton] button:active,[data-testid=stButtonGroup] button:active{transform:scale(.97)}
 }
