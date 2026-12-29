@@ -13,7 +13,7 @@ Flat or hostel? See what a year near the campus really costs a student.
 - **Share:** send your comparison to anyone on WhatsApp.
 - **Calculator:** change any number and see your yearly and monthly cost.
 - **Areas:** see how much more rent is near the campus than further away.
-- **Prices that keep up:** what students enter updates the prices, and numbers that look wrong are left out.
+- **Prices that keep up:** what students enter can update the prices, and numbers that look wrong are left out.
 - **Feedback:** tell us about a wrong price from any page.
 
 Prices aren't fixed. They come from students, adverts and the university's 2026-27 hostel fees.
