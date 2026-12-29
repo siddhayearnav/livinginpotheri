@@ -1,4 +1,4 @@
-"""Stage 3 tests. Every record made here is SYNTHETIC and lives in memory or a temporary folder."""
+"""Tests for the analysis. Every record made here is SYNTHETIC and lives in memory or a temporary folder."""
 
 import shutil
 
@@ -14,7 +14,7 @@ from srm_premium.premium import (
 )
 from srm_premium.schema import FILES
 
-from .test_stage1 import LISTING
+from .test_check_data import LISTING
 
 PREMIUM = 0.25
 
