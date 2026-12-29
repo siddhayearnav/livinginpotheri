@@ -56,8 +56,8 @@ def street(lots: list[str], label: str, kind: str = "") -> str:
 def electricity_note() -> None:
     """The footnote for every "Electricity*" on the page."""
     st.html(
-        "<p class='small foot'>*Electricity costs may vary. Some flats use individual meters. "
-        "The amounts shown here divide the total bill equally among the students living in the flat.</p>"
+        "<p class='small foot'>*Electricity is billed every two months and depends entirely on how much the flat uses, so treat the amount here as an example. "
+        "Some flats use individual meters. The amounts shown here divide the total bill equally among the students living in the flat.</p>"
     )
 
 
