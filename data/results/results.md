@@ -74,22 +74,22 @@ Hostel prices are SRM's full fee for the academic year, room and mess together. 
 
 | Flat | Rent paid for | Travel | Rents | People | Cost per person | Not included yet |
 |---|---|---|---|---|---|---|
-| Estancia, 3 BHK | 12 months | autos alone | 6 | 6 | ₹2,53,392 to ₹2,92,358 | nothing |
-| Estancia, 3 BHK | 12 months | own vehicle | 6 | 6 | ₹2,24,562 to ₹2,56,888 | nothing |
-| Abode Valley, 2.75 BHK | 12 months | autos alone | 10 | 5 | ₹2,17,500 to ₹2,23,100 | nothing |
-| Abode Valley, rent quoted per place | 12 months | autos alone | 8 | 5 | ₹2,00,675 to ₹2,06,275 | nothing |
-| Abode Valley, 2.75 BHK | 12 months | own vehicle | 10 | 5 | ₹2,01,870 to ₹2,05,230 | nothing |
-| Abode Valley, rent quoted per place | 12 months | own vehicle | 8 | 5 | ₹1,85,045 to ₹1,88,405 | nothing |
-| DCC Aishwarya, 2 BHK | 12 months | autos alone | 5 | 4 | ₹2,21,625 to ₹2,43,875 | nothing |
-| DCC Aishwarya, 2 BHK | 12 months | own vehicle | 5 | 4 | ₹1,70,795 to ₹1,73,205 | nothing |
-| Estancia, 3 BHK | 10 months | autos alone | 6 | 6 | ₹2,30,188 to ₹2,69,154 | nothing |
-| Estancia, 3 BHK | 10 months | own vehicle | 6 | 6 | ₹2,01,358 to ₹2,33,684 | nothing |
-| Abode Valley, 2.75 BHK | 10 months | autos alone | 10 | 5 | ₹1,97,067 to ₹2,02,667 | nothing |
-| Abode Valley, rent quoted per place | 10 months | autos alone | 8 | 5 | ₹1,83,046 to ₹1,88,646 | nothing |
-| Abode Valley, 2.75 BHK | 10 months | own vehicle | 10 | 5 | ₹1,81,437 to ₹1,84,797 | nothing |
-| Abode Valley, rent quoted per place | 10 months | own vehicle | 8 | 5 | ₹1,67,416 to ₹1,70,776 | nothing |
-| DCC Aishwarya, 2 BHK | 10 months | autos alone | 5 | 4 | ₹2,06,354 to ₹2,28,604 | nothing |
-| DCC Aishwarya, 2 BHK | 10 months | own vehicle | 5 | 4 | ₹1,55,524 to ₹1,57,934 | nothing |
+| Estancia, 3 BHK | 12 months | autos alone | 6 | 6 | ₹2,54,225 to ₹2,93,858 | nothing |
+| Estancia, 3 BHK | 12 months | own vehicle | 6 | 6 | ₹2,25,395 to ₹2,58,388 | nothing |
+| Abode Valley, 2.75 BHK | 12 months | autos alone | 10 | 5 | ₹2,18,500 to ₹2,24,900 | nothing |
+| Abode Valley, rent quoted per place | 12 months | autos alone | 8 | 5 | ₹2,01,675 to ₹2,08,075 | nothing |
+| Abode Valley, 2.75 BHK | 12 months | own vehicle | 10 | 5 | ₹2,02,870 to ₹2,07,030 | nothing |
+| Abode Valley, rent quoted per place | 12 months | own vehicle | 8 | 5 | ₹1,86,045 to ₹1,90,205 | nothing |
+| DCC Aishwarya, 2 BHK | 12 months | autos alone | 5 | 4 | ₹2,22,875 to ₹2,46,125 | nothing |
+| DCC Aishwarya, 2 BHK | 12 months | own vehicle | 5 | 4 | ₹1,72,045 to ₹1,75,455 | nothing |
+| Estancia, 3 BHK | 10 months | autos alone | 6 | 6 | ₹2,31,021 to ₹2,70,654 | nothing |
+| Estancia, 3 BHK | 10 months | own vehicle | 6 | 6 | ₹2,02,191 to ₹2,35,184 | nothing |
+| Abode Valley, 2.75 BHK | 10 months | autos alone | 10 | 5 | ₹1,98,067 to ₹2,04,467 | nothing |
+| Abode Valley, rent quoted per place | 10 months | autos alone | 8 | 5 | ₹1,84,046 to ₹1,90,446 | nothing |
+| Abode Valley, 2.75 BHK | 10 months | own vehicle | 10 | 5 | ₹1,82,437 to ₹1,86,597 | nothing |
+| Abode Valley, rent quoted per place | 10 months | own vehicle | 8 | 5 | ₹1,68,416 to ₹1,72,576 | nothing |
+| DCC Aishwarya, 2 BHK | 10 months | autos alone | 5 | 4 | ₹2,07,604 to ₹2,30,854 | nothing |
+| DCC Aishwarya, 2 BHK | 10 months | own vehicle | 5 | 4 | ₹1,56,774 to ₹1,60,184 | nothing |
 
 Electricity comes from one flat's bills in each society, and DCC Aishwarya's is approximate, so treat it as an example. Real bills vary a lot with AC use.
 
@@ -101,25 +101,25 @@ The first number uses the low costs and the second the high ones. "At least" mea
 
 | Hostel price | Room | Hostels | Estancia, autos alone | Estancia, own vehicle | Abode Valley, autos alone | Abode Valley, own vehicle | DCC Aishwarya, autos alone | DCC Aishwarya, own vehicle |
 |---|---|---|---|---|---|---|---|---|
-| ₹1,10,000 | Non-AC, attached washroom | JA Block 2 | 47 to 96* | 20 to 25* | 21 to 24* | 15* | never | 10* |
-| ₹1,18,000 | Non-AC, common washroom | Kaari, Paari, Senbagam | 35 to 58* | 18 to 21* | 17 to 19* | 13* | 212 or more* | 8 to 9* |
-| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Mullai, Senbagam | 30 to 47* | 16 to 20* | 16 to 17* | 12* | 61 or more* | 8* |
-| ₹1,33,000 | Non-AC, common washroom | Malligai, Thamarai | 23 to 34* | 14 to 17* | 13 to 14* | 10 to 11* | 25 or more* | 7* |
-| ₹1,43,000 | Non-AC, attached washroom | ESQ A | 19 to 26* | 12 to 15* | 11 to 12* | 9* | 16 to 85* | 6* |
-| ₹1,48,000 | Non-AC, attached washroom | ESQ A, ESQ B | 17 to 24* | 12 to 14* | 10 to 11* | 9* | 14 to 43* | 6* |
-| ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Meenakshi, Sannasi A, Sannasi C | 16 to 22* | 11 to 13* | 10* | 8* | 12 to 29* | 5* |
+| ₹1,10,000 | Non-AC, attached washroom | JA Block 2 | 48 to 97* | 20 to 25* | 21 to 25* | 15 to 16* | never | 10 to 11* |
+| ₹1,18,000 | Non-AC, common washroom | Kaari, Paari, Senbagam | 35 to 59* | 18 to 22* | 17 to 20* | 13* | 214 or more* | 9* |
+| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Mullai, Senbagam | 30 to 47* | 16 to 20* | 16 to 17* | 12* | 62 or more* | 8* |
+| ₹1,33,000 | Non-AC, common washroom | Malligai, Thamarai | 23 to 34* | 14 to 17* | 13 to 14* | 10 to 11* | 26 or more* | 7* |
+| ₹1,43,000 | Non-AC, attached washroom | ESQ A | 19 to 27* | 12 to 15* | 11 to 12* | 9* | 16 to 87* | 6* |
+| ₹1,48,000 | Non-AC, attached washroom | ESQ A, ESQ B | 17 to 24* | 12 to 14* | 10 to 11* | 9* | 14 to 44* | 6* |
+| ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Meenakshi, Sannasi A, Sannasi C | 16 to 22* | 11 to 13* | 10* | 8* | 12 to 29* | 5 to 6* |
 | ₹1,58,000 | Non-AC, attached washroom | ESQ A, ESQ B | 15 to 20* | 11 to 13* | 9 to 10* | 8* | 11 to 22* | 5* |
-| ₹1,63,000 | Non-AC, attached washroom | N Block | 14 to 18* | 10 to 12* | 9* | 7 to 8* | 9 to 17* | 5* |
-| ₹1,65,000 | Non-AC, attached washroom | Kopperundevi | 13 to 18* | 10 to 12* | 8 to 9* | 7* | 9 to 16* | 5* |
+| ₹1,63,000 | Non-AC, attached washroom | N Block | 14 to 19* | 10 to 12* | 9* | 7 to 8* | 10 to 18* | 5* |
+| ₹1,65,000 | Non-AC, attached washroom | Kopperundevi | 14 to 18* | 10 to 12* | 8 to 9* | 7 to 8* | 9 to 17* | 5* |
 | ₹1,73,000 | Non-AC, attached washroom | N Block | 12 to 16* | 9 to 11* | 8* | 7* | 8 to 13* | 4 to 5 |
-| ₹1,88,000 | AC, common washroom | Oori | 10 to 13* | 8 to 10* | 7* | 6 | 6 to 9* | 4 |
+| ₹1,88,000 | AC, common washroom | Oori | 11 to 14* | 8 to 10* | 7* | 6 | 6 to 9* | 4 |
 | ₹1,90,000 | Non-AC, attached washroom | Green Pearl | 10 to 13* | 8 to 10* | 7* | 6 | 6 to 9* | 4 |
-| ₹1,93,000 | AC, common washroom | Began | 10 to 13* | 8 to 9* | 7* | 6 | 6 to 8* | 4 |
+| ₹1,93,000 | AC, common washroom | Began | 10 to 13* | 8 to 10* | 7* | 6 | 6 to 8* | 4 |
 | ₹2,13,000 | AC, attached washroom | Meenakshi | 8 to 11* | 7 to 8* | 6 | 5 | 5 to 6* | 3 |
-| ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar, Kalpana Chawla | 8 to 10* | 7 to 8* | 5 to 6 | 5 | 4 to 5 | 3 |
+| ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar, Kalpana Chawla | 8 to 10* | 7 to 8* | 5 to 6 | 5 | 4 to 6 | 3 |
 | ₹2,33,000 | AC, attached washroom | Adhiyaman, Nelson Mandela, Sannasi A, Sannasi C | 7 to 9* | 6 to 7 | 5 | 5 | 4 to 5 | 3 |
-| ₹2,43,000 | AC, attached washroom | Adhiyaman | 7 to 9* | 6 to 7 | 5 | 4 | 4 to 5 | 3 |
-| ₹2,53,000 | AC, attached washroom | N Block | 7 to 8* | 6 to 7 | 4 to 5 | 4 | 4 | 3 |
+| ₹2,43,000 | AC, attached washroom | Adhiyaman | 7 to 9* | 6 to 7 | 5 | 4 to 5 | 4 to 5 | 3 |
+| ₹2,53,000 | AC, attached washroom | N Block | 7 to 8* | 6 to 7 | 5 | 4 | 4 | 3 |
 | ₹2,70,000 | AC, attached washroom | Green Pearl, Kalpana Chawla, Kopperundevi | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
 | ₹2,73,000 | AC, attached washroom | N Block | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
 | ₹3,15,000 | AC, attached washroom | Premium | 5 to 6 | 4 to 5 | 3 to 4 | 3 | 3 | 2 |
@@ -128,25 +128,25 @@ The first number uses the low costs and the second the high ones. "At least" mea
 
 | Hostel price | Room | Hostels | Estancia, autos alone | Estancia, own vehicle | Abode Valley, autos alone | Abode Valley, own vehicle | DCC Aishwarya, autos alone | DCC Aishwarya, own vehicle |
 |---|---|---|---|---|---|---|---|---|
-| ₹1,10,000 | Non-AC, attached washroom | JA Block 2 | 41 to 85* | 18 to 22* | 18 to 21* | 13* | never | 9* |
-| ₹1,18,000 | Non-AC, common washroom | Kaari, Paari, Senbagam | 30 to 51* | 15 to 19* | 15 to 17* | 11* | 181 or more* | 7 to 8* |
-| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Mullai, Senbagam | 25 to 41* | 14 to 17* | 13 to 15* | 10 to 11* | 52 or more* | 7* |
+| ₹1,10,000 | Non-AC, attached washroom | JA Block 2 | 41 to 86* | 18 to 22* | 18 to 21* | 13 to 14* | never | 9* |
+| ₹1,18,000 | Non-AC, common washroom | Kaari, Paari, Senbagam | 30 to 52* | 15 to 19* | 15 to 17* | 11 to 12* | 184 or more* | 7 to 8* |
+| ₹1,23,000 | Non-AC, common washroom | Manoranjitham, Mullai, Senbagam | 26 to 42* | 14 to 18* | 13 to 15* | 10 to 11* | 53 or more* | 7* |
 | ₹1,33,000 | Non-AC, common washroom | Malligai, Thamarai | 20 to 30* | 12 to 15* | 11 to 12* | 9* | 22 or more* | 6* |
-| ₹1,43,000 | Non-AC, attached washroom | ESQ A | 16 to 23* | 11 to 13* | 10* | 8* | 14 to 73* | 5* |
-| ₹1,48,000 | Non-AC, attached washroom | ESQ A, ESQ B | 15 to 21* | 10 to 13* | 9 to 10* | 7 to 8* | 12 to 37* | 5* |
+| ₹1,43,000 | Non-AC, attached washroom | ESQ A | 16 to 23* | 11 to 13* | 10* | 8* | 14 to 75* | 5* |
+| ₹1,48,000 | Non-AC, attached washroom | ESQ A, ESQ B | 15 to 21* | 10 to 13* | 9 to 10* | 7 to 8* | 12 to 38* | 5* |
 | ₹1,53,000 | Non-AC, attached washroom | Adhiyaman, Meenakshi, Sannasi A, Sannasi C | 14 to 19* | 10 to 12* | 8 to 9* | 7* | 10 to 25* | 5* |
-| ₹1,58,000 | Non-AC, attached washroom | ESQ A, ESQ B | 13 to 18* | 9 to 11* | 8* | 7* | 9 to 19* | 4 |
-| ₹1,63,000 | Non-AC, attached washroom | N Block | 12 to 16* | 9 to 11* | 7 to 8* | 6 to 7 | 8 to 15* | 4 |
-| ₹1,65,000 | Non-AC, attached washroom | Kopperundevi | 12 to 16* | 9 to 11* | 7 to 8* | 6 | 8 to 14* | 4 |
+| ₹1,58,000 | Non-AC, attached washroom | ESQ A, ESQ B | 13 to 18* | 9 to 11* | 8* | 7* | 9 to 19* | 4 to 5 |
+| ₹1,63,000 | Non-AC, attached washroom | N Block | 12 to 16* | 9 to 11* | 8* | 6 to 7 | 8 to 15* | 4 |
+| ₹1,65,000 | Non-AC, attached washroom | Kopperundevi | 12 to 16* | 9 to 11* | 7 to 8* | 6 to 7 | 8 to 14* | 4 |
 | ₹1,73,000 | Non-AC, attached washroom | N Block | 11 to 14* | 8 to 10* | 7* | 6 | 7 to 11* | 4 |
 | ₹1,88,000 | AC, common washroom | Oori | 9 to 12* | 7 to 9* | 6 | 5 | 6 to 8* | 3 to 4 |
-| ₹1,90,000 | Non-AC, attached washroom | Green Pearl | 9 to 12* | 7 to 9* | 6 | 5 | 5 to 7* | 3 |
+| ₹1,90,000 | Non-AC, attached washroom | Green Pearl | 9 to 12* | 7 to 9* | 6 | 5 | 5 to 8* | 3 to 4 |
 | ₹1,93,000 | AC, common washroom | Began | 9 to 11* | 7 to 8* | 6 | 5 | 5 to 7* | 3 |
-| ₹2,13,000 | AC, attached washroom | Meenakshi | 7 to 9* | 6 to 7 | 5 | 4 to 5 | 4 to 5 | 3 |
+| ₹2,13,000 | AC, attached washroom | Meenakshi | 7 to 10* | 6 to 7 | 5 | 5 | 4 to 5 | 3 |
 | ₹2,23,000 | AC, attached washroom | Adhiyaman, Agasthiyar, Kalpana Chawla | 7 to 9* | 6 to 7 | 5 | 4 | 4 to 5 | 3 |
 | ₹2,33,000 | AC, attached washroom | Adhiyaman, Nelson Mandela, Sannasi A, Sannasi C | 6 to 8 | 5 to 7 | 4 to 5 | 4 | 4 | 3 |
 | ₹2,43,000 | AC, attached washroom | Adhiyaman | 6 to 8 | 5 to 6 | 4 | 4 | 3 to 4 | 3 |
-| ₹2,53,000 | AC, attached washroom | N Block | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 2 |
-| ₹2,70,000 | AC, attached washroom | Green Pearl, Kalpana Chawla, Kopperundevi | 5 to 6 | 5 | 4 | 3 | 3 | 2 |
-| ₹2,73,000 | AC, attached washroom | N Block | 5 to 6 | 4 to 5 | 4 | 3 | 3 | 2 |
+| ₹2,53,000 | AC, attached washroom | N Block | 6 to 7 | 5 to 6 | 4 | 4 | 3 to 4 | 2 to 3 |
+| ₹2,70,000 | AC, attached washroom | Green Pearl, Kalpana Chawla, Kopperundevi | 5 to 7 | 5 | 4 | 3 | 3 | 2 |
+| ₹2,73,000 | AC, attached washroom | N Block | 5 to 6 | 5 | 4 | 3 | 3 | 2 |
 | ₹3,15,000 | AC, attached washroom | Premium | 4 to 5 | 4 to 5 | 3 | 3 | 2 to 3 | 2 |
