@@ -34,6 +34,7 @@ PER_VISIT, PER_HOUR = 6, 300  # with the feedback's own limit, under the 500 an 
 FURTHEST = 0.1  # how far a figure may move from ours, as a part of it
 OWN_WEIGHT = {"rent_flat": 5}  # our rent rests on at least 5 flats, our other figures on one or two people
 LEVELS = ("semi", "partially", "fully")
+NOTHING = []
 
 
 def live() -> bool:
@@ -132,7 +133,7 @@ def refresh(kept: dict, key: str, usual: dict[str, dict]) -> None:
 def entries() -> list[dict]:
     kept, key = shelf(), feedback.token()
     if not key or not live():
-        return []
+        return NOTHING
     if not kept["read"]:  # just started: the first visitor reads, the others wait a moment for the day's prices
         if kept["reading"].acquire(timeout=8):
             if kept["read"]:
@@ -158,31 +159,44 @@ def middle(item: str, own: float | None, given: list[float]) -> float | None:
     return own if value == own else round(value / step) * step
 
 
-def current_starts() -> list[dict]:
-    """The starting figures for each society, with what visitors pay counted in."""
-    told = entries()
-    rows = []
-    for society, row in base().items():
+figures = {"told": None}  # worked out once for each reading of the entries, and shared by every visitor
+
+
+def worked_out() -> dict:
+    global figures
+    told, own = entries(), base()
+    made = figures
+    if made["told"] is told and made["own"] is own:
+        return made
+    starts = []
+    for society, row in own.items():
         new = dict(row)
         for item in WHOLE_FLAT + EACH:
             # Petrol doesn't depend on where the flat is, so every visitor's counts everywhere.
             new[item] = middle(item, row[item], [e[item] for e in told if item in e and (e["society"] == society or item == "petrol")])
-        rows.append(new)
-    return rows
-
-
-def current_furnishing() -> dict[tuple[str, str], dict]:
-    """Rent and deposit at each furnishing level, with what visitors pay counted in."""
-    told = entries()
-    return {
+        starts.append(new)
+    furnishing = {
         (row["society"], row["furnishing"]): {
             item: middle(item, row[item], [e[item] for e in told if item in e and (e["society"], e["furnishing"]) == (row["society"], row["furnishing"])])
             for item in ("rent_flat", "deposit_flat")
         }
         for row in table("furnishing_rents.csv").to_dict("records")
     }
+    moved = any(new[item] != old[item] for new, old in zip(starts, own.values(), strict=True) for item in WHOLE_FLAT + EACH if old[item] == old[item])
+    figures = {"told": told, "own": own, "starts": starts, "furnishing": furnishing, "changed": moved}
+    return figures
+
+
+def current_starts() -> list[dict]:
+    """The starting figures for each society, with what visitors pay counted in."""
+    return [dict(row) for row in worked_out()["starts"]]
+
+
+def current_furnishing() -> dict[tuple[str, str], dict]:
+    """Rent and deposit at each furnishing level, with what visitors pay counted in."""
+    return worked_out()["furnishing"]
 
 
 def changed() -> bool:
     """Whether any figure on the site now comes from visitors."""
-    return bool(entries()) and any(new[item] != old[item] for new, old in zip(current_starts(), base().values(), strict=True) for item in WHOLE_FLAT + EACH if old[item] == old[item])
+    return worked_out()["changed"]
