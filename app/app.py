@@ -24,7 +24,7 @@ def reload_after_update() -> None:
     The host pulls each GitHub push into the running app. It reads the page files again but keeps
     old imported modules, so a page can call a function that the old module doesn't have.
     """
-    version = sorted((str(path), path.stat().st_mtime_ns) for folder in CODE for path in folder.rglob("*.py"))
+    version = sorted((str(path), path.stat().st_mtime_ns) for folder in CODE for path in [*folder.rglob("*.py"), *folder.rglob("*.css")])
     if loaded()["version"] == version:
         return
     for name, module in list(sys.modules.items()):
