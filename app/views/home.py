@@ -7,6 +7,7 @@ import streamlit as st
 from gate import with_fences
 from places import ABOUT, HOMES, SHORT
 from shared import LIT, LOOKS, price_note
+from train import trains, trip
 
 GROUND = 300  # where the drawing's ground line sits
 # (left, width, height, kind of building): a hazy row at the back, then the street, with a gap for the campus gate
@@ -47,18 +48,14 @@ def street(name: str) -> str:
     )
 
 
-def drawing() -> str:
-    """The street by day, the same street by night to fade in over it, and the train on its own so it can move."""
-    coach = f"<rect width='196' height='40' rx='4' fill='{LIT}'/><rect y='27' width='196' height='5' fill='#b2435a'/>" + "".join(
-        f"<rect x='{12 + 25 * i}' y='8' width='16' height='13' fill='#33091f'/>" for i in range(7)
-    )
-    coaches = "".join(f"<g transform='translate({520 + 200 * i},{GROUND + 14})'>{coach}</g>" for i in range(3))
+def drawing(look: str) -> str:
+    """The street by day, the same street by night to fade in over it, and the trains on top."""
     words = "Flats and hostels on either side of the campus gate, with a train passing"
-    return f"<div class=view>{picture(street('day'), 'day', words)}{picture(street('night'), 'night')}{picture(coaches, 'train')}</div>"
+    return f"<div class=view>{picture(street('day'), 'day', words)}{picture(street('night'), 'night')}{trains(look)}</div>"
 
 
 def next_look() -> None:
-    """Send the train off and bring it back in the other colours. A new name each time makes the browser play the trip again."""
+    """Send the train off, and bring in the other look with its own train."""
     st.session_state["look"] = "day" if st.session_state.get("look") == "night" else "night"
     st.session_state["trips"] = st.session_state.get("trips", 0) + 1
     st.session_state["train"] = f"trip{st.session_state['trips']}"
@@ -81,12 +78,11 @@ with st.container(key="home"):
                     st.session_state["home"] = place
                     st.session_state.pop("mine_home", None)
                     st.switch_page("views/mine.py")
-    st.html(
-        f"<style>@keyframes trip{st.session_state.get('trips', 0)}{{0%{{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}}"
-        "32%{transform:translateX(-80%)}32.01%,45%{transform:translateX(80%);animation-timing-function:cubic-bezier(.16,.8,.3,1)}100%{transform:none}}</style>"
-    )
+    look = st.session_state.get("look", "day")
+    if st.session_state.get("train", "arrive") != "arrive":
+        st.html(trip(look, st.session_state["trips"]))
     with st.container(key="train"):
-        st.button("Switch to day" if st.session_state.get("look") == "night" else "Switch to night", on_click=next_look, key="next-look")
-    st.html(drawing())
+        st.button("Switch to day" if look == "night" else "Switch to night", on_click=next_look, key="next-look")
+    st.html(drawing(look))
 with st.container(key="homenote"):
     price_note()
