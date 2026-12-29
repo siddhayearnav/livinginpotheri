@@ -80,16 +80,22 @@ def own_room() -> None:
 
 
 def choose(place, label: str, labels: list[str], key: str, name: str, first: int = 0, changed=None) -> int:
-    """A list to pick from. It opens on what the link asked for, if that's on the list."""
+    """A list to pick from. It opens on what the link asked for, if that's on the list.
+
+    The choice is kept by its name, not its place in the list, so it stays put when prices or the list change.
+    """
     if key not in st.session_state:
         wanted = st.session_state.get("link_picks", {}).pop(name, None)
-        st.session_state[key] = next((i for i, said in enumerate(labels) if share.slug(said) == wanted), first)
+        st.session_state[key] = next((said for said in labels if share.slug(said) == wanted), chosen.get(key))
+    if st.session_state[key] not in labels:
+        st.session_state[key] = labels[first]
     if place == "buttons":
-        i = st.segmented_control(label, range(len(labels)), required=True, format_func=lambda i: labels[i], key=key)
+        said = st.segmented_control(label, labels, required=True, key=key)
     else:
-        i = place.selectbox(label, range(len(labels)), format_func=lambda i: labels[i], key=key, on_change=changed)
-    picked[name] = share.slug(labels[i])
-    return i
+        said = place.selectbox(label, labels, key=key, on_change=changed)
+    chosen[key] = said
+    picked[name] = share.slug(said)
+    return labels.index(said)
 
 
 def remembered(name: str, value):
@@ -124,7 +130,7 @@ def building(place: str) -> str:
     svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {wide} {tall}' preserveAspectRatio='none'>{panes}</svg>"
     return (
         f".st-key-live-{share.slug(place)}{{--tall:{height}px;--paint:var(--{kind});--panes:url(data:image/svg+xml;base64,{b64encode(svg.encode()).decode()})"
-        + (";--on:1;--name:#ffe7a0;--edge:5px;--tag:'You live here'" if place == home else "") + "}"
+        + (";--on:1;--name:#ffe7a0;--edge:5px;--tag:'You live here';--short:'Home'" if place == home else "") + "}"
     )
 
 
@@ -310,6 +316,7 @@ def pick_one(flats: list[dict], rooms: list[dict], stanza: list[dict]) -> dict:
 
 FURNISHED_HOMES = {society for society, _ in visitors.current_furnishing()}
 picked = {}  # which room or flat is chosen, for a link
+chosen = st.session_state.setdefault("chosen", {})  # the last pick from each list, kept while its page is closed
 if share.arrived():
     open_link()
 st.session_state.setdefault("mine-against", "All")
