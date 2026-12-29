@@ -7,7 +7,7 @@ import streamlit as st
 
 from places import GATE as GATE_POINT
 from places import STOPS
-from shared import GATE, lot, plain_table, price_note, rupees, street, table, windows
+from shared import GATE, grow, lot, plain_table, price_note, rupees, street, table, windows
 
 STREET = 270  # height in pixels of the tallest building
 NEAR = ("Potheri", "Kattankulathur")
@@ -39,7 +39,7 @@ def building(area: str, size: str, tallest: float) -> str:
     else:
         height = STREET * rent / tallest
         picture = (
-            f"<strong>{rupees(rent)}</strong><div class='house{' near' if area in NEAR else ''}' style='height:{height:.0f}px' "
+            f"<strong>{rupees(rent)}</strong><div class='house{' near' if area in NEAR else ''}' style='height:{height:.0f}px;{grow(area, height)}' "
             f"title='{area}: {rupees(rent)}'>{windows(None, height)}</div>"
         )
     return lot(picture, area, f"<span lang=ta>{STOPS[area][0]}</span>")
