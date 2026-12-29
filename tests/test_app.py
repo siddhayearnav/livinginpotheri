@@ -209,7 +209,7 @@ def test_calculator_opens_on_the_published_numbers(society):
     app.segmented_control[0].set_value(society).run()
     assert not app.exception
     row = pd.read_csv(ROOT / "data" / "results" / "calculator_start.csv").set_index("society").loc[society]
-    assert app.number_input(key=f"{society}-the whole flat-rent_flat").value == round(row["rent_flat"])
+    assert app.number_input(key=f"calc-{society}-the whole flat-rent_flat").value == round(row["rent_flat"])
     assert "Your share of the flat" in words(app)
 
 
@@ -220,9 +220,9 @@ def test_the_rent_follows_the_furnishing(society):
     app = open_page("calculator")
     app.segmented_control[0].set_value(society).run()
     for name in ("Semi", "Partially", "Fully"):
-        app.segmented_control(key=f"{society}-furnishing").set_value(name).run()
+        app.segmented_control(key=f"calc-{society}-furnishing").set_value(name).run()
         assert not app.exception
-        box = app.number_input(key=f"{society}-the whole flat-{name.lower()}-rent_flat")
+        box = app.number_input(key=f"calc-{society}-the whole flat-{name.lower()}-rent_flat")
         known = rents[society, name.lower()]
         assert box.value == (None if pd.isna(known) else round(known))
         if pd.isna(known):  # never a guess: the student fills it in
@@ -330,3 +330,19 @@ def test_the_train_changes_the_look_everywhere():
 def test_the_page_keeps_its_styles():
     """Streamlit drops a whole style block that has a less-than sign anywhere in it."""
     assert "<" not in (ROOT / "app" / "style.css").read_text(encoding="utf-8")
+
+
+def test_choices_are_still_there_after_visiting_another_page():
+    app = AppTest.from_file(str(APP / "app.py"), default_timeout=60).run()
+    picks = {
+        "views/compare.py": {"compare-way": "Walk"},
+        "views/calculator.py": {"calc-society": "Estancia", "calc-basis": "just my place", "calc-way": "Own vehicle", "calc-against": "Stanza Living"},
+        "views/areas.py": {"areas-size": "Any size"},
+    }
+    for page, wanted in picks.items():
+        app.switch_page(page).run()
+        for key, value in wanted.items():
+            app.segmented_control(key=key).set_value(value).run()
+        app.switch_page("views/method.py").run().switch_page(page).run()
+        assert not app.exception
+        assert {key: app.segmented_control(key=key).value for key in wanted} == wanted
