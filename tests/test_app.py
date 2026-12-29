@@ -312,3 +312,21 @@ def test_feedback_says_when_it_was_not_kept(monkeypatch, fault):
     app, kept = feedback_app(monkeypatch, **fault)
     app = write(app, "hello")
     assert app.error and not app.success and not kept
+
+
+def test_the_train_changes_the_look_everywhere():
+    app = open_page("home")
+    app.button(key="next-look").click().run()
+    assert not app.exception and "--sky:#1f1a4d" in words(app) and "--train:trip1" in words(app)
+    for name in ("compare", "calculator", "areas"):
+        app.switch_page(f"views/{name}.py").run()
+        assert not app.exception and "--sky:#1f1a4d" in words(app)
+    app.switch_page("views/home.py").run()
+    assert "--train:arrive" in words(app)  # coming back doesn't replay the trip
+    app.button(key="next-look").click().run()
+    assert "--sky:#ff8f6b" in words(app)
+
+
+def test_the_page_keeps_its_styles():
+    """Streamlit drops a whole style block that has a less-than sign anywhere in it."""
+    assert "<" not in (ROOT / "app" / "style.css").read_text(encoding="utf-8")
