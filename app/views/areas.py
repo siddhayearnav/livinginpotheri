@@ -82,7 +82,7 @@ with st.container(key="sky"):
     headline, controls = st.columns([1.7, 1], gap="large", vertical_alignment="bottom")
     headline.html(f"<h1>{title}</h1><p class=lead>{text}</p>")
     sizes = ["2 BHK", "3 BHK", "Any size"]
-    size = controls.segmented_control("Middle rents for", sizes, default="2 BHK", required=True)
+    size = controls.segmented_control("Middle rents for", sizes, default="2 BHK", required=True, key="areas-size")
     tallest = max(rent for s in sizes for area in STOPS if (rent := middle_rent(area, s)))
     lots = [building(area, size, tallest) for area in STOPS]
     lots.insert(list(STOPS).index("Potheri"), GATE)
