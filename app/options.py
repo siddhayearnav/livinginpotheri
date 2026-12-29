@@ -5,7 +5,7 @@ from html import escape
 import streamlit as st
 
 from places import SHORT
-from shared import GATE, electricity_note, lot, plain_table, rupees, street, table, windows
+from shared import GATE, electricity_note, grow, lot, plain_table, rupees, street, table, windows
 from flatorhostel.costs import cost_from_inputs, private_hostel_cost
 from visitors import current_starts
 
@@ -101,7 +101,7 @@ def money(option: dict) -> str:
 def building(option: dict, name: str, tallest: float) -> str:
     height = TALLEST * option["total"] / tallest
     top = "<div class=open></div>" if option["missing"] else ""
-    picture = f"<strong>{money(option)}</strong>{top}<div class='house {option['kind']}' style='height:{height:.0f}px'>{windows(option['people'], height, 6)}</div>"
+    picture = f"<strong>{money(option)}</strong>{top}<div class='house {option['kind']}' style='height:{height:.0f}px;{grow(name, height)}'>{windows(option['people'], height, 6)}</div>"
     return lot(picture, name, f"<span>{'Shared flat<br>' if option['kind'] == 'flat' else ''}{escape(option['far'])}</span>")
 
 
