@@ -1,6 +1,6 @@
 # Method and limitations
 
-`python -m srm_premium.analyse` works out everything here and writes it to `data/results/`.
+`python -m flatorhostel.analyse` works out everything here and writes it to `data/results/`.
 
 ## Rules that never change
 
