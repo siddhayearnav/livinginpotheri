@@ -1,7 +1,7 @@
 """Feedback from visitors. Each message becomes an issue in the owner's private GitHub repository.
 
 The host doesn't keep files that the app writes, so messages can't be stored beside it. The button
-stays hidden until the app's secrets hold a `feedback_token`; the README has the steps.
+stays hidden until the app's secrets hold a `feedback_token`; the private repository's README has the steps.
 """
 
 import json
