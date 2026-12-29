@@ -38,7 +38,7 @@ reload_after_update()
 import feedback  # noqa: E402
 import shared  # noqa: E402
 
-st.set_page_config(page_title=shared.NAME, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title=shared.TITLE, page_icon="🏙️", layout="wide", initial_sidebar_state="collapsed")
 st.html(f"<style>{shared.STYLE}</style>")
 
 pages = [
