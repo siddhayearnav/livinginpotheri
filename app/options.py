@@ -1,5 +1,6 @@
 """What the two comparison pages share: each option's yearly cost, and the pictures and lists that compare them."""
 
+from functools import lru_cache
 from html import escape
 
 import streamlit as st
@@ -82,7 +83,18 @@ def stanza_options(travel: str) -> list[dict]:
     return options
 
 
+@lru_cache(maxsize=16)
+def fee_rows(group: str) -> list[dict]:
+    """The fee list for a year and boys or girls, cheapest first."""
+    return fees[fees["student_group"] == group].sort_values("total_inr").to_dict("records")
+
+
 def hostel_options(group: str) -> list[dict]:
+    return list(hostel_rooms(group))
+
+
+@lru_cache(maxsize=16)
+def hostel_rooms(group: str) -> list[dict]:
     options = []
     for r in fees[fees["student_group"] == group].to_dict("records"):
         beds = f"{r['sharing_min']}" if r["sharing_min"] == r["sharing_max"] else f"{r['sharing_min']} or {r['sharing_max']}"
