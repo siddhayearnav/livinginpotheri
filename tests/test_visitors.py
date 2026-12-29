@@ -5,7 +5,7 @@ import json
 import re
 import sys
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from http.client import IncompleteRead, RemoteDisconnected
 from pathlib import Path
 from urllib.error import URLError
@@ -27,14 +27,17 @@ class GitHub:
         if not self.works:
             raise URLError("offline")
         if request.data:
-            self.issues.insert(0, {**json.loads(request.data), "created_at": datetime.now(UTC).isoformat()})
+            self.issues.insert(0, {**json.loads(request.data), "state": "open", "created_at": datetime.now(UTC).isoformat()})
             return io.BytesIO(b"{}")
         page = int(request.full_url.rsplit("page=", 1)[1]) if "/issues?" in request.full_url else 0
         return io.BytesIO(json.dumps(self.issues[(page - 1) * 100:page * 100] if page else {"private": self.private}).encode())
 
-    def add(self, society="Estancia", bhk=3, **numbers):
+    def add(self, society="Estancia", bhk=3, hours=None, **numbers):
+        """An entry from yesterday or before, five hours apart from the last, unless `hours` says how long ago."""
         body = {"society": society, "bhk": bhk, "visit": f"visit {len(self.issues)}", **numbers}
-        self.issues.insert(0, {"title": f"Costs: {society}", "body": f"```json\n{json.dumps(body)}\n```", "created_at": datetime.now(UTC).isoformat()})
+        self.issues.insert(0, {"title": f"Costs: {society}", "body": f"```json\n{json.dumps(body)}\n```", "state": "open",
+                               "created_at": (datetime.now(UTC) - timedelta(hours=24 + 5 * len(self.issues) if hours is None else hours)).isoformat()})
+        self.issues.sort(key=lambda issue: issue["created_at"], reverse=True)
 
 
 @pytest.fixture
@@ -59,10 +62,10 @@ def figures(github, monkeypatch):
     monkeypatch.setattr(visitors, "live", lambda: True)
 
     def read(item="rent_flat", society="Estancia"):
-        visitors.shelf()["next"] = 0
+        visitors.shelf()["read"] = False
         return next(s[item] for s in visitors.current_starts() if s["society"] == society)
 
-    read.furnishing = lambda: (visitors.shelf().update(next=0), visitors.current_furnishing())[1]
+    read.furnishing = lambda: (visitors.shelf().update(read=False), visitors.current_furnishing())[1]
     return read
 
 
@@ -107,8 +110,7 @@ def test_many_lies_can_only_go_so_far(github, figures):
 
 def test_a_correction_replaces_the_first_try(github, figures):
     for _ in range(16):
-        github.add(rent_flat=60000)
-        github.issues[0]["body"] = github.issues[0]["body"].replace(f"visit {len(github.issues) - 1}", "same visit")
+        github.add(rent_flat=60000, visit="same visit")
     assert figures() == 67500
 
 
@@ -126,7 +128,7 @@ def test_visitors_fill_a_furnishing_level_we_had_no_rent_for(github, figures):
 
 
 def test_fifteen_students_fill_a_level_in_the_calculator(github):
-    for rent in (*[52000] * 7, 54000, *[56000] * 6):
+    for rent in (*[52000] * 7, 54000, *[56000] * 7):
         github.add(rent_flat=rent, furnishing="semi")
 
     def calculator(live=True):
@@ -138,23 +140,28 @@ def test_fifteen_students_fill_a_level_in_the_calculator(github):
         assert not app.exception
         return text(app) + " ".join(c.value for c in app.caption)
 
-    assert "Fill in the rent" in calculator()
-    app = at_home("Estancia")
-    app.segmented_control(key="mine-Estancia-furnishing").set_value("Just an AC")
-    fill(app, "Estancia", 56000)
     assert "Fill in the rent" in calculator(live=False)
-    sys.modules["visitors"].shelf()["next"] = 0
     assert "₹54,000 is the middle rent we found for a whole flat, semi furnished" in calculator()
 
 
 def test_broken_entries_and_an_outage_do_no_harm(github, figures):
     for body in ("hello", "```json\n[1]\n```", '```json\n{"society": "Nowhere"}\n```', "```json\nnull\n```", None):
-        github.issues.append({"title": "Costs: x", "body": body or "", "created_at": datetime.now(UTC).isoformat()})
+        github.issues.append({"title": "Costs: x", "body": body or "", "state": "open", "created_at": datetime.now(UTC).isoformat()})
     for _ in range(16):
         github.add(rent_flat=60000)
     shown = figures()
     github.works = False
     assert figures() == shown < 67500
+
+
+def test_prices_stay_put_until_midnight(github, figures):
+    import visitors
+
+    for i in range(16):
+        github.add(rent_flat=63000 + i, hours=0)
+    assert figures() == 67500
+    tomorrow = visitors.midnight(datetime.now(UTC)) + timedelta(days=1, seconds=1)
+    assert len(visitors.fetch("made-up", visitors.base(), tomorrow)) == 16
 
 
 def test_entries_only_count_while_prices_are_live(github, figures, monkeypatch):
@@ -181,6 +188,28 @@ def test_only_one_visitor_reads_at_a_time(github, figures):
         github.add(rent_flat=60000)
     with visitors.shelf()["reading"]:
         assert figures() == 67500  # someone else is reading, so nobody waits
+    assert figures() < 67500
+
+
+def test_the_owner_has_the_last_word(github, figures):
+    for i in range(15):
+        github.add(rent_flat=63000 + i)
+    assert figures() < 67500
+    github.issues[0]["state"] = "closed"
+    assert figures() == 67500
+    github.add(rent_flat=120000 + 5000, society="Estancia", people=40)  # held for its rent
+    assert figures() == 67500
+    github.issues[0]["state"] = "open"
+    assert figures() < 67500
+
+
+def test_a_held_entry_counts_once_the_owner_says_so(github, figures):
+    for i in range(14):
+        github.add(rent_flat=63000 + i)
+    github.add(rent_flat=63500, people=40)
+    held = next(issue for issue in github.issues if '"people": 40' in issue["body"])
+    assert figures() == 67500
+    held["title"] += " (counted)"
     assert figures() < 67500
 
 
