@@ -58,11 +58,11 @@ def test_a_flat_arrives_as_it_was_sent_and_is_never_stored(github):  # noqa: F81
 
 def test_the_picked_room_arrives(github):  # noqa: F811
     app = at_home("Campus hostel")
-    app.selectbox[0].set_value(3).run()
+    app.selectbox[0].select_index(3).run()
     app.segmented_control(key="mine-against").set_value("Stanza").run()
-    app.selectbox(key="mine-stanza").set_value(0).run()
+    app.selectbox(key="mine-stanza").select_index(0).run()
     other = opened(link_in(message(app)))
-    assert "This room costs" in text(other) and other.selectbox[0].value == 3 and other.selectbox(key="mine-stanza").value == 0
+    assert "This room costs" in text(other) and other.selectbox[0].index == 3 and other.selectbox(key="mine-stanza").index == 0
 
 
 def test_compare_arrives(github):  # noqa: F811
