@@ -88,7 +88,7 @@ def hostel_options(group: str) -> list[dict]:
         beds = f"{r['sharing_min']}" if r["sharing_min"] == r["sharing_max"] else f"{r['sharing_min']} or {r['sharing_max']}"
         options.append({
             "kind": "hostel", "name": f"{r['hostel']}, {'AC' if r['ac'] == 'yes' else 'non-AC'}", "detail": f"{beds} sharing, {r['washroom']} washroom"
-            + ("" if r["on_campus"] == "yes" else ", off campus"), "total": float(r["total_inr"]), "far": "On campus", "month": {"Room, full fee": r["hostel_fee_inr"], "Mess, full fee": r["mess_fee_inr"]}, "missing": [], "people": r["sharing_max"],
+            + ("" if r["on_campus"] == "yes" else ", off campus"), "total": float(r["total_inr"]), "far": "On campus" if r["on_campus"] == "yes" else "Off campus", "month": {"Room, full fee": r["hostel_fee_inr"], "Mess, full fee": r["mess_fee_inr"]}, "missing": [], "people": r["sharing_max"],
             "beds": beds, "ac": r["ac"] == "yes", "washroom": r["washroom"], "on_campus": r["on_campus"] == "yes",
         })
     return sorted(options, key=lambda o: o["total"])
@@ -113,7 +113,7 @@ def costs(option: dict, name: str, detail: str) -> str:
         blank = ", ".join(words.get(item, item) for item in option["missing"])
         rows += f"<div><dt>{escape(blank[0].upper() + blank[1:])}</dt><dd>not known</dd></div>"
     plus = "+" if option["missing"] else ""
-    if option["kind"] != "hostel":
+    if option["kind"] != "hostel" and not option.get("fee"):  # the campus charges one fee, so it has no monthly price
         rows += f"<div class=sum><dt>A month</dt><dd>{rupees(sum(option['month'].values()))}{plus}</dd></div>"
     return (
         f"<section class='{option['kind']}'><h3>{escape(name)}</h3><p>{escape(detail)}<br>{option['far']}</p>"
@@ -140,14 +140,15 @@ def places(flats: list[dict], bed: dict, basic: dict, ac: dict) -> list[tuple]:
 
 
 def skyline(shown: list[tuple]) -> None:
+    outside = sum(o["far"] != "On campus" for o, _, _ in shown)
     tallest = max(o["total"] for o, _, _ in shown)
     lots = [building(o, name, tallest) for o, name, _ in shown]
-    lots.insert(sum(o["far"] != "On campus" for o, _, _ in shown), GATE)
-    st.html(street(lots, "One person's cost for a year in each option", f"options lots{len(shown)}" + (" inside" if any(o.get("fee") for o, _, _ in shown) else "")))
+    lots.insert(outside, GATE)
+    st.html(street(lots, "One person's cost for a year in each option", f"options lots{len(shown)} outside{outside}" + (" inside" if outside == 4 else "")))
 
 
-def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_line: str, mine: dict | None = None) -> None:
-    """Everything under the picture. `mine` is where the visitor lives, when they have said."""
+def place_costs(shown: list[tuple], first_line: str) -> None:
+    """What each place in the picture costs, item by item."""
     st.header("What each place costs")
     st.markdown(first_line)
     st.html("<div class=places>" + "".join(costs(*item) for item in shown) + "</div>")
@@ -157,6 +158,11 @@ def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_
         "Hostels charge one fee for the academic year. Distances are straight lines to the main gate, so the real trip is longer."
     )
     st.page_link("views/calculator.py", label="Change any number in the calculator")
+
+
+def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_line: str, mine: dict | None = None) -> None:
+    """Everything under the picture. `mine` is where the visitor lives, when they have said."""
+    place_costs(shown, first_line)
 
     st.header("Every option, from cheapest to dearest")
     st.markdown(f"What one person pays for a year. The campus rooms are for {group}.")
@@ -180,7 +186,7 @@ def details(shown, rooms, flats, stanza, basic, ac, group: str, way: str, first_
         ["", "Campus hostel", "Stanza Living", "Shared flat"],
         [
             ["Food", "Mess included", "Meals included, according to Stanza", "You pay for groceries and a cook"],
-            ["Electricity", "Normal use included", "Extra", "Split between flatmates"],
+            ["Electricity", "Normal use included", "Extra", "Billed every 2 months for what you use, split between flatmates"],
             ["You pay for", "One academic year", "Each month, 3 at least", "12 months of rent"],
             ["Travel", "None from rooms on campus", "Auto, own vehicle or walk", "Auto, own vehicle or walk"],
         ], set(),
