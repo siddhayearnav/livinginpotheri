@@ -134,7 +134,7 @@ def test_fifteen_students_fill_a_level_in_the_calculator(github):
         app.secrets.update(feedback_token="made-up", live_prices=live)
         app.run().switch_page("views/calculator.py").run()
         app.segmented_control[0].set_value("Estancia").run()
-        app.segmented_control(key="Estancia-furnishing").set_value("Semi").run()
+        app.segmented_control(key="calc-Estancia-furnishing").set_value("Semi").run()
         assert not app.exception
         return text(app) + " ".join(c.value for c in app.caption)
 
@@ -310,7 +310,19 @@ def test_comparing_with_one_place_or_all(github, home):
         assert not app.exception and text(app).count("class='house ") == 2
         picker = app.segmented_control(key=f"mine-flat-{home}") if choice == "A flat" else next(s for s in app.selectbox if s.label.startswith("Which"))
         for i in range(len(picker.options)):
-            (picker.set_value(i) if choice == "A flat" else picker.select_index(i)).run()
+            (picker.set_value(picker.options[i]) if choice == "A flat" else picker.select_index(i)).run()
             assert not app.exception and re.search(r"would cost|costs about the same|too early to say", text(app))
     app.segmented_control(key="mine-against").set_value("All").run()
     assert not app.exception and text(app).count("class='house ") > 4
+
+
+def test_a_pick_stays_when_prices_reorder_the_lists(home="Campus hostel"):
+    app = at_home(home)
+    app.segmented_control(key="mine-against").set_value("A flat").run()
+    for flat in app.segmented_control(key=f"mine-flat-{home}").options:
+        app.segmented_control(key=f"mine-flat-{home}").set_value(flat).run()
+        for way in app.segmented_control(key="mine-way").options:
+            app.segmented_control(key="mine-way").set_value(way).run()
+            assert app.segmented_control(key=f"mine-flat-{home}").value == flat
+            pictures = text(app).split("class='house ")
+            assert not app.exception and len(pictures) == 3 and f"<b>{flat}</b>" in text(app)
