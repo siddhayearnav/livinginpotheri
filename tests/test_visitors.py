@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import sys
 import urllib.request
 from datetime import UTC, datetime
@@ -218,10 +219,45 @@ def test_another_flat_and_a_hostel_room(github):
     app = at_home("Another flat")
     app.number_input(key="mine-Another flat-people").set_value(3)
     assert "or more a month" in text(fill(app, "Another flat", 8000, "Just my share")) and not github.issues
-    assert "Your room costs" in text(at_home("Campus hostel"))
+    room = text(at_home("Campus hostel"))
+    assert "Your room costs" in room
+    assert "A month" not in room.split("<section class='mine'>")[1].split("</section>")[0]  # one fee, never a monthly price
 
 
 @pytest.mark.parametrize("page", ["compare", "calculator"])
 def test_electricity_carries_its_footnote(page):
     app = AppTest.from_file(str(APP / "app.py"), default_timeout=60).run().switch_page(f"views/{page}.py").run()
     assert not app.exception and "Electricity*" in text(app) and "divide the total bill equally" in text(app)
+
+
+def test_the_two_month_bill_is_halved_once(github):
+    app = at_home("Estancia")
+    app.number_input(key="mine-Estancia-two_month_bill").set_value(36000)
+    app = fill(app, "Estancia", 66000)
+    assert json.loads(github.issues[0]["body"].strip("`json\n"))["electricity"] == 18000
+    assert "<dt>Electricity*</dt><dd>₹3,000</dd>" in text(app) and "Electricity here is an example" not in text(app)
+
+
+def test_electricity_has_no_usual_figure(github):
+    app = at_home("Estancia")
+    assert "usually" not in app.number_input(key="mine-Estancia-two_month_bill").placeholder
+    assert "Electricity here is an example" in text(fill(app, "Estancia", 66000))
+
+
+@pytest.mark.parametrize("home", ["Estancia", "Another flat", "Campus hostel"])
+def test_comparing_with_one_place_or_all(github, home):
+    app = at_home(home)
+    if home == "Another flat":
+        app.number_input(key="mine-Another flat-people").set_value(3)
+    if home != "Campus hostel":
+        app = fill(app, home, 66000 if home == "Estancia" else 25000)
+    assert text(app).count("class='house ") > 4 and "What's included" in " ".join(h.value for h in app.header)
+    for choice in ("A flat", "A hostel room", "Stanza"):
+        app.segmented_control(key="mine-against").set_value(choice).run()
+        assert not app.exception and text(app).count("class='house ") == 2
+        picker = app.segmented_control(key=f"mine-flat-{home}") if choice == "A flat" else next(s for s in app.selectbox if s.label.startswith("Which"))
+        for i in range(len(picker.options)):
+            (picker.set_value(i) if choice == "A flat" else picker.select_index(i)).run()
+            assert not app.exception and re.search(r"would cost|costs about the same|too early to say", text(app))
+    app.segmented_control(key="mine-against").set_value("All").run()
+    assert not app.exception and text(app).count("class='house ") > 4
