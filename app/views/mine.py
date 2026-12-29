@@ -49,13 +49,16 @@ def flat_form() -> None:
             given["size"] = a.segmented_control("Bedrooms", list(size), required=True, key=remembered("size", f"{usual[home]['bhk']:.0f}"))
         if home in FURNISHED_HOMES:
             given["furnishing"] = (b if size else st).segmented_control("What came with the flat?", list(FURNISHED), key=remembered("furnishing", None))
-        st.html("<h3><i>3</i>Your other costs</h3><p>These are all for one month. Skip any you don't know" + (", and we'll use what students there usually pay" if home in usual else "") + ".</p>")
+        st.html("<h3><i>3</i>Your other costs</h3><p>These are for one month, except electricity, which is billed every two months. Skip any you don't know" + (", and we'll use what students there usually pay" if home in usual else "") + ".</p>")
         with st.expander("Add food, bills and travel"):
-            a, b, c = st.columns(3, vertical_alignment="bottom")
+            a, b, c = st.columns(3)
             given["groceries"] = box(a, "Groceries, my share", "groceries")
             given["cook"] = box(b, "Cook, my share", "cook")
             given["fare"] = box(c, "Auto to campus, one trip", "fare", 10)
-            given["electricity"] = box(a, "Electricity, whole flat", "electricity", 500, "Home bills come every two months, so halve yours.")
+            given["two_month_bill"] = a.number_input(
+                "Electricity bill for 2 months, whole flat", min_value=0, step=500, key=remembered("two_month_bill", None), placeholder="your last bill",
+                help="The bill comes every two months and depends on how much you use. Put in the full amount.",
+            )
             given["maid"] = box(b, "Maid, whole flat", "maid")
             given["wifi"] = box(c, "Wi-Fi, whole flat", "wifi")
             given["water and gas"] = box(a, "Water and gas, whole flat", "water and gas", 50)
@@ -76,6 +79,8 @@ def flat_form() -> None:
 def whole_flat(given: dict) -> dict:
     """What they typed as one flat's figures, without the boxes they left empty."""
     entry = {name: given[name] for name in NAMES if given.get(name)}
+    if given.get("two_month_bill"):
+        entry["electricity"] = given["two_month_bill"] / 2
     entry["rent_flat"] = given["rent"] * (given["people"] if given["basis"] == "Just my share" else 1)
     return entry
 
@@ -166,6 +171,30 @@ def beside(mine: dict, others: list[dict]) -> str:
     return f"The cheapest other choice is {best['said']}, which would cost {rupees(mine['total'] - best['total'])} less for the year."
 
 
+def versus(mine: dict, other: dict) -> str:
+    """How the place they live in compares with the one they picked, in one sentence."""
+    gap, name = rupees(abs(mine["total"] - other["total"])), other["said"][0].upper() + other["said"][1:]
+    least = "at least " if mine["missing"] or other["missing"] else ""
+    return {
+        "same": f"{name} costs about the same, at {money(other)}.",
+        "flat": f"{name} would cost {least}{gap} more, at {money(other)}.",
+        "other": f"{name} would cost {least}{gap} less, at {money(other)}.",
+        "unclear": f"{name} comes to {money(other)}, but some costs aren't known yet, so it's too early to say which is cheaper.",
+    }[which_is_cheaper(mine["total"], mine["missing"], other["total"], other["missing"])]
+
+
+def pick_one(flats: list[dict], rooms: list[dict], stanza: list[dict]) -> dict:
+    """Ask which flat, hostel room or Stanza room to compare with."""
+    if against == "A flat":
+        picked = flats[st.segmented_control("Which flat?", range(len(flats)), default=0, required=True, format_func=lambda i: flats[i]["name"], key=f"mine-flat-{home}")]
+        return {**picked, "said": f"the usual flat in {SHORT[picked['society']]}"}
+    if against == "A hostel room":
+        picked = rooms[st.selectbox("Which room?", range(len(rooms)), format_func=lambda i: f"{rooms[i]['name']}, {rooms[i]['detail']}", key=f"mine-other-room-{group}")]
+        return {**picked, "said": f"{picked['name'].split(',')[0]}, {'AC' if picked['ac'] else 'non-AC'} with {picked['beds']} sharing,"}
+    picked = stanza[st.selectbox("Which Stanza Living room?", range(len(stanza)), index=next(i for i, s in enumerate(stanza) if s["near"]), format_func=lambda i: f"{stanza[i]['name'].removeprefix('Stanza ').capitalize()} room, {stanza[i]['detail']}", key="mine-stanza")]
+    return {**picked, "said": f"a {picked['name'].removeprefix('Stanza ')} room at Stanza Living"}
+
+
 FURNISHED_HOMES = {society for society, _ in visitors.current_furnishing()}
 with st.container(key="sky"):
     headline = st.container()
@@ -201,18 +230,27 @@ with st.container(key="sky"):
         st.html("<div style='height:44px'></div>")
     else:
         st.html("<h3 class=against>Compare it with</h3>")
+        against = st.segmented_control("Compare it with", ["All", "A flat", "A hostel room", "Stanza"], default="All", required=True, key="mine-against", label_visibility="collapsed")
+        everything = against == "All"
+        with_rooms, travels = everything or against == "A hostel room", not in_hostel or against != "A hostel room"
+        which = st.container()
         if in_hostel:
             right = st.container()
-        else:
+        elif with_rooms:
             year_box, who_box, right = st.columns([1, 0.8, 1.6], vertical_alignment="bottom")
-        group = hostel_group("mine", year_box, who_box, options.fees["student_group"].unique())
-        way = right.segmented_control("Getting to campus from outside", list(options.WAYS), default="Auto, alone", required=True)
+        else:
+            right = st.container()
+        if against == "A hostel room":
+            which = st.container()  # the rooms on offer depend on the year, so ask for that first
+        groups = options.fees["student_group"].unique()
+        group = hostel_group("mine", year_box, who_box, groups) if in_hostel or with_rooms else groups[0]
+        way = right.segmented_control("Getting to campus from outside", list(options.WAYS), default="Auto, alone", required=True) if travels else "Auto, alone"
         travel = options.WAYS[way]
         rooms, flats, stanza = options.hostel_options(group), options.flat_options(travel), options.stanza_options(travel)
         basic, ac, bed = options.usual_picks(rooms, stanza)
         filled = []
         if in_hostel:
-            pick = panel.selectbox("My room", range(len(rooms)), format_func=lambda i: f"{rooms[i]['name']}, {rooms[i]['detail']}", key=f"mine-room-{group}")
+            pick = panel.selectbox("My room", range(len(rooms)), format_func=lambda i, every=tuple(rooms): f"{every[i]['name']}, {every[i]['detail']}", key=f"mine-room-{group}")
             room = rooms[pick]
             mine = {**room, "name": "Your room", "detail": f"{room['name']}, {room['beds']} sharing", "kind": "mine", "fee": True}
             rooms = [r for r in rooms if r is not room]
@@ -226,14 +264,19 @@ with st.container(key="sky"):
             {**bed, "said": "Stanza Living"},
             {**basic, "said": f"a non-AC room in {basic['name'].split(',')[0]}"}, {**ac, "said": f"an AC room in {ac['name'].split(',')[0]}"},
         ]
+        listed = rest + ([{**usual_flat, "name": f"Usual {usual_flat['name']} flat"}] if usual_flat else [])
+        if not everything:
+            with which:
+                one = pick_one(listed, rooms, stanza)
+            shown = [(one, one["name"], one["detail"])]
         if in_hostel:
-            shown = [s for s in shown if s[0]["total"] != room["total"] or s[0]["kind"] != "hostel"]
+            shown = shown if not everything else [s for s in shown if s[0]["total"] != room["total"] or s[0]["kind"] != "hostel"]
             choices = [o for o in choices if o["kind"] != "hostel" or o["total"] != room["total"]]
-            headline.html(f"<h1>Your room costs {rupees(mine['total'])} a year</h1><p class=lead>That's the full fee, with the mess. {beside(mine, choices)}</p>")
+            headline.html(f"<h1>Your room costs {rupees(mine['total'])} a year</h1><p class=lead>That's the full fee, with the mess. {beside(mine, choices) if everything else versus(mine, one)}</p>")
         else:
             plus = " or more" if mine["missing"] else ""
-            text = f"That's {money(mine)} for the year, counting everything below. {beside(mine, choices)}"
-            if usual_flat:
+            text = f"That's {money(mine)} for the year, counting everything below. {beside(mine, choices) if everything else versus(mine, one)}"
+            if usual_flat and everything:
                 gap = mine["total"] - usual_flat["total"]
                 same = which_is_cheaper(mine["total"], [], usual_flat["total"], []) == "same"
                 text += f" The usual {usual_flat['name']} flat comes to {rupees(usual_flat['total'])}, " + ("about the same as yours." if same else f"so you pay {rupees(abs(gap))} {'more' if gap > 0 else 'less'}.")
@@ -241,6 +284,7 @@ with st.container(key="sky"):
         entry = (mine, mine["name"], mine["detail"])
         after = sum(o["kind"] != "hostel" for o, _, _ in shown) if in_hostel else 0
         shown.insert(after, entry)
+        shown.sort(key=lambda s: s[0]["far"] == "On campus")  # everything outside the gate comes first
         options.skyline(shown)
 
 if ready:
@@ -249,8 +293,14 @@ if ready:
             "<p class=small>The bright building is where you live. Height is what one person pays for a year, with food, bills and travel. "
             "A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>"
         )
+        if "electricity" in filled:
+            filled.remove("electricity")
+            st.html(f"<p class=small style='margin-top:10px'><b>Electricity here is an example,</b> a bill of {rupees(usual[home]['electricity'] * 2)} for two months for the whole flat. Yours depends on how much you use, so add your last bill with \"Change my numbers\".</p>")
         if filled:
             st.html(f"<p class=small style='margin-top:10px'><b>We filled in the usual figure for:</b> {', '.join(filled)}. Add yours with \"Change my numbers\" for a closer answer.</p>")
         price_note()
-        listed = rest + ([{**usual_flat, "name": f"Usual {usual_flat['name']} flat"}] if usual_flat else [])
-        options.details(shown, rooms, listed, stanza, basic, ac, group, way, "One student's share, with your place in the brighter box.", mine)
+        first_line = "One student's share, with your place in the brighter box."
+        if everything:
+            options.details(shown, rooms, listed, stanza, basic, ac, group, way, first_line, mine)
+        else:
+            options.place_costs(shown, first_line)
