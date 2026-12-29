@@ -113,11 +113,13 @@ with inputs:
             wifi = amount("Wi-Fi, whole flat", "wifi")
         with right:
             cook = amount("Cook, my share", "cook")
-            electricity = amount("Electricity, whole flat", "electricity", 500, "For one month. Home bills come every two months, so halve yours.")
+            two_months = start("electricity")
+            bill = amount("Electricity bill for 2 months, whole flat", "electricity", 500, "The bill comes every two months and depends on how much you use.", two_months and two_months * 2)
+            electricity = None if bill is None else bill / 2
             water = amount("Water and gas, whole flat", "water and gas", 50)
         if society == "DCC Aishwarya":
             st.caption("Aishwarya's electricity is approximate: about ₹4,000 for two months in one flat of 4.")
-        st.caption("All are for one month. Eating out and deliveries are left out.")
+        st.caption("All are for one month, except the electricity bill, which comes every two months. The one here is an example, so put in yours. Eating out and deliveries are left out.")
     with st.expander("Deposit, maintenance and months"):
         left, right = st.columns(2)
         with left:
