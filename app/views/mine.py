@@ -8,7 +8,7 @@ import visitors
 from options import money
 from places import ABOUT, HOMES, HOSTEL, SHORT
 from shared import hostel_group, price_note, rupees
-from srm_premium.costs import which_is_cheaper
+from flatorhostel.costs import which_is_cheaper
 
 SIZES = {"Estancia": {"2": 2, "3": 3}, "DCC Aishwarya": {"2": 2, "3": 3}}  # an Abode flat is always 2.75
 FURNISHED = {"Just an AC": "semi", "AC, fridge and beds": "partially", "Everything": "fully"}  # the levels, said plainly
