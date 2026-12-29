@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:  # so `streamlit run app/app.py` finds flatorhoste
 from flatorhostel.text import rupees  # noqa: E402
 
 NAME = "flatorhostel"  # the site's name, used in the browser tab and the footer
+TITLE = f"{NAME}: what a flat or hostel near campus costs"  # the browser tab, search results and the preview of a pasted link
 RESULTS = ROOT / "data" / "results"
 RAW = ROOT / "data" / "raw"
 SKY, LIT = "#ff8f6b", "#ffe7a0"
@@ -141,6 +142,6 @@ def footer() -> None:
 
 
 __all__ = [
-    "GATE", "LIT", "NAME", "RESULTS", "ROOT", "SKY", "STYLE", "electricity_note", "footer", "grow", "hostel_group", "look", "lot", "plain_table", "price_note",
+    "GATE", "LIT", "NAME", "RESULTS", "ROOT", "SKY", "STYLE", "TITLE", "electricity_note", "footer", "grow", "hostel_group", "look", "lot", "plain_table", "price_note",
     "rupees", "street", "table", "windows",
 ]
