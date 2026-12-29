@@ -7,7 +7,7 @@ stays hidden until the app's secrets hold a `feedback_token`; the private reposi
 import json
 import re
 import time
-from urllib.error import URLError
+from http.client import HTTPException
 from urllib.request import Request, urlopen
 
 import streamlit as st
@@ -15,7 +15,7 @@ import streamlit as st
 REPOSITORY = "siddhayearnav/flatorhostel-feedback"  # must stay private: visitors are told that only the owner reads this
 KINDS = ["Wrong price", "Not working", "Idea"]
 LONGEST = 1000
-WAIT, PER_VISITOR, PER_HOUR = 20, 5, 60  # seconds between messages, messages in one visit, messages from everyone
+WAIT, PER_VISITOR, PER_HOUR = 20, 5, 100  # seconds between messages, messages in one visit, messages from everyone
 
 
 def token() -> str | None:
@@ -48,7 +48,7 @@ def send(kind: str, words: str, page: str, key: str) -> bool:
         if not ask_github("", key)["private"]:
             return False
         ask_github("/issues", key, {"title": f"{kind} ({page})", "body": body})
-    except (URLError, TimeoutError, ValueError, KeyError):
+    except (OSError, HTTPException, ValueError, KeyError):
         return False
     return True
 
