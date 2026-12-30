@@ -360,12 +360,14 @@ table.four th:first-child,table.four td:first-child{font-weight:750;color:#fff}
 .sharing s:first-child{border-color:#8d5f78}
 .sharing s em{position:absolute;right:100%;top:-9px;padding-right:8px;font-style:normal;white-space:nowrap}
 .sharing u{border-top:1.5px dashed #fff}
-.sharing u em{position:absolute;right:0;bottom:5px;font-style:normal;font-weight:650;color:#fff}
-.sharing img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.rule{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-weight:650;color:#fff}
+.rule::before{content:"";width:30px;border-top:1.5px dashed #fff}
+.sharing svg{position:absolute;inset:0;width:100%;height:100%}
 .sharing i{position:absolute;width:12px;height:12px;margin:0 0 -6px -6px;border-radius:50%;background:#ff8f6b;box-shadow:0 0 0 2px var(--ground);font-style:normal}
 .sharing i.you{width:18px;height:18px;margin:0 0 -9px -9px;background:#ffe7a0}
 .sharing i::before{content:"";position:absolute;inset:-9px}
-.sharing i b{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;color:#fff}
+.sharing i b{position:absolute;bottom:calc(100% + 3px);left:50%;padding:1px 5px;background:var(--ground);white-space:nowrap;font-weight:800;color:#fff}
+.sharing i.left b{inset:calc(100% + 3px) 50% auto auto}
 .sharing i:is(:hover,:focus){z-index:3;outline:0;box-shadow:0 0 0 3px #fff}
 .sharing i:is(:hover,:focus)::after{content:attr(data-say);position:absolute;bottom:calc(100% + 9px);left:-8px;padding:7px 11px;border-radius:4px;background:#fff;color:#33091f;font-weight:700;white-space:nowrap}
 .sharing i.left:is(:hover,:focus)::after{left:auto;right:-8px}
