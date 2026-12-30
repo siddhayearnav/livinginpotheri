@@ -60,6 +60,7 @@ export function flatCost(given) {
     else group[item] = amount * count;
   }
   if (given.brokerage) rentSide.brokerage = given.brokerage; // paid once, and left out when it isn't given
+  if (given["pocket money"]) cost.personal["pocket money"] = given["pocket money"] * months; // each person's own, and left out in the same way
   return cost;
 }
 
