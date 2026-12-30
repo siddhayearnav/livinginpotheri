@@ -17,8 +17,9 @@ const BASES = { mine: "Just my share", flat: "The whole flat's" };
 const AGAINST = { all: "All", flat: "A flat", room: "A hostel room", stanza: "Stanza" };
 const LINK_NUMBERS = { // what a shared link calls each number, and the most it can be
   groceries: ["groceries", 1e5], cook: ["cook", 1e5], fare: ["fare", 1e4], two_month_bill: ["bill", 5e5], maid: ["maid", 1e5], wifi: ["wifi", 1e5], "water and gas": ["water", 1e5],
-  deposit_flat: ["deposit", 1e7], brokerage: ["brokerage", 1e6],
+  deposit_flat: ["deposit", 1e7], brokerage: ["brokerage", 1e6], "pocket money": ["pocket", 1e5],
 };
+const POCKET = "What you spend on yourself: eating out, trips, shopping. It's added to every place you compare with, and never saved.";
 const PER_VISIT = 6; // entries that one visit can add to the prices
 // The street to pick from: each building's height in pixels, its kind, its rows and columns of windows, and the line under its name.
 const STREET = {
@@ -41,6 +42,7 @@ export function open(link) {
   S.picks["mine-against"] = link.choice("with", AGAINST) ?? "All";
   S.link = { room: link.asked.get("room"), pick: link.asked.get("pick") };
   if (home === HOSTEL) {
+    S.picks["mine-pocket"] = link.number(...LINK_NUMBERS["pocket money"]);
     S.kept[home] = { sent: true, notes: ["Someone sent you this comparison. To see your own, pick where you live above."] };
     return;
   }
@@ -55,9 +57,11 @@ export function open(link) {
   };
 }
 
-/** They picked a home or a room themselves, so the hostel room is no longer the one that someone sent. */
+/** They picked a home or a room themselves, so the hostel room and its pocket money are no longer the ones that someone sent. */
 function ownRoom() {
-  if (S.kept[HOSTEL]?.sent) delete S.kept[HOSTEL];
+  if (!S.kept[HOSTEL]?.sent) return;
+  delete S.kept[HOSTEL];
+  delete S.picks["mine-pocket"];
 }
 
 /** Called before a choice is stored. Returns true when it's dealt with here. */
@@ -99,10 +103,10 @@ function form(home) {
     <div class=people>${choose("form-people", "How many of you share it?", Array.from({ length: most }, (_, i) => i + 1), now.people, { need: Boolean(usual) })}<p>One lit window for each person, counting you.</p></div>
     <div class=rentbox>${number("form-rent", "What's the rent a month?", now.rent, { step: 500, hint: "type it here", steps: false })}${choose("form-basis", "That's for", Object.values(BASES), now.basis, { hidden: true, name: (b) => b.replace(/'s$/, "") })}</div>
     ${sizes || furnished ? `<div class=came>${furnished ? choose("form-furnishing", "What came with it?", Object.keys(FURNISHED), now.furnishing, { need: false }) : ""}${sizes ? choose("form-size", "Bedrooms", Object.keys(sizes), now.size, { hidden: furnished, name: (s) => `${s} bedrooms` }) : ""}</div>` : ""}</div>
-    ${more("form-more", "Add food, bills, travel and brokerage", `<p>These are for one month, except electricity, which is billed every two months. Skip any you don't know${usual ? ", and we'll use what students there usually pay" : ""}.</p>
+    ${more("form-more", "Add food, bills, travel, brokerage and pocket money", `<p>These are for one month, except electricity, which is billed every two months. Skip any you don't know${usual ? ", and we'll use what students there usually pay" : ""}.</p>
       <div class=nine>${box("Groceries, my share", "groceries")}${box("Cook, my share", "cook")}${box("Auto to campus, one trip", "fare", 10)}
       ${box("Electricity bill for 2 months, whole flat", "two_month_bill", 500, "The bill comes every two months and depends on how much you use. Put in the full amount.", "your last bill")}${box("Maid, whole flat", "maid")}${box("Wi-Fi, whole flat", "wifi")}
-      ${box("Water and gas, whole flat", "water and gas", 50)}${box("Deposit, whole flat, paid once", "deposit_flat", 5000, "You get it back, so only the bank interest it would have earned is counted.")}${box("Brokerage, whole flat, paid once", "brokerage", 500, "Leave it empty if you didn't pay any. It's only used in your own comparison.")}</div>`)}
+      ${box("Water and gas, whole flat", "water and gas", 50)}${box("Deposit, whole flat, paid once", "deposit_flat", 5000, "You get it back, so only the bank interest it would have earned is counted.")}${box("Brokerage, whole flat, paid once", "brokerage", 500, "Leave it empty if you didn't pay any. It's only used in your own comparison.")}${box("Pocket money a month, just mine", "pocket money", 500, POCKET)}</div>`)}
     ${agreed}<button type=submit class=submit>Compare my place</button>
     ${now.error ? "<p class=alert role=alert>Fill in how many of you share it and the rent, then press the button again.</p>" : ""}</form>`;
 }
@@ -206,7 +210,7 @@ function myFlat(home, given, travel, name) {
     society: home, ...Object.fromEntries(Object.keys(NAMES).map((n) => [n, null])), groceries: other.groceries, wifi: other.wifi, "water and gas": other["water and gas"], petrol: other.petrol,
   };
   const counted = Object.keys(NAMES).filter((n) => (n !== "fare" && n !== "petrol") || n === { auto: "fare", petrol: "petrol" }[travel]);
-  const place = options.flatOption({ ...start, ...typed, people: given.people, brokerage: given.brokerage }, travel, name, "mine");
+  const place = options.flatOption({ ...start, ...typed, people: given.people, brokerage: given.brokerage, "pocket money": given["pocket money"] }, travel, name, "mine");
   return [{ ...place, detail: `${SHORT[home] ?? "Flat"}, ${given.people} sharing` }, counted.filter((n) => !(n in typed) && start[n]).map((n) => NAMES[n])];
 }
 
@@ -227,14 +231,16 @@ function versus(mine, other) {
   }[cheaper(mine.total, mine.missing, other.total, other.missing)];
 }
 
+const inLink = (name) => share.slug(name.replace(" (M Block)", "")); // links sent before the second name was added still open
+
 /** A list to pick from. It opens on what the link asked for, if that's on the list. The choice is kept by its name, so it stays put when prices or the list change. */
 function pickFrom(key, label, names, asked, first, picked, buttons = false) {
   if (!(key in S.picks) && S.link?.[asked]) {
-    S.picks[key] = names.find((name) => share.slug(name) === S.link[asked]);
+    S.picks[key] = names.find((name) => inLink(name) === S.link[asked]);
     S.link[asked] = null;
   }
   const said = names.includes(S.picks[key]) ? S.picks[key] : names[first];
-  picked[asked] = share.slug(said);
+  picked[asked] = inLink(said);
   return [names.indexOf(said), buttons ? choose(key, label, names, said) : select(key, label, names, names.indexOf(said))];
 }
 
@@ -245,7 +251,7 @@ function pickOne(against, home, group, flats, rooms, stanza, picked) {
     return [{ ...flats[at], said: `the usual flat in ${SHORT[flats[at].society]}` }, list];
   }
   if (against === "A hostel room") {
-    const [at, list] = pickFrom(`mine-other-room-${group}`, "Which room?", rooms.map((r) => `${r.name}, ${r.detail}`), "pick", 0, picked), room = rooms[at];
+    const [at, list] = pickFrom(`mine-other-room-${group}`, "Which room?", rooms.map((r) => `${r.name}, ${r.detail}`), "pick", rooms.indexOf(options.least(rooms)), picked), room = rooms[at];
     return [{ ...room, said: `${room.name.split(",")[0]}, ${room.ac ? "AC" : "non-AC"} with ${room.beds} sharing,` }, list];
   }
   const kind = (s) => s.name.replace("Stanza ", "");
@@ -257,10 +263,11 @@ function compared(home, given) {
   const inHostel = home === HOSTEL, sent = Boolean(given.sent), my = sent ? "This" : "Your", whose = sent ? "This place" : "Where you live";
   const against = S.picks["mine-against"], everything = against === "All", withRooms = everything || against === "A hostel room", travels = !inHostel || against !== "A hostel room";
   const group = inHostel || withRooms ? hostelGroup() : FIGURES.fees[0].student_group, way = travels ? S.picks["mine-way"] : "Auto, alone", travel = options.WAYS[way], picked = {};
-  let rooms = options.hostelOptions(group), mine, filled = [], roomBox = "";
-  const flats = options.flatOptions(travel), stanza = options.stanzaOptions(travel), [basic, ac, bed] = options.usualPicks(rooms, stanza);
+  const pocket = (inHostel ? S.picks["mine-pocket"] : given["pocket money"]) || null; // the same in every place, so it never decides which is cheaper
+  let rooms = options.hostelOptions(group, pocket), mine, filled = [], roomBox = "";
+  const flats = options.flatOptions(travel, pocket), stanza = options.stanzaOptions(travel, pocket), [basic, ac, bed] = options.usualPicks(rooms, stanza);
   if (inHostel) {
-    const [at, list] = pickFrom(`mine-room-${group}`, sent ? "Room" : "My room", rooms.map((r) => `${r.name}, ${r.detail}`), "room", 0, picked), room = rooms[at];
+    const [at, list] = pickFrom(`mine-room-${group}`, sent ? "Room" : "My room", rooms.map((r) => `${r.name}, ${r.detail}`), "room", rooms.indexOf(options.least(rooms)), picked), room = rooms[at];
     roomBox = list;
     mine = { ...room, name: `${my} room`, detail: `${room.name}, ${room.beds} sharing`, kind: "mine", fee: true };
     rooms = rooms.filter((r) => r !== room);
@@ -278,9 +285,10 @@ function compared(home, given) {
     if (everything) shown = shown.filter(([o]) => o.total !== mine.total || o.kind !== "hostel");
     choices = choices.filter((o) => o.kind !== "hostel" || o.total !== mine.total);
     const beside_ = everything ? beside(mine, choices) : versus(mine, one);
+    const withPocket = pocket ? ` and ${rupees(pocket)} a month of pocket money` : "";
     title = `${my} room costs ${rupees(mine.total)} a year`;
-    text = `That's the full fee, with the mess. ${beside_}`;
-    message = `${sent ? "This" : "My"} hostel room costs ${rupees(mine.total)} a year, with the mess. ${beside_}`;
+    text = `That's the full fee, with the mess${withPocket}. ${beside_}`;
+    message = `${sent ? "This" : "My"} hostel room costs ${rupees(mine.total)} a year, with the mess${withPocket}. ${beside_}`;
   } else {
     const beside_ = everything ? beside(mine, choices) : versus(mine, one), year = `${options.moreThanRent(mine.cost)} The year comes to ${options.money(mine)}${mine.once ? ", with brokerage" : ""}. ${beside_}`;
     const monthly = `${rupees(options.monthly(mine))}${mine.missing.length ? " or more" : ""}`;
@@ -301,23 +309,25 @@ function compared(home, given) {
   // the rooms on offer depend on the year, so ask for that first
   const row = inHostel ? wayBox : withRooms ? `<div class="cols lists">${lists}${wayBox}</div>` : wayBox;
   const sky = `<h1>${title}</h1><p class=lead>${text}</p>
-    <div class=panel><h3>${whose}</h3>${choose("mine-home", "I live in", HOMES, home, { hidden: true, name: (h) => SHORT[h] ?? h })}<p>${esc(ABOUT[home])}</p>${inHostel ? `<div class="cols two-lists">${lists}</div>${roomBox}` : amount}</div>
+    <div class=panel><h3>${whose}</h3>${choose("mine-home", "I live in", HOMES, home, { hidden: true, name: (h) => SHORT[h] ?? h })}<p>${esc(ABOUT[home])}</p>${inHostel ? `<div class="cols two-lists">${lists}</div>${roomBox}<div class="cols two-lists">${number("mine-pocket", "Pocket money a month", S.picks["mine-pocket"], { step: 500, most: 1e5, hint: "optional", help: POCKET, steps: false })}</div>` : amount}</div>
     ${given.notes?.length ? `<div class=notes role=status>${given.notes.map((note) => `<p class=alert>${note}</p>`).join("")}</div>` : ""}
     <h3 class=against>Compare it with</h3>${choose("mine-against", "Compare it with", Object.values(AGAINST), against, { hidden: true })}
     ${against === "A hostel room" ? row + which : which + row}${options.skyline(shown)}`;
 
   const link = { home: share.slug(home), ...share.common(way), with: share.short(AGAINST, against), ...picked };
-  if (!inHostel) {
+  if (inHostel) link.pocket = pocket;
+  else {
     Object.assign(link, { rent: given.rent, for: share.short(BASES, given.basis), people: given.people, bhk: given.size, came: FURNISHED[given.furnishing] });
     for (const [name, [word]] of Object.entries(LINK_NUMBERS)) link[word] = given[name];
   }
   const example = filled.includes("electricity"), others = filled.filter((name) => name !== "electricity");
   const firstLine = `One student's share, with ${sent ? "this" : "your"} place in the brighter box.`;
-  const ground = `${share.buttons(message, "my-place", link, inHostel ? "" : "The link holds the rent and bills shown here, so anyone who has it can see them.")}
+  const ground = `${share.buttons(message, "my-place", link, inHostel ? (pocket ? "The link holds the pocket money shown here, so anyone who has it can see it." : "") : "The link holds the rent and bills shown here, so anyone who has it can see them.")}
     <p class=small>The bright building is ${sent ? "the place you were sent" : "where you live"}. Height is what one person pays for a year: rent, groceries, bills and travel. A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>
     ${example ? small(`<b>Electricity here is an example,</b> a bill of ${rupees(usualFor(home).electricity * 2)} for two months for the whole flat. Yours depends on how much you use, so add your last bill with "Change my numbers".`) : ""}
     ${others.length ? small(`<b>We filled in the usual figure for:</b> ${others.join(", ")}. Add yours with "Change my numbers" for a closer answer.`) : ""}
     ${mine.once ? small(`<b>${my} total has ${rupees(mine.once)} of brokerage in it,</b> one person's share, paid once. The other flats have none added, because it varies.`) : ""}
+    ${pocket ? small(`<b>Pocket money of ${rupees(pocket)} a month is in every place's total,</b> for ${options.months} months. It's the same everywhere, so it doesn't change which one is cheaper.`) : ""}
     ${priceNote()}${everything ? options.details(shown, rooms, listed, stanza, basic, ac, group, way, firstLine, mine, whose) : options.placeCosts(shown, firstLine)}`;
   return [sky, ground];
 }
