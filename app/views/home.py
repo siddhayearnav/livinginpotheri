@@ -18,7 +18,7 @@ def next_look() -> None:
 with st.container(key="home"):
     st.html(
         "<h1>Flat or hostel?</h1><p class=lead>See what a year near the campus costs one student in a shared flat, a campus hostel or Stanza Living, "
-        "with food, bills and travel counted, and how far each place is from the gate.</p>"
+        "with groceries, bills and travel counted, not just rent, and how far each place is from the gate.</p>"
     )
     with st.container(key="start"):
         st.html("<h2>Do you live near the campus already?</h2>")
