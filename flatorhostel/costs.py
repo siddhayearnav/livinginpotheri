@@ -52,13 +52,13 @@ class FlatCost:
     def a_month(self, people: int, months: float) -> dict[str, float]:
         """One person's low costs, item by item, in a normal month of living there.
 
-        The year holds more than `months` of these: rent for any months away, and the deposit's
-        lost interest, which nobody pays monthly and so is left out here.
+        The year holds more than `months` of these: rent for any months away, and the deposit's lost
+        interest and any brokerage, which nobody pays monthly and so are left out here.
         """
         each = {k: v[0] / people for k, v in self.shared.items()} | {k: v[0] for k, v in self.personal.items()}
         return {
             item: amount / (self.rent_months if item in ("rent", "maintenance") else months)
-            for item, amount in each.items() if item != "interest lost on deposit"
+            for item, amount in each.items() if item not in ("interest lost on deposit", "brokerage")
         }
 
     def break_even(self, hostel_total: float) -> tuple[int | None, int | None]:
@@ -280,7 +280,8 @@ def cost_from_inputs(given: dict) -> FlatCost:
     """Turn the calculator's inputs into the same yearly cost the results use.
 
     Monthly amounts are for the whole flat, except groceries, the cook and travel. A blank
-    (None) is named as missing and never treated as zero.
+    (None) is named as missing and never treated as zero. Brokerage is the exception: many flats
+    have none, so it only counts when it is given. It is paid once.
     """
     rent_months, months = given["rent_months"], given["months"]
     cost = FlatCost(
@@ -310,6 +311,8 @@ def cost_from_inputs(given: dict) -> FlatCost:
             cost.missing.append(item)
         else:
             group[item] = (amount * count,) * 2
+    if given.get("brokerage"):
+        rent_side["brokerage"] = (given["brokerage"],) * 2
     return cost
 
 
