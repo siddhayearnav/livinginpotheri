@@ -41,13 +41,13 @@ function aMonth(cost, people) {
   const each = cost.aMonth(people, months), get = (...items) => items.reduce((sum, item) => sum + (each[item] ?? 0), 0);
   return {
     Rent: get("rent", "maintenance"), "Food and cook": get("groceries", "cook"), Electricity: get("electricity"), Travel: get("travel"),
-    "Maid, Wi-Fi, water, gas": get("maid", "wifi", "water and gas"),
+    "Maid, Wi-Fi, water, gas": get("maid", "wifi", "water and gas"), "Pocket money": get("pocket money"),
   };
 }
 
 /** A sentence naming everything else in a flat's price, so nobody takes it for the rent alone. */
 export function moreThanRent(cost) {
-  const words = { groceries: ["groceries"], cook: ["a cook"], maid: ["a maid"], electricity: ["electricity"], wifi: ["Wi-Fi"], "water and gas": ["water", "gas"], travel: ["travel"] };
+  const words = { groceries: ["groceries"], cook: ["a cook"], maid: ["a maid"], electricity: ["electricity"], wifi: ["Wi-Fi"], "water and gas": ["water", "gas"], travel: ["travel"], "pocket money": ["pocket money"] };
   const counted = Object.entries(words).flatMap(([item, names]) => (cost.shared[item] || cost.personal[item] ? names : []));
   if (!counted.length) return "That's the rent alone.";
   return `That's not just rent. It also includes ${counted.slice(0, -1).join(", ")}${counted.length > 1 ? " and " : ""}${counted.at(-1)}.`;
@@ -63,27 +63,29 @@ export function flatOption(s, travel, name, kind = "flat") {
 }
 
 /** Each complex with its usual number of flatmates, nearest to campus first, so nothing swaps places when a cost changes. The project hides any figure that rests on fewer than 5 rents. */
-export const flatOptions = (travel) =>
-  starts().filter((s) => s.n_flats >= 5).map((s) => flatOption(s, travel, SHORT[s.society])).sort((a, b) => HOMES.indexOf(a.society) - HOMES.indexOf(b.society));
+export const flatOptions = (travel, pocket = null) =>
+  starts().filter((s) => s.n_flats >= 5).map((s) => flatOption({ ...s, "pocket money": pocket }, travel, SHORT[s.society])).sort((a, b) => HOMES.indexOf(a.society) - HOMES.indexOf(b.society));
 
-export const stanzaOptions = (travel) => beds.map((r) => {
+export const stanzaOptions = (travel, pocket = null) => beds.map((r) => {
   const near = startFor(r.society);
-  const cost = bedCost({ price: r.price_per_bed_month_inr, deposit: null, electricity: null, travel, fare: fareFor(near, travel), ...year });
+  const cost = bedCost({ price: r.price_per_bed_month_inr, deposit: null, electricity: null, travel, fare: fareFor(near, travel), "pocket money": pocket, ...year });
   return {
     kind: "stanza", name: `Stanza ${{ 1: "single", 2: "double", 3: "triple" }[r.beds_per_room]}`, detail: `${r.residence}, ${r.locality}`, near: Boolean(near), far: near ? far(r.society) : "",
-    month: { "Bed, meals, Wi-Fi": r.price_per_bed_month_inr, Travel: (cost.personal.travel ?? 0) / months }, total: cost.perPerson(1), missing: cost.missing, people: r.beds_per_room,
+    month: { "Bed, meals, Wi-Fi": r.price_per_bed_month_inr, Travel: (cost.personal.travel ?? 0) / months, "Pocket money": pocket }, total: cost.perPerson(1), missing: cost.missing, people: r.beds_per_room,
   };
 });
 
-/** The fee list for a year and boys or girls, cheapest first. */
-export const feeRows = (group) => fees.filter((r) => r.student_group === group).sort((a, b) => a.total_inr - b.total_inr);
+const ALSO = { Kopperundevi: "Kopperundevi (M Block)" }; // the university's hostel page gives both names, its fee list only the first
+/** The fee list for a year and boys or girls, from A to Z with each hostel's rooms together, cheapest first. */
+export const feeRows = (group) => fees.filter((r) => r.student_group === group).map((r) => ({ ...r, hostel: ALSO[r.hostel] ?? r.hostel }))
+  .sort((a, b) => a.hostel.localeCompare(b.hostel) || a.total_inr - b.total_inr);
 export const sharing = (r) => (r.sharing_min === r.sharing_max ? `${r.sharing_min}` : `${r.sharing_min} or ${r.sharing_max}`);
 
-export const hostelOptions = (group) => feeRows(group).map((r) => {
+export const hostelOptions = (group, pocket = null) => feeRows(group).map((r) => {
   const onCampus = r.on_campus === "yes";
   return {
-    kind: "hostel", name: `${r.hostel}, ${r.ac === "yes" ? "AC" : "non-AC"}`, detail: `${sharing(r)} sharing, ${r.washroom} washroom${onCampus ? "" : ", off campus"}`, total: r.total_inr,
-    far: onCampus ? "On campus" : "Off campus", month: { "Room, full fee": r.hostel_fee_inr, "Mess, full fee": r.mess_fee_inr }, missing: [], people: r.sharing_max,
+    kind: "hostel", name: `${r.hostel}, ${r.ac === "yes" ? "AC" : "non-AC"}`, detail: `${sharing(r)} sharing, ${r.washroom} washroom${onCampus ? "" : ", off campus"}`, total: r.total_inr + (pocket ?? 0) * months,
+    far: onCampus ? "On campus" : "Off campus", month: { "Room, full fee": r.hostel_fee_inr, "Mess, full fee": r.mess_fee_inr, [`Pocket money, ${months} months`]: (pocket ?? 0) * months }, missing: [], people: r.sharing_max,
     beds: sharing(r), ac: r.ac === "yes", washroom: r.washroom, onCampus,
   };
 });
@@ -94,7 +96,7 @@ export const least = (options) => options.reduce((best, o) => (o.total < best.to
 /** The rooms that stand for each kind: the cheapest non-AC, the cheapest AC with its own washroom, and Stanza near campus. */
 export function usualPicks(rooms, stanza) {
   const inside = rooms.filter((r) => r.onCampus);
-  return [inside.find((r) => !r.ac), inside.find((r) => r.ac && r.washroom === "attached"), stanza.find((r) => r.near)]; // that one's travel cost is known
+  return [least(inside.filter((r) => !r.ac)), least(inside.filter((r) => r.ac && r.washroom === "attached")), stanza.find((r) => r.near)]; // that one's travel cost is known
 }
 
 /** Each option with the name and detail to show, outside the gate first. */
