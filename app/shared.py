@@ -95,7 +95,7 @@ def price_note() -> None:
     flats = "advertised prices and from students who entered their own" if changed() else "advertised prices"
     st.html(
         f"<p class=note><b>Prices aren't fixed.</b> Living costs come from students, flat rents from {flats}, and hostel fees from the "
-        "university's 2026-27 lists. Stanza Living's are the starting prices on its own site. Check the current price before you decide.</p>"
+        "university's 2026-27 lists. Stanza Living's are the starting prices on its own site. <b>Flat rents usually go up as the year goes on,</b> so check the current price before you decide.</p>"
     )
 
 
