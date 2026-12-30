@@ -43,17 +43,29 @@ def a_month(cost, people: int) -> dict[str, float]:
     }
 
 
+def more_than_rent(cost) -> str:
+    """A sentence naming everything else in a flat's price, so nobody takes it for the rent alone."""
+    words = {
+        "groceries": ["groceries"], "cook": ["a cook"], "maid": ["a maid"], "electricity": ["electricity"], "wifi": ["Wi-Fi"],
+        "water and gas": ["water", "gas"], "travel": ["travel"],
+    }
+    counted = [word for item, names in words.items() if (cost.shared.get(item) or cost.personal.get(item) or (0,))[0] for word in names]
+    if not counted:
+        return "That's the rent alone."
+    return f"That's not just rent. It also includes {', '.join(counted[:-1])}{' and ' if len(counted) > 1 else ''}{counted[-1]}."
+
+
 def flat_option(s: dict, travel: str, name: str, kind: str = "flat") -> dict:
     """One flat's costs for one person. `s` holds the whole flat's rent and bills, and each person's own food."""
     cost = cost_from_inputs({
         "society": s["society"], "rent": s["rent_flat"], "rent_is_per_person": False, "people": s["people"], "deposit": s["deposit_flat"],
-        "rent_months": int(assumed["rent_months_per_year"]), "maintenance": 0, "travel": travel, "fare": fare_for(s, travel), **year,
+        "rent_months": int(assumed["rent_months_per_year"]), "maintenance": 0, "travel": travel, "fare": fare_for(s, travel), **year, "brokerage": s.get("brokerage"),
         **{item: s[item] for item in ("electricity", "maid", "wifi", "water and gas", "groceries", "cook")},
     })
     return {
         "kind": kind, "name": name, "detail": f"Flat, {s['people']} sharing", "far": far(s["society"]), "society": s["society"],
         "total": cost.per_person(s["people"])[0], "missing": cost.missing, "people": s["people"], "cost": cost,
-        "month": a_month(cost, s["people"]),
+        "month": a_month(cost, s["people"]), "once": (s.get("brokerage") or 0) / s["people"],
     }
 
 
@@ -127,6 +139,8 @@ def costs(option: dict, name: str, detail: str) -> str:
     plus = "+" if option["missing"] else ""
     if option["kind"] != "hostel" and not option.get("fee"):  # the campus charges one fee, so it has no monthly price
         rows += f"<div class=sum><dt>A month</dt><dd>{rupees(sum(option['month'].values()))}{plus}</dd></div>"
+    if option.get("once"):
+        rows += f"<div><dt>Brokerage, paid once</dt><dd>{rupees(option['once'])}</dd></div>"
     return (
         f"<section class='{option['kind']}'><h3>{escape(name)}</h3><p>{escape(detail)}<br>{option['far']}</p>"
         f"<dl>{rows}<div class=sum><dt>A year</dt><dd>{money(option)}</dd></div></dl></section>"
@@ -167,6 +181,7 @@ def place_costs(shown: list[tuple], first_line: str) -> None:
     electricity_note()
     st.markdown(
         f"A year in a flat is 12 months of rent and {months} months of everything else, plus the interest your deposit would have earned. "
+        "Brokerage varies too much to guess, so it counts only when you add your own. "
         "Hostels charge one fee for the academic year. Distances are straight lines to the main gate, so the real trip is longer."
     )
     st.page_link("views/calculator.py", label="Change any number in the calculator")
