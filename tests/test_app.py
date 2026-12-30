@@ -154,7 +154,7 @@ def test_every_page_opens(name):
     assert "independent student project" in text
     assert "srm" not in text.lower()  # the site only says "the campus" or "the university"
     for word in ("asking", "listing", "broker", "available", "n = "):  # it compares costs and offers nothing
-        assert word not in text.lower(), word
+        assert word not in text.lower().replace("brokerage", ""), word  # a cost that students pay, so it may be named
     assert not re.search(r"\d+ (flats|rents|listings)", text)
 
 
@@ -363,3 +363,24 @@ def test_the_sharing_chart_marks_your_flat():
         app.number_input(key="calc-Abode Valley-people").set_value(people).run()
         chart = next(part.proto.body for part in app.get("html") if "class=sharing" in part.proto.body)
         assert not app.exception and chart.count("class='you") == 1 and f"data-say='{people} " in chart
+
+
+def test_brokerage_counts_once_and_only_when_given():
+    flat = {
+        "rent": 60000, "rent_is_per_person": False, "people": 6, "deposit": 0, "interest_rate": 6, "rent_months": 12, "months": 10, "maintenance": 0, "electricity": 0,
+        "maid": 0, "wifi": 0, "water and gas": 0, "groceries": 0, "cook": 0, "travel": "walk", "fare": 0, "campus_days": 20,
+    }
+    without, with_it = cost_from_inputs({**flat, "brokerage": None}), cost_from_inputs({**flat, "brokerage": 30000})
+    assert without.missing == [] == with_it.missing
+    assert with_it.per_person(6)[0] - without.per_person(6)[0] == 5000
+    assert with_it.a_month(6, 10) == without.a_month(6, 10)
+    alone = cost_from_inputs({**flat, "rent_is_per_person": True, "brokerage": 5000})
+    assert alone.personal["brokerage"] == (5000, 5000)
+
+
+@needs_results
+def test_prices_say_they_are_more_than_rent():
+    for name in ("compare", "calculator"):
+        text = words(open_page(name))
+        assert "not just rent" in text and "groceries" in text and "Wi-Fi" in text, name
+        assert "Flat rents usually go up as the year goes on" in text
