@@ -43,7 +43,8 @@ export function view() {
     bed = BEDS[at];
     bedPick = select("calc-bed", "Stanza Living room", BEDS.map(bedName), at);
   } else {
-    const at = pick(`calc-room-${group}`, Math.max(0, rooms.findIndex((r) => r.ac === "yes" && r.washroom === "attached")));
+    const comfortable = rooms.filter((r) => r.ac === "yes" && r.washroom === "attached").sort((a, b) => a.total_inr - b.total_inr); // the cheapest of these opens first
+    const at = pick(`calc-room-${group}`, Math.max(0, rooms.indexOf(comfortable[0])));
     room = rooms[at];
     bedPick = select(`calc-room-${group}`, "Hostel room", rooms.map(roomName), at);
   }
@@ -67,6 +68,8 @@ export function view() {
   const [brokerage, brokerageBox] = box(`calc-${society}-${basis}-brokerage`, mine ? "My brokerage, paid once" : "Brokerage, whole flat, paid once", null, { step: 500, hint: "optional", help: "Leave it empty if you didn't pay any." });
   const [rentMonths, rentMonthsBox] = box("calc-rent-months", "Months of rent you pay", ASSUMED.rent_months_per_year, { least: 1, most: 12 });
   const [months, monthsBox] = box("calc-months", "Months you live there", ASSUMED.months_compared, { least: 1, most: 12, help: "An estimate of the university's academic year." });
+  const ownMoney = (key, label, first) => box(key, label, first, { step: 500, most: 1e5, hint: "optional" });
+  const [pocket, pocketBox] = ownMoney("calc-pocket", "A month, in the flat", null), [roomPocket, roomPocketBox] = ownMoney("calc-room-pocket", `A month, in ${stanza ? "Stanza" : "the hostel"}`, pocket);
   let bedPower = null, bedDeposit = null, bedFare = 0, extras = "";
   if (stanza) {
     let powerBox, stanzaDepositBox, bedFareBox = "";
@@ -82,7 +85,8 @@ export function view() {
     ${!mine && furnished ? choose(`calc-${society}-furnishing`, "How furnished is it?", Object.keys(LEVELS), pick(`calc-${society}-furnishing`, "Not sure")) + caption("Semi is just an AC. Partially adds a fridge, bed frames and some other furniture. Fully has everything.") : ""}
     ${pair(rentBox, peopleBox)}${rentNote}${choose("calc-way", "Getting to campus", Object.keys(TRAVEL), way)}${fareBox && pair(fareBox, daysBox)}
     ${more("calc-bills", "Food, help and bills", `${pair(groceriesBox + maidBox + wifiBox, cookBox + billBox + waterBox)}${society === "DCC Aishwarya" ? caption("Aishwarya's electricity is approximate: about ₹4,000 for two months in one flat of 4.") : ""}${caption("All are for one month, except the electricity bill, which comes every two months. The one here is an example, so put in yours. Eating out and deliveries are left out.")}`)}
-    ${more("calc-deposit", "Deposit, brokerage, maintenance and months", pair(depositBox + maintenanceBox + rateBox, brokerageBox + rentMonthsBox + monthsBox) + caption("You get the deposit back, so only the interest it would have earned counts. Brokerage varies, so it's left out unless you add it."))}${extras}</div>`;
+    ${more("calc-deposit", "Deposit, brokerage, maintenance and months", pair(depositBox + maintenanceBox + rateBox, brokerageBox + rentMonthsBox + monthsBox) + caption("You get the deposit back, so only the interest it would have earned counts. Brokerage varies, so it's left out unless you add it."))}
+    ${more("calc-own", "Pocket money, if you want to count it", pair(pocketBox, roomPocketBox) + caption("What you spend on yourself, like eating out, trips and shopping. It's just yours, so it isn't split. The second box copies the first until you change it."))}${extras}</div>`;
   const page = (answer, buildings, ground) => `<main><div class=sky><div class=calc><div class=answer>${answer}</div><div class=two>${boxes}<div class=buildings>${buildings}</div></div></div></div>${ground && `<div class=ground>${ground}</div>`}</main>`;
   if (rent === null || people === null) {
     const blanks = [rent === null && "the rent", people === null && "how many people share"].filter(Boolean);
@@ -91,18 +95,19 @@ export function view() {
 
   // the answer
   const cost = flatCost({
-    rent, rentIsMine: mine, deposit, interestRate: rate, rentMonths, months, maintenance, electricity, maid, wifi, "water and gas": water, groceries, cook, travel, fare, campusDays: days, brokerage,
+    rent, rentIsMine: mine, deposit, interestRate: rate, rentMonths, months, maintenance, electricity, maid, wifi, "water and gas": water, groceries, cook, travel, fare, campusDays: days, brokerage, "pocket money": pocket,
   });
+  const roomYear = (roomPocket ?? 0) * months;
   let hostel, hostelMissing = [], hostelMonth = null, hostelName, hostelWhat, hostelFloors; // the campus charges one fee for the year, so it isn't split into months
   if (stanza) {
-    const paid = bedCost({ price: bed.price_per_bed_month_inr, deposit: bedDeposit, interestRate: rate, months, electricity: bedPower, travel, fare: bedFare, campusDays: days });
+    const paid = bedCost({ price: bed.price_per_bed_month_inr, deposit: bedDeposit, interestRate: rate, months, electricity: bedPower, travel, fare: bedFare, campusDays: days, "pocket money": roomPocket });
     const items = { ...paid.shared, ...paid.personal };
     [hostel, hostelMissing, hostelMonth] = [paid.perPerson(1), paid.missing, add(Object.values(paid.aMonth(1, months)))];
     [hostelName, hostelWhat] = ["Stanza", `${bedName(bed)}, ${months} months`];
-    hostelFloors = { Bed: items.rent, Extras: add([items.electricity, items["interest lost on deposit"]]), Travel: items.travel ?? 0 };
+    hostelFloors = { Bed: items.rent, Extras: add([items.electricity, items["interest lost on deposit"]]), Travel: items.travel ?? 0, "Pocket money": items["pocket money"] };
   } else {
-    [hostel, hostelName, hostelWhat] = [room.total_inr, room.hostel, `${room.hostel}, room and mess`];
-    hostelFloors = { Mess: room.mess_fee_inr, Room: room.hostel_fee_inr };
+    [hostel, hostelName, hostelWhat] = [room.total_inr + roomYear, room.hostel, `${room.hostel}, room and mess`];
+    hostelFloors = { Mess: room.mess_fee_inr, Room: room.hostel_fee_inr, "Pocket money": roomYear };
   }
   const total = cost.perPerson(people), month = cost.aMonth(people, months), monthTotal = add(Object.values(month)), gap = rupees(Math.abs(hostel - total));
   const orMore = cost.missing.length || hostelMissing.length ? " or more" : "", plus = cost.missing.length ? "+" : "";
@@ -123,11 +128,11 @@ export function view() {
   const share = (...items) => add(items.map((item) => cost.shared[item])) / people + add(items.map((item) => cost.personal[item]));
   const floors = {
     [brokerage ? "Rent,<br>brokerage" : "Rent"]: share("rent", "interest lost on deposit", "maintenance", "brokerage"), "Bills, maid": share("electricity", "wifi", "water and gas", "maid"),
-    "Food, cook": share("groceries", "cook"), Travel: share("travel"),
+    "Food, cook": share("groceries", "cook"), Travel: share("travel"), "Pocket money": share("pocket money"),
   };
   const tallest = Math.max(total, hostel);
-  const buildings = `<div class=pairs data-whole>${building("Your share of the flat", total, monthTotal, floors, cost.missing, "mine", tallest)}${building(hostelWhat, hostel, hostelMonth, hostelFloors, hostelMissing, "hostel", tallest)}</div>`;
-  return page(answer, buildings, `${priceNote()}${everyRoom(rooms, room, group, total, plus)}${mine ? "" : flatmates(cost, people, hostel, needed, `${hostelName} ${rupees(hostel)}${hostelMissing.length ? "+" : ""}`)}
+  const buildings = `<div class=pairs data-whole>${building("Your share of the flat", total, monthTotal, floors, cost.missing, "mine", tallest)}${building(hostelWhat, hostel, hostelMonth, hostelFloors, hostelMissing, "hostel", tallest, roomYear)}</div>`;
+  return page(answer, buildings, `${priceNote()}${everyRoom(rooms, room, group, total, plus, roomYear)}${mine ? "" : flatmates(cost, people, hostel, needed, `${hostelName} ${rupees(hostel)}${hostelMissing.length ? "+" : ""}`)}
     <h2>What Stanza Living charges</h2><p>Stanza charges per bed each month, so the last column is ${months} months of it. That leaves out electricity, the deposit and travel. Wi-Fi, cleaning and laundry are included, and so are meals, according to Stanza.</p>
     ${table(["Room", "Area", "A month", `${months} months`], BEDS.map((r) => [bedName(r), r.society ?? r.locality, rupees(r.price_per_bed_month_inr), `${rupees(r.price_per_bed_month_inr * months)}+`]), [2, 3])}
     <p>These are the starting prices on Stanza's own pages on 26 December 2026, so yours may be higher. The shortest stay is 3 months.</p>
@@ -142,7 +147,7 @@ function was(name, part) {
 }
 
 /** A building whose floors are costs. A dashed top floor holds whatever nobody knows yet. */
-function building(name, total, month, floors, missing, kind, tallest) {
+function building(name, total, month, floors, missing, kind, tallest, pocket = 0) {
   const first = `${kind} total` in S.heights ? "" : " first", plus = missing.length ? "+" : "";
   grow(`${kind} total`, total);
   let rows = Object.entries(floors).filter(([, value]) => value).map(([floor, value]) => {
@@ -150,11 +155,11 @@ function building(name, total, month, floors, missing, kind, tallest) {
     return `<div style="height:calc(var(--full)*${part.toFixed(4)});--part:${part.toFixed(4)};${was(`${kind} ${floor}`, part)}"><span>${floor}</span><b>${rupees(value)}</b></div>`;
   }).join("");
   if (plus) rows += `<div class=gap>Not known yet: ${esc(missing.join(", "))}</div>`;
-  return `<div class="b ${kind}"><strong>${rupees(total)}${plus}</strong><em>${month === null ? "one fee for the year" : `${rupees(month)}${plus} a month`}</em><div class="floors${first}">${rows}</div><b>${esc(name)}</b></div>`;
+  return `<div class="b ${kind}"><strong>${rupees(total)}${plus}</strong><em>${month === null ? `one fee for the year${pocket ? ", and pocket money" : ""}` : `${rupees(month)}${plus} a month`}</em><div class="floors${first}">${rows}</div><b>${esc(name)}</b></div>`;
 }
 
-function everyRoom(rooms, room, group, total, plus) {
-  const listed = [...rooms.map((r) => [r.total_inr, r]), [total, null]].sort((a, b) => a[0] - b[0] || (a[1] ? 1 : 0) - (b[1] ? 1 : 0)), tallest = listed.at(-1)[0];
+function everyRoom(rooms, room, group, total, plus, pocket) {
+  const listed = [[total, null], ...rooms.map((r) => [r.total_inr + pocket, r])], tallest = Math.max(...listed.map(([price]) => price));
   let row = "", list = "";
   for (const [price, r] of listed) {
     const kind = !r ? "flat" : r === room ? "picked" : "", name = r ? roomName(r) : "Your share of the flat", sign = r ? "" : plus;
@@ -162,7 +167,7 @@ function everyRoom(rooms, room, group, total, plus) {
     row += `<div class="${kind}" title="${esc(name)}${extra && ", "}${extra}: ${rupees(price)}${sign}"><div class=up><strong>${(price / 100000).toFixed(2)}${sign}</strong><u style="height:${((196 * price) / tallest).toFixed(0)}px"></u></div><span>${esc(name)}</span></div>`;
     list += `<div class="room ${kind}"><div><em>${esc(name)}</em> <span>${extra}</span></div><b>${rupees(price)}${sign}</b></div>`;
   }
-  return `<h2>Your flat beside every hostel room</h2><p>Full fees for the 2026-27 year in lakh rupees, room and mess together, for ${esc(group[0].toLowerCase() + group.slice(1))}. The bright building is your flat.</p><div><div class=row13>${row}</div><div class=rooms>${list}</div></div>`;
+  return `<h2>Your flat beside every hostel room</h2><p>Full fees for the 2026-27 year in lakh rupees, room and mess together${pocket ? " with your pocket money" : ""}, for ${esc(group[0].toLowerCase() + group.slice(1))}. The bright building is your flat.</p><div><div class=row13>${row}</div><div class=rooms>${list}</div></div>`;
 }
 
 /** One person's cost for each number of people, as a line with a dot for each, and the hostel as a dashed line across. */
