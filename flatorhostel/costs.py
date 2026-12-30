@@ -280,8 +280,9 @@ def cost_from_inputs(given: dict) -> FlatCost:
     """Turn the calculator's inputs into the same yearly cost the results use.
 
     Monthly amounts are for the whole flat, except groceries, the cook and travel. A blank
-    (None) is named as missing and never treated as zero. Brokerage is the exception: many flats
-    have none, so it only counts when it is given. It is paid once.
+    (None) is named as missing and never treated as zero. Brokerage and pocket money are the
+    exceptions: they only count when they are given. Brokerage is paid once, and pocket money is each
+    person's own, every month.
     """
     rent_months, months = given["rent_months"], given["months"]
     cost = FlatCost(
@@ -313,6 +314,8 @@ def cost_from_inputs(given: dict) -> FlatCost:
             group[item] = (amount * count,) * 2
     if given.get("brokerage"):
         rent_side["brokerage"] = (given["brokerage"],) * 2
+    if given.get("pocket money"):
+        cost.personal["pocket money"] = (given["pocket money"] * months,) * 2
     return cost
 
 
@@ -321,6 +324,7 @@ def private_hostel_cost(given: dict) -> FlatCost:
     return cost_from_inputs({
         "rent": given["price"], "rent_is_per_person": True, "people": 1, "rent_months": given["months"],
         "maintenance": 0, "maid": 0, "wifi": 0, "water and gas": 0, "groceries": 0, "cook": 0,
+        "pocket money": given.get("pocket money"),
         **{k: given[k] for k in ("deposit", "interest_rate", "months", "electricity", "travel", "fare", "campus_days")},
     })
 
