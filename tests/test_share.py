@@ -33,19 +33,20 @@ def link_in(words: str) -> str:
 
 
 def total(app) -> str:
-    return re.search(r"That's (₹[\d,]+\+?) for the year", text(app))[1]
+    return re.search(r"The year comes to (₹[\d,]+\+?)", text(app))[1]
 
 
 def test_a_flat_arrives_as_it_was_sent_and_is_never_stored(github):  # noqa: F811
     app = at_home("Estancia")
     app.number_input(key="mine-Estancia-maid").set_value(4000)
+    app.number_input(key="mine-Estancia-brokerage").set_value(30000)
     app.number_input(key="mine-Estancia-two_month_bill").set_value(36000)
     app = fill(app, "Estancia", 11000, "Just my share")
     app.segmented_control(key="mine-way").set_value("Walk").run()
     app.segmented_control(key="mine_who").set_value("Girls").run()
     stored = len(github.issues)
     said = message(app)
-    assert said.startswith("My flat in Estancia costs about ₹")
+    assert said.startswith("My flat in Estancia costs about ₹") and "not just rent" in said and "groceries" in said and "brokerage=30000" in said
     other = opened(link_in(said))
     assert total(other) == total(app) and "This place costs about" in text(other) and "You pay about" not in text(other)
     assert other.segmented_control(key="mine-way").value == "Walk" and other.segmented_control(key="mine_who").value == "Girls"
