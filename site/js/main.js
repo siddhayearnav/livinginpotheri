@@ -61,7 +61,7 @@ function marked(element) {
 }
 
 const menu = (here) => `<nav class=nav>${Object.entries(PAGES).map(([address, [, name]]) => `<a href="${address}"${address === here ? ' aria-current="page"' : ""}>${name}</a>`).join("")}${feedback.button("top", "Give feedback")}</nav>`;
-const end = () => `<footer class=end>${feedback.button("last", "Seen a wrong price? Tell us")}<p class=small>${NAME} is an independent student project, not run by the university. It compares costs and has no flats to rent out. Station positions are from OpenStreetMap.${analytics.counting ? " Google Analytics counts visits, using cookies." : ""}</p></footer>`;
+const end = () => `<footer class=end>${feedback.button("last", "Seen a wrong price? Tell us")}<p class=small>${NAME} is an independent student project, not run by the university. It compares costs and has no flats to rent out. Station positions are from OpenStreetMap.${analytics.counting ? " Google Analytics counts visits, using cookies." : ""}</p><p class=by>Made by Arnav Siddhaye, SRM KTR</p></footer>`;
 
 function draw() {
   for (const [name, colour] of Object.entries(FIGURES.looks[S.look])) root.style.setProperty(`--${name}`, colour);
