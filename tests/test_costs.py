@@ -77,6 +77,14 @@ def test_a_minimum_can_lose_but_not_win(flat, blank, other, other_blank, answer)
     assert which_is_cheaper(flat, blank, other, other_blank) == answer
 
 
+def test_pocket_money_is_each_persons_own():
+    without, with_it = cost_from_inputs(INPUTS), cost_from_inputs(INPUTS | {"pocket money": 2000})
+    assert without.missing == [] == with_it.missing
+    for people in (1, 6):
+        assert with_it.per_person(people)[0] - without.per_person(people)[0] == pytest.approx(2000 * 10)
+    assert with_it.a_month(6, 10)["pocket money"] == 2000
+
+
 def test_brokerage_counts_once_and_only_when_given():
     flat = {
         "rent": 60000, "rent_is_per_person": False, "people": 6, "deposit": 0, "interest_rate": 6, "rent_months": 12, "months": 10, "maintenance": 0, "electricity": 0,
@@ -131,11 +139,11 @@ def test_the_website_has_the_same_rules():
             "rent": pick.randint(1000, 100_000), "rent_is_per_person": pick.random() < 0.3, "deposit": money(500_000), "interest_rate": pick.choice([0, 5.5, 6.5]),
             "rent_months": pick.randint(1, 12), "months": months, "maintenance": money(4000, 0), "electricity": money(30_000), "maid": money(5000), "wifi": money(2000),
             "water and gas": money(2000), "groceries": money(6000), "cook": money(3000), "travel": travel, "fare": 0 if travel == "walk" else money(300), "campus_days": pick.randint(0, 31),
-            "brokerage": money(50_000, 0.5),
+            "brokerage": money(50_000, 0.5), "pocket money": money(9000, 0.5),
         }
         calls.append(["flat", flat, people, hostel])
         expected.append(told(cost_from_inputs(flat | {"people": people}), people, months, hostel))
-        bed = {"price": pick.randint(5000, 30_000), "months": months, "deposit": money(50_000), "interest_rate": 6.5, "electricity": money(2000), "travel": travel, "fare": flat["fare"], "campus_days": 22}
+        bed = {"price": pick.randint(5000, 30_000), "months": months, "deposit": money(50_000), "interest_rate": 6.5, "electricity": money(2000), "travel": travel, "fare": flat["fare"], "campus_days": 22, "pocket money": money(9000, 0.5)}
         calls.append(["bed", bed, 1, hostel])
         expected.append(told(private_hostel_cost(bed), 1, months, hostel))
         one, two = pick.randint(1000, 1100), pick.randint(1000, 1100)
