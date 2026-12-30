@@ -1,13 +1,10 @@
 """Checks for what counts as a real entry. Every number here is SYNTHETIC."""
 
-import sys
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-import checker  # noqa: E402
+from server import checker
 
 USUAL = {"Estancia": {"bhk": 3, "people": 6, "rent_flat": 67500, "deposit_flat": 390000, "electricity": 18750, "maid": 3750, "wifi": 1100,
                       "water and gas": 1250, "groceries": 3000, "cook": 1500, "fare": 110, "petrol": 1625}}
