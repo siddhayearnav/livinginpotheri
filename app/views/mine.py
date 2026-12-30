@@ -23,7 +23,7 @@ BASES = {"mine": "Just my share", "flat": "The whole flat's"}
 AGAINST = {"all": "All", "flat": "A flat", "room": "A hostel room", "stanza": "Stanza"}
 LINK_NUMBERS = {  # what a shared link calls each number, and the most it can be
     "groceries": ("groceries", 100_000), "cook": ("cook", 100_000), "fare": ("fare", 10_000), "two_month_bill": ("bill", 500_000), "maid": ("maid", 100_000),
-    "wifi": ("wifi", 100_000), "water and gas": ("water", 100_000), "deposit_flat": ("deposit", 10_000_000),
+    "wifi": ("wifi", 100_000), "water and gas": ("water", 100_000), "deposit_flat": ("deposit", 10_000_000), "brokerage": ("brokerage", 1_000_000),
 }
 
 # The street to pick from: each building's height in pixels, its kind, its rows and columns of windows, and the line under its name.
@@ -166,7 +166,7 @@ def flat_form() -> None:
                     "Bedrooms", list(sizes), required=True, key=remembered("size", f"{usual[home]['bhk']:.0f}"), format_func=lambda size: f"{size} bedrooms",
                     label_visibility="collapsed" if furnished else "visible",
                 )
-        with st.expander("Add food, bills and travel"):
+        with st.expander("Add food, bills, travel and brokerage"):
             st.html("<p>These are for one month, except electricity, which is billed every two months. Skip any you don't know" + (", and we'll use what students there usually pay" if home in usual else "") + ".</p>")
             a, b, c = st.columns(3)
             given["groceries"] = box(a, "Groceries, my share", "groceries")
@@ -180,6 +180,10 @@ def flat_form() -> None:
             given["wifi"] = box(c, "Wi-Fi, whole flat", "wifi")
             given["water and gas"] = box(a, "Water and gas, whole flat", "water and gas", 50)
             given["deposit_flat"] = box(b, "Deposit, whole flat, paid once", "deposit_flat", 5000, "You get it back, so only the bank interest it would have earned is counted.")
+            given["brokerage"] = c.number_input(
+                "Brokerage, whole flat, paid once", min_value=0, step=500, key=remembered("brokerage", None), placeholder="optional",
+                help="Leave it empty if you didn't pay any. It's only used in your own comparison.",
+            )
         agreed = False
         if home in usual and feedback.token():
             agreed = st.checkbox("Share my numbers to help keep this site's prices right. Only the numbers are saved, never who you are.", key=remembered("share", True))
@@ -273,7 +277,7 @@ def my_flat(given: dict, travel: str) -> tuple[dict, list[str]]:
     start = usual.get(home) or {
         "society": home, **dict.fromkeys(NAMES), **{n: usual["Estancia"][n] for n in ("groceries", "wifi", "water and gas", "petrol")},
     }
-    used = {**start, **typed, "people": given["people"]}
+    used = {**start, **typed, "people": given["people"], "brokerage": given.get("brokerage")}
     counted = [n for n in NAMES if n not in ("fare", "petrol") or n == {"auto": "fare", "petrol": "petrol"}.get(travel)]
     filled = [NAMES[n] for n in counted if n not in typed and start.get(n)]
     place = options.flat_option(used, travel, f"{my} flat", "mine")
@@ -404,14 +408,15 @@ with st.container(key="sky"):
         else:
             plus = " or more" if mine["missing"] else ""
             compared = beside(mine, choices) if everything else versus(mine, one)
-            text = f"That's {money(mine)} for the year, counting everything below. {compared}"
+            included = options.more_than_rent(mine["cost"])
+            text = f"{included} The year comes to {money(mine)}{', with brokerage' if mine['once'] else ''}. {compared}"
             if usual_flat and everything:
                 gap = mine["total"] - usual_flat["total"]
                 same = which_is_cheaper(mine["total"], [], usual_flat["total"], []) == "same"
                 text += f" The usual {usual_flat['name']} flat comes to {rupees(usual_flat['total'])}, " + ("about the same." if same else f"so {'this one costs' if sent else 'you pay'} {rupees(abs(gap))} {'more' if gap > 0 else 'less'}.")
             monthly = f"{rupees(sum(mine['month'].values()))}{plus}"
             headline.html(f"<h1>{'This place costs' if sent else 'You pay'} about {monthly} a month{' each' if sent else ''}</h1><p class=lead>{text}</p>")
-            message = f"{'This' if sent else 'My'} flat{' in ' + SHORT[home] if home in SHORT else ''} costs about {monthly} a month each, or {money(mine)} for the year with food, bills and travel. {compared}"
+            message = f"{'This' if sent else 'My'} flat{' in ' + SHORT[home] if home in SHORT else ''} costs about {monthly} a month each. {included} The year comes to {money(mine)}{', with brokerage' if mine['once'] else ''}. {compared}"
         entry = (mine, mine["name"], mine["detail"])
         after = sum(o["kind"] != "hostel" for o, _, _ in shown) if in_hostel else 0
         shown.insert(after, entry)
@@ -429,7 +434,7 @@ with st.container(key="ground"):
     else:
         share.buttons(message, "my-place", link_choices(way), "" if in_hostel else "The link holds the rent and bills shown here, so anyone who has it can see them.")
         st.html(
-            f"<p class=small>The bright building is {'the place you were sent' if sent else 'where you live'}. Height is what one person pays for a year, with food, bills and travel. "
+            f"<p class=small>The bright building is {'the place you were sent' if sent else 'where you live'}. Height is what one person pays for a year: rent, groceries, bills and travel. "
             "A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>"
         )
         if "electricity" in filled:
@@ -437,6 +442,8 @@ with st.container(key="ground"):
             st.html(f"<p class=small style='margin-top:10px'><b>Electricity here is an example,</b> a bill of {rupees(usual[home]['electricity'] * 2)} for two months for the whole flat. Yours depends on how much you use, so add your last bill with \"Change my numbers\".</p>")
         if filled:
             st.html(f"<p class=small style='margin-top:10px'><b>We filled in the usual figure for:</b> {', '.join(filled)}. Add yours with \"Change my numbers\" for a closer answer.</p>")
+        if not in_hostel and mine["once"]:
+            st.html(f"<p class=small style='margin-top:10px'><b>{'This' if sent else 'Your'} total has {rupees(mine['once'])} of brokerage in it,</b> one person's share, paid once. The other flats have none added, because it varies.</p>")
         price_note()
         first_line = f"One student's share, with {'this' if sent else 'your'} place in the brighter box."
         if everything:
