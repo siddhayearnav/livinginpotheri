@@ -17,8 +17,8 @@ def answer(basic: dict, ac: dict, flat: dict) -> tuple[str, str]:
     }[which_is_cheaper(flat["total"], flat["missing"], ac["total"], [])]
     cheaper = "still costs less" if basic["total"] < flat["total"] else "costs more"
     return f"{flat['name']} is the cheapest of the shared flats", (
-        f"With {flat['people']} sharing, it comes to about {rupees(sum(flat['month'].values()))} a month each, or {money(flat)} a year, and it's {flat['far'].replace('away', 'from the campus gate')}. "
-        f"That's {beside} an AC hostel room with its own washroom. A non-AC hostel room {cheaper}, at {rupees(basic['total'])}."
+        f"With {flat['people']} sharing, it comes to about {rupees(sum(flat['month'].values()))} a month each, or {money(flat)} a year. {options.more_than_rent(flat['cost'])} It's {flat['far'].replace('away', 'from the campus gate')}. "
+        f"The year costs {beside} an AC hostel room with its own washroom. A non-AC hostel room {cheaper}, at {rupees(basic['total'])}."
     )
 
 
@@ -39,7 +39,7 @@ with st.container(key="sky"):
 with st.container(key="ground"):
     share.buttons(f"{title}. {text}", "compare", share.common(way))
     st.html(
-        "<p class=small>Height is what one person pays for a year, with food, bills and travel. Each lit window is one person sharing the room or flat. "
+        "<p class=small>Height is what one person pays for a year: rent, groceries, bills and travel. Each lit window is one person sharing the room or flat. "
         "A dashed top and a plus sign mean some costs aren't known yet, so the real total is higher.</p>"
     )
     st.html(
