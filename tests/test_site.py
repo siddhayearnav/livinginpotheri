@@ -310,6 +310,23 @@ def test_number_boxes(new_visitor):
         assert visitor.page.locator(".sharing i.you").count() == 1 and visitor.page.locator(".sharing i.you").get_attribute("data-say").startswith(f"{people} ")
 
 
+def test_the_flatmates_line_runs_through_every_dot(new_visitor):
+    visitor = new_visitor("calculator")
+    for width in (390, 1366):
+        visitor.page.set_viewport_size({"width": width, "height": 800})
+        for society in ("Abode", "Estancia", "Aishwarya"):
+            for people in (1, 6, 14):
+                visitor.pick(society).fill("People, counting you", people)
+                off = visitor.page.evaluate("""() => {
+                    const line = document.querySelector(".sharing polyline"), at = line.getScreenCTM();
+                    const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2];
+                    const dots = [...document.querySelectorAll(".sharing .plot i")].map((dot) => middle(dot.getBoundingClientRect()));
+                    if (dots.length !== line.points.length) return [999];
+                    return dots.map(([x, y], i) => { const p = line.points[i].matrixTransform(at); return Math.hypot(p.x - x, p.y - y); });
+                }""")
+                assert max(off) < 1.5, (width, society, people, off)
+
+
 def test_choices_stay_while_visiting_another_page(new_visitor):
     visitor = new_visitor("calculator").pick("Estancia").pick("just my place").pick("Own vehicle").pick("Stanza Living")
     before = visitor.picked()
