@@ -5,7 +5,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from options import fee_rows, fees
+from options import fee_rows, fees, more_than_rent
 from places import SHORT
 from shared import SKY, electricity_note, footer, grow, hostel_group, plain_table, price_note, rupees, table
 from svg import as_picture
@@ -119,16 +119,20 @@ with inputs:
         if society == "DCC Aishwarya":
             st.caption("Aishwarya's electricity is approximate: about ₹4,000 for two months in one flat of 4.")
         st.caption("All are for one month, except the electricity bill, which comes every two months. The one here is an example, so put in yours. Eating out and deliveries are left out.")
-    with st.expander("Deposit, maintenance and months"):
+    with st.expander("Deposit, brokerage, maintenance and months"):
         left, right = st.columns(2)
         with left:
             deposit = amount("Deposit" if not mine else "My deposit", f"deposit_{end}", 5000)
             maintenance = amount("Maintenance a month, whole flat", "maintenance", 100, value=0)
             rate = st.number_input("Bank interest rate, %", 0.0, 15.0, float(assumed["deposit_interest_rate"]), 0.25, key="calc-rate")
         with right:
+            brokerage = st.number_input(
+                "My brokerage, paid once" if mine else "Brokerage, whole flat, paid once", 0, None, None, 500, placeholder="optional",
+                key=f"calc-{society}-{basis}-brokerage", help="Leave it empty if you didn't pay any.",
+            )
             rent_months = st.number_input("Months of rent you pay", 1, 12, int(assumed["rent_months_per_year"]), key="calc-rent-months")
             months = st.number_input("Months you live there", 1, 12, int(assumed["months_compared"]), key="calc-months", help="An estimate of the university's academic year.")
-        st.caption("You get the deposit back, so only the interest it would have earned counts.")
+        st.caption("You get the deposit back, so only the interest it would have earned counts. Brokerage varies, so it's left out unless you add it.")
     if stanza:
         with st.expander("Stanza Living's extras", expanded=True):
             left, right = st.columns(2)
@@ -176,7 +180,7 @@ with answer:
         {
             "society": society, "rent": rent, "rent_is_per_person": mine, "people": people, "deposit": deposit, "interest_rate": rate,
             "rent_months": rent_months, "months": months, "maintenance": maintenance, "electricity": electricity, "maid": maid,
-            "wifi": wifi, "water and gas": water, "groceries": groceries, "cook": cook, "travel": travel, "fare": fare, "campus_days": days,
+            "wifi": wifi, "water and gas": water, "groceries": groceries, "cook": cook, "travel": travel, "fare": fare, "campus_days": days, "brokerage": brokerage,
         }
     )
     mine_total = cost.per_person(people)[0]
@@ -207,12 +211,12 @@ with answer:
     if hostel_missing:
         note += f" Still blank for Stanza: {', '.join(hostel_missing)}. Its real cost is higher."
     plus = "+" if cost.missing else ""
-    share_text = f"Your share is about <b>{rupees(month_total)}{plus} a month</b>, or {rupees(mine_total)}{plus} for the year."
+    share_text = f"Your share is about <b>{rupees(month_total)}{plus} a month</b>, or {rupees(mine_total)}{plus} for the year{', with brokerage' if brokerage else ''}. {more_than_rent(cost)}"
     st.html(f"<h1>{say}</h1><p class=lead>{share_text} {note}</p>")
 
 share = lambda items: sum(cost.shared.get(item, (0,))[0] for item in items) / people + sum(cost.personal.get(item, (0,))[0] for item in items)  # noqa: E731
 mine_floors = {
-    "Rent": share(["rent", "interest lost on deposit", "maintenance"]), "Bills, maid": share(["electricity", "wifi", "water and gas", "maid"]),
+    "Rent,<br>brokerage" if brokerage else "Rent": share(["rent", "interest lost on deposit", "maintenance", "brokerage"]), "Bills, maid": share(["electricity", "wifi", "water and gas", "maid"]),
     "Food, cook": share(["groceries", "cook"]), "Travel": share(["travel"]),
 }
 if stanza:
@@ -330,7 +334,8 @@ with ground:
     st.markdown(
         f"A month is a normal month of living there. The year has {months} of them"
         + (f", rent for {away} more {'month' if away == 1 else 'months'} while you're away," if away > 0 else "")
-        + " and the interest your deposit would have earned. Campus hostels charge one fee for the year, so they have no monthly price."
+        + " and the interest your deposit would have earned"
+        + (", plus the brokerage, paid once" if brokerage else "") + ". Campus hostels charge one fee for the year, so they have no monthly price."
     )
     st.markdown(
         "The starting numbers for bills and help come from one or two people, not a survey. Electricity varies most: one Estancia flat "
