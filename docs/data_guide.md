@@ -112,8 +112,8 @@ compared with the PDFs on 26 December 2026, and all 67 matched. If you add a row
 until someone has compared it with its PDF. Unchecked rows stay out of the results.
 
 Postgraduates, PhD scholars, and science, law and management students aren't covered. The site
-shows one list for each year and gender, so a new group also needs a choice in `hostel_group`
-in `app/shared.py`. `docs/official_sources.md` links all 12 circulars.
+shows one list for each year and gender, so a new group also needs a choice in `hostelGroup`
+in `site/js/ui.js`. `docs/official_sources.md` links all 12 circulars.
 `sharing_min` and `sharing_max` differ only where a circular says something like
 "4 and 5 sharing".
 
