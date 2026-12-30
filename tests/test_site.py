@@ -143,11 +143,14 @@ def test_nothing_reads_row_level_files():
             assert f"{name}.csv" not in texts, f"{path.name} reads {name}.csv"
 
 
+CREDIT = "Made by Arnav Siddhaye, SRM KTR"  # the one place that names it
+
+
 def test_the_built_site_names_no_university_and_no_counts(built):
     for file in built.rglob("*"):
         if file.suffix in (".html", ".js", ".css", ".xml", ".txt", ".svg") and "vendor" not in file.parts:
             text = file.read_text(encoding="utf-8")
-            assert "srm" not in re.sub(r"base64,[\w+/=]+", "", text).lower(), file.name
+            assert "srm" not in re.sub(r"base64,[\w+/=]+", "", text).replace(CREDIT, "").lower(), file.name
             assert "feedback_token" not in text, file.name
 
 
@@ -187,7 +190,7 @@ def test_google_never_gets_the_rent_in_a_shared_link(new_visitor, tmp_path, monk
 @pytest.mark.parametrize("name", PAGES)
 def test_every_page_opens(new_visitor, name):
     text = new_visitor(name).says()
-    assert "independent student project" in text and "srm" not in text.lower()
+    assert "independent student project" in text and text.count(CREDIT) == 1 and "srm" not in text.replace(CREDIT, "").lower()
     assert "Prices aren't fixed." in text or name in ("my-place", "method")
     for word in ("asking", "listing", "broker", "available", "n = "):  # it compares costs and offers nothing
         assert word not in text.lower().replace("brokerage", ""), word  # a cost that students pay, so it may be named
@@ -212,8 +215,36 @@ def test_every_year_has_its_own_hostels(new_visitor):
             text = visitor.pick(year).pick(who).says()
             group = fees[fees["student_group"].str.startswith(f"{year.replace('or', 'and')} year {who.lower()}")]
             for hostel in fees["hostel"].unique():
-                assert (f"{hostel}, " in text) == (hostel in set(group["hostel"])), (year, who, hostel)
+                assert (f"{hostel}, " in text or f"{hostel} (M Block), " in text) == (hostel in set(group["hostel"])), (year, who, hostel)
     assert {"4th or 5th", "Girls"} <= set(visitor.go("Calculator").picked())
+
+
+@pytest.mark.parametrize("who", ["Boys", "Girls"])
+def test_each_hostels_rooms_are_together_from_a_to_z(new_visitor, who):
+    home, calculator = new_visitor().press("Campus hostel"), new_visitor("calculator")
+    for year in ("1st", "2nd", "3rd", "4th or 5th"):
+        for visitor in (home, calculator):
+            names = [room.split(", ")[0] for room in visitor.pick(year).pick(who).page.locator("select").first.locator("option").all_inner_texts()]
+            assert len(names) > 4 and names == sorted(names), (year, who)
+        assert ("Kopperundevi (M Block)" in names) == (who == "Girls" and year in ("2nd", "3rd"))
+
+
+def test_pocket_money_in_the_calculator(new_visitor):
+    def totals():
+        return [int(re.sub(r"\D", "", text)) for text in visitor.page.locator(".b > strong").all_inner_texts()]
+
+    visitor = new_visitor("calculator")
+    for against in ("A campus hostel", "Stanza Living"):
+        visitor.pick(against)
+        flat, room = totals()
+        visitor.page.locator("summary", has_text="Pocket money").click()
+        visitor.fill("A month, in the flat", 2000)
+        assert totals() == [flat + 20000, room + 20000] and "pocket money" in visitor.page.locator(".answer").inner_text()
+        visitor.fill("A month, in the hostel" if against == "A campus hostel" else "A month, in Stanza", 500)
+        assert totals() == [flat + 20000, room + 5000]
+        visitor.fill("A month, in the hostel" if against == "A campus hostel" else "A month, in Stanza", "").fill("A month, in the flat", "")
+        assert totals() == [flat, room]
+        visitor.page.locator("summary", has_text="Pocket money").click()
 
 
 def test_compare_agrees_with_the_calculator(new_visitor):
@@ -445,6 +476,27 @@ def test_the_picked_room_arrives(new_visitor):
     other.pick("Estancia")
     assert "What do you pay in Estancia?" in other.says()
     assert "Your room costs" in other.press("Campus hostel").says() and "Someone sent" not in other.says()
+
+
+def test_pocket_money_is_in_every_place_and_never_stored(new_visitor, github):
+    def totals(visitor):
+        return [int(re.sub(r"\D", "", text)) for text in visitor.page.locator(".house").locator("xpath=..").locator("strong").all_inner_texts()]
+
+    plain = new_visitor().press("Estancia").rent(66000)
+    visitor = new_visitor().press("Estancia")
+    visitor.page.locator("summary").click()
+    visitor.fill("Pocket money a month, just mine", 3000).rent(66000).page.get_by_text("Thanks").wait_for()
+    assert all("pocket" not in issue["body"].lower() for issue in github.issues)
+    assert totals(visitor) == [total + 30000 for total in totals(plain)] and "Pocket money of ₹3,000 a month" in visitor.says()
+    assert totals(new_visitor(visitor.link())) == totals(visitor)
+
+    room = new_visitor().press("Campus hostel")
+    before = totals(room)
+    assert totals(room.fill("Pocket money a month", 3000)) == [total + 30000 for total in before]
+    other = new_visitor(room.link())
+    assert totals(other) == totals(room) and "₹3,000 a month of pocket money" in other.says()
+    other.pick("Estancia").press("Campus hostel")
+    assert totals(other) == before  # someone else's pocket money doesn't become theirs
 
 
 def test_compare_arrives(new_visitor):
