@@ -82,7 +82,8 @@ investment. An area with too few rents or streets is left blank.
 - **Two comparisons:** flats really pay 12 months of rent, so that is the main one. The second
   counts 10 months of rent, the same months as the hostel. Living costs cover 10 months in both,
   because students leave for the summer.
-- Eating out, snacks and delivery are left out.
+- Eating out, snacks and delivery are left out, unless you add your own pocket money. It isn't split.
+  My place adds the same amount to every option, so it never decides which is cheaper.
 - A cost nobody has given is named as missing, never counted as zero. The total is then a
   minimum: the real cost is higher.
 - **"Rent quoted per place"** starts from rents quoted for one person's place in a shared flat. These are
