@@ -355,3 +355,11 @@ def test_a_pick_stays_when_prices_reorder_the_lists(home="Campus hostel"):
             assert app.segmented_control(key=f"mine-flat-{home}").value == flat
             pictures = text(app).split("class='house ")
             assert not app.exception and len(pictures) == 3 and f"<b>{flat}</b>" in text(app)
+
+
+def test_brokerage_is_compared_but_never_saved(github):
+    app = at_home("Estancia")
+    app.number_input(key="mine-Estancia-brokerage").set_value(30000)
+    app = fill(app, "Estancia", 66000)
+    assert not app.exception and "₹5,000 of brokerage" in text(app) and "not just rent" in text(app)
+    assert github.issues and all("brokerage" not in issue["body"] for issue in github.issues)
