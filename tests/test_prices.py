@@ -66,8 +66,8 @@ def test_one_student_changes_nothing(github, figures):
     assert figures() == before == 67500
 
 
-def test_fifteen_students_move_the_rent(github, figures):
-    for rent in (62000, 63000, 64000, 65000, 65000, 66000, 66000) * 2:
+def test_eight_students_move_the_rent(github, figures):
+    for rent in (62000, 63000, 64000, 65000, 65000, 66000, 66000):
         github.add(rent_flat=rent)
     assert figures() == 67500
     github.add(rent_flat=64000)
@@ -158,7 +158,7 @@ def test_a_dropped_connection_keeps_the_last_prices(figures, monkeypatch, proble
 
 
 def test_the_owner_has_the_last_word(github, figures):
-    for i in range(15):
+    for i in range(8):
         github.add(rent_flat=63000 + i)
     assert figures() < 67500
     github.issues[0]["state"] = "closed"
@@ -170,7 +170,7 @@ def test_the_owner_has_the_last_word(github, figures):
 
 
 def test_a_held_entry_counts_once_the_owner_says_so(github, figures):
-    for i in range(14):
+    for i in range(7):
         github.add(rent_flat=63000 + i)
     github.add(rent_flat=63500, people=40)
     held = next(issue for issue in github.issues if '"people": 40' in issue["body"])

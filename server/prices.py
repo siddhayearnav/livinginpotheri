@@ -3,7 +3,7 @@
 Each entry is stored as an issue in the same private repository as the feedback, and holds only numbers.
 Prices change once a day, just after midnight in India. checker.py decides which entries count, then:
 
-- A figure changes only once at least 15 visitors have given it.
+- A figure changes only once at least 8 visitors have given it.
 - It is the middle value, not the mean, so a few wrong entries can't drag it.
 - Our own figure stays in the mix, and a figure can only move 10% from it.
 
@@ -25,7 +25,7 @@ from server import checker, github
 from server.checker import COUNTS, EACH, KEEP_DAYS, TITLE, WHOLE_FLAT, midnight
 
 RESULTS = Path(__file__).resolve().parents[1] / "data" / "results"
-ENOUGH = 15  # visitors who must give a figure before it is used
+ENOUGH = 8  # visitors who must give a figure before it is used
 FRESH, RETRY = 900, 60  # seconds before reading the entries again, normally and after a failure
 PAGES = 60  # of 100 issues each
 FURTHEST = 0.1  # how far a figure may move from ours, as a part of it
